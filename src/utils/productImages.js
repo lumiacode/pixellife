@@ -110,6 +110,7 @@ async function streamResized(id, width, res) {
 // width: اندازهٔ دلخواه کارت (۲۴۰/۴۸۰/۸۰۰/۱۲۰۰)؛ برای تصویرهای قدیمیِ بزرگ هم حجم را کم می‌کند.
 function streamProductImage(idValue, res, options = {}) {
   if (!ObjectId.isValid(idValue)) return false;
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) return false;
   const width = sharp ? pickWidth(options.width) : 0;
   if (width) {
     streamResized(idValue, width, res).catch(() => { if (!res.headersSent) res.status(404).end(); });
