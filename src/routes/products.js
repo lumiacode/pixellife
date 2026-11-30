@@ -65,6 +65,16 @@ const PRODUCT_CARD_FIELDS = [
   "createdAt", "updatedAt",
 ].join(" ");
 
+function respondToRouteError(res, error, label = "Product route error") {
+  console.error(label, error);
+  const details = `${error && error.name || ""} ${error && error.message || ""}`;
+  const databaseFailure = mongoose.connection.readyState !== 1 || /Mongo|Mongoose|ServerSelection|Topology|PoolCleared|buffering timed out/i.test(details);
+  if (databaseFailure) {
+    return res.set("Retry-After", "30").status(503).json({ success: false, message: "سرویس محصولات موقتاً در دسترس نیست" });
+  }
+  return res.status(500).json({ success: false, message: "خطای داخلی سرور" });
+}
+
 function toBoolean(value) {
   return value === true || value === "true" || value === "1";
 }
@@ -259,7 +269,7 @@ router.get("/", async (req, res) => {
     res.json(payload);
   } catch (error) {
     console.error("Products catalog error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
