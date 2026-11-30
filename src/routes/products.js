@@ -262,7 +262,7 @@ router.get("/", async (req, res) => {
     if (exclude && /^[a-f0-9]{24}$/i.test(String(exclude))) filter._id = { $ne: String(exclude) };
 
     const order = sort === "price-asc" ? { price: 1 } : sort === "price-desc" ? { price: -1 } : { amazingOffer: -1, featured: -1, createdAt: -1 };
-    const products = await Product.find(filter).select(PRODUCT_CARD_FIELDS).sort(order).limit(safeLimit(limit)).lean();
+    const products = await Product.find(filter).select(PRODUCT_CARD_FIELDS).sort(order).limit(safeLimit(limit)).maxTimeMS(5000).lean();
 
     const payload = { success: true, products: await withApprovedReviewStats(products.map(serializeProduct)) };
     rememberCatalog(cacheKey, payload);
@@ -338,7 +338,7 @@ router.get("/suggest", async (req, res) => {
     res.json(payload);
   } catch (error) {
     console.error("Search suggest error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -351,7 +351,7 @@ router.get("/search", async (req, res) => {
     res.json({ success: true, products: await withApprovedReviewStats(products.map(serializeProduct)) });
   } catch (error) {
     console.error("Search results error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -382,7 +382,7 @@ router.get("/bestsellers", async (req, res) => {
     res.json(payload);
   } catch (error) {
     console.error("Bestsellers error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -408,7 +408,7 @@ router.get("/home-sections", async (req, res) => {
     res.json(payload);
   } catch (error) {
     console.error("Home sections error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -424,7 +424,7 @@ router.get("/id/:id", async (req, res) => {
     if (!product) return res.status(404).json({ success: false, message: "محصول پیدا نشد" });
     res.json({ success: true, product: lite ? serializeProduct(product) : (await withApprovedReviewStats([serializeProduct(product)]))[0] });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -440,7 +440,7 @@ router.get("/:slug", async (req, res) => {
     if (!product) return res.status(404).json({ success: false, message: "محصول پیدا نشد" });
     res.json({ success: true, product: lite ? serializeProduct(product) : (await withApprovedReviewStats([serializeProduct(product)]))[0] });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
