@@ -110,8 +110,14 @@ async function streamResized(id, width, res) {
 // width: اندازهٔ دلخواه کارت (۲۴۰/۴۸۰/۸۰۰/۱۲۰۰)؛ برای تصویرهای قدیمیِ بزرگ هم حجم را کم می‌کند.
 function streamProductImage(idValue, res, options = {}) {
   if (!ObjectId.isValid(idValue)) return false;
-  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) return false;
   const width = sharp ? pickWidth(options.width) : 0;
+  // A previously resized image can still be served from memory during an
+  // Atlas interruption; only uncached GridFS reads require a live connection.
+  if (width && resizeCache.has(`${idValue}:${width}`)) {
+    streamResized(idValue, width, res).catch(() => { if (!res.headersSent) res.status(503).end(); });
+    return true;
+  }
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) return false;
   if (width) {
     streamResized(idValue, width, res).catch(() => { if (!res.headersSent) res.status(404).end(); });
     return true;
