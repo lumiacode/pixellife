@@ -156,11 +156,10 @@ function serializeProduct(product) {
 
 router.get("/image/:id", (req, res) => {
   if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(404).end();
-  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
-    return res.set("Retry-After", "30").status(503).end();
-  }
   try {
-    if (!streamProductImage(req.params.id, res, { width: req.query.w })) return res.status(404).end();
+    if (!streamProductImage(req.params.id, res, { width: req.query.w })) {
+      return res.set("Retry-After", "30").status(503).end();
+    }
   } catch (error) {
     console.error("Product image stream error:", error.message);
     if (!res.headersSent) res.status(503).set("Retry-After", "30").end();
