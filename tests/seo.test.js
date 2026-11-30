@@ -13,7 +13,7 @@ const products = [
   { _id: "c".repeat(24), slug: "galaxy-s26", name: "گوشی سامسونگ گلکسی S26", brand: "سامسونگ", category: "موبایل", price: 40000000, discount: 0, stock: 4, availability: "in", featured: true, images: [] },
   { _id: "b".repeat(24), slug: "cable-x", name: "کابل ناموجود", brand: "اپل", category: "کابل", price: 300000, discount: 0, stock: 0, availability: "out", images: [] },
 ];
-stub(src("models", "Product.js"), { find: () => { const q = { select: () => q, sort: () => q, limit: () => q, lean: async () => products }; return q; }, findOne: (filter) => { const or = filter.$or || []; const hit = products.find((p) => or.some((c) => (c.slug && c.slug === p.slug) || (c.legacyId && c.legacyId === p.legacyId) || (c._id && c._id === p._id))); const q = { select: () => q, lean: async () => (hit ? { ...hit } : null) }; return q; } });
+stub(src("models", "Product.js"), { find: () => { const q = { select: () => q, sort: () => q, limit: () => q, lean: async () => products }; return q; }, findOne: (filter) => { const or = filter.$or || []; const hit = products.find((p) => or.some((c) => (c.slug && c.slug === p.slug) || (c.legacyId && c.legacyId === p.legacyId) || (c._id && c._id === p._id))); const q = { select: () => q, maxTimeMS: () => q, lean: async () => (hit ? { ...hit } : null) }; return q; } });
 stub(src("controllers", "homeController.js"), {
   product: (req, res) => res.type("html").send(view("product.html")),
 });

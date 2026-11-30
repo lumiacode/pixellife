@@ -2,6 +2,7 @@
 // همهٔ صفحه‌های HTML از یک میدل‌ویر عبور می‌کنند؛ صفحه‌های محصول (که با هر محصول جدید ساخته می‌شوند)
 // از روی دادهٔ دیتابیس به‌صورت خودکار متای اختصاصی می‌گیرند.
 const env = require("../config/env");
+const mongoose = require("mongoose");
 
 const SITE_NAME = "پیکسل لایف";
 const SITE_URL = String(env.siteUrl || "https://pixellife.ir").replace(/\/+$/, "");
@@ -94,6 +95,8 @@ async function loadCatalogProducts(path) {
   if (!filter) return [];
   const hit = catalogCache.get(path);
   if (hit && hit.expires > Date.now()) return hit.items;
+  // SEO rendering must not start internal HTTP/database work while Atlas is down.
+  if (mongoose.connection.readyState !== 1) return hit ? hit.items : [];
   let items = [];
   try {
     items = (await catalogLoader(filter)).filter((x) => x && x.slug && x.name).slice(0, 24).map((x) => ({ slug: x.slug, name: plain(x.name), image: absoluteUrl(x.mainImage || (x.images && x.images[0]) || "") }));
@@ -114,9 +117,14 @@ async function isCatalogEmpty(path) {
 
 // آدرس‌های ثابتی که باید در sitemap باشند (بدون دسته‌های خالی).
 async function sitemapPaths() {
-  const out = [];
-  for (const path of Object.keys(PAGES)) if (!(await isCatalogEmpty(path))) out.push(path);
-  return out;
+  // Never perform one internal API request per category while building the
+  // sitemap. Exclude only categories whose empty state is already confirmed
+  // in the short-lived cache; unknown categories remain indexable.
+  return Object.keys(PAGES).filter((path) => {
+    if (!CATALOG[path]) return true;
+    const hit = catalogCache.get(path);
+    return !(hit && hit.expires > Date.now() && hit.items.length === 0);
+  });
 }
 
 

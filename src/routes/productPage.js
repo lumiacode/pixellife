@@ -21,28 +21,27 @@ async function findProduct(key) {
   if (hit && hit.expires > Date.now()) return hit.product;
   const conditions = [{ slug: value }, { legacyId: value }];
   if (mongoose.Types.ObjectId.isValid(value) && /^[a-f0-9]{24}$/i.test(value)) conditions.push({ _id: value });
-  const product = await Product.findOne({ $or: conditions }).select(SEO_FIELDS).lean();
-  if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value);
-  cache.set(value, { product, expires: Date.now() + TTL_MS });
-  return product;
+  try {
+    const product = await Product.findOne({ $or: conditions }).select(SEO_FIELDS).maxTimeMS(5000).lean();
+    if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value);
+    cache.set(value, { product, expires: Date.now() + TTL_MS });
+    return product;
+  } catch (error) {
+    // Stale public product data is safer than taking a cached product page down
+    // during a brief Atlas outage. Never cache a failed lookup as "not found".
+    if (hit) return hit.product;
+    throw error;
+  }
 }
 
 const productUrl = (product) => `/product/${encodeURIComponent(product.slug || String(product._id))}`;
-
-async function relatedFor(product) {
-  if (!product || !product.category) return [];
-  try {
-    const rows = await Product.find({ category: product.category, _id: { $ne: product._id }, slug: { $exists: true, $ne: "" } }).select("slug name").limit(6).lean();
-    return (rows || []).filter((r) => r && r.slug && r.name);
-  } catch (e) { return []; }
-}
 
 async function renderProduct(req, res, product) {
   if (!product) {
     res.status(404);
     res.locals.seo = { title: "محصول یافت نشد | پیکسل لایف", noindex: true, follow: false };
   } else {
-    res.locals.seo = buildProductSeo(product, await relatedFor(product));
+    res.locals.seo = buildProductSeo(product);
   }
   return homeController.product(req, res);
 }
@@ -54,8 +53,8 @@ router.get("/:slug", async (req, res) => {
     if (product && product.slug && product.slug !== req.params.slug) return res.redirect(301, productUrl(product));
     return await renderProduct(req, res, product);
   } catch (error) {
-    console.error("Product page error:", error.message);
-    return res.status(500).send("خطا در بارگذاری محصول");
+    console.error("Product page unavailable:", error.message);
+    return res.set("Retry-After", "30").status(503).send("صفحهٔ محصول موقتاً در دسترس نیست؛ لطفاً چند لحظه بعد دوباره تلاش کنید.");
   }
 });
 
@@ -71,8 +70,8 @@ async function legacyProductHandler(req, res) {
     const query = rest.toString();
     return res.redirect(301, productUrl(product) + (query ? `?${query}` : ""));
   } catch (error) {
-    console.error("Legacy product route error:", error.message);
-    return res.status(500).send("خطا در بارگذاری محصول");
+    console.error("Legacy product route unavailable:", error.message);
+    return res.set("Retry-After", "30").status(503).send("صفحهٔ محصول موقتاً در دسترس نیست؛ لطفاً چند لحظه بعد دوباره تلاش کنید.");
   }
 }
 

@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 
 router.use((req, res, next) => {
@@ -29,6 +30,7 @@ async function moveCableAndChargerProductsToAccessories() {
   await Product.updateMany(
     { category: mobileCategories, name: accessoryNames },
     { $set: { category: "کابل، شارژر و آداپتور" } },
+    { maxTimeMS: 5000 },
   );
 }
 
@@ -36,25 +38,25 @@ async function expireAmazingOffers() {
   await Product.updateMany(
     { amazingOffer: true, amazingOfferEndsAt: { $type: "date", $lte: new Date() } },
     { $set: { amazingOffer: false } },
+    { maxTimeMS: 5000 },
   );
 }
 
-// این نگهداری‌ها نیاز به دو درخواست دیتابیس دارند؛ بیش از یک‌بار در دقیقه لازم نیست.
-// فیلتر شگفت‌انگیز در خود کوئری‌ها هم زمان پایان را چک می‌کند، پس تأخیر کوتاه مشکلی نمی‌سازد.
-const MAINTENANCE_INTERVAL_MS = 60_000;
-let lastMaintenanceAt = 0;
-router.use(async (req, res, next) => {
-  if (Date.now() - lastMaintenanceAt >= MAINTENANCE_INTERVAL_MS) {
-    lastMaintenanceAt = Date.now();
+// Maintenance is explicitly invoked by the application scheduler, never by a
+// customer request. A shared promise prevents overlapping database sweeps.
+let maintenancePromise = null;
+router.runMaintenance = () => {
+  if (maintenancePromise) return maintenancePromise;
+  maintenancePromise = (async () => {
     try {
       await expireAmazingOffers();
       await moveCableAndChargerProductsToAccessories();
-    } catch (error) {
-      console.error("Amazing offer expiry error:", error);
+    } finally {
+      maintenancePromise = null;
     }
-  }
-  next();
-});
+  })();
+  return maintenancePromise;
+};
 
 const PRODUCT_CARD_FIELDS = [
   "name", "slug", "legacyId", "brand", "category", "price", "discount",
@@ -62,6 +64,16 @@ const PRODUCT_CARD_FIELDS = [
   "storages", "compatibleModels", "hasStorage", "rating", "reviewCount", "comingSoon", "stock",
   "createdAt", "updatedAt",
 ].join(" ");
+
+function respondToRouteError(res, error, label = "Product route error") {
+  console.error(label, error);
+  const details = `${error && error.name || ""} ${error && error.message || ""}`;
+  const databaseFailure = mongoose.connection.readyState !== 1 || /Mongo|Mongoose|ServerSelection|Topology|PoolCleared|buffering timed out/i.test(details);
+  if (databaseFailure) {
+    return res.set("Retry-After", "30").status(503).json({ success: false, message: "سرویس محصولات موقتاً در دسترس نیست" });
+  }
+  return res.status(500).json({ success: false, message: "خطای داخلی سرور" });
+}
 
 function toBoolean(value) {
   return value === true || value === "true" || value === "1";
@@ -143,10 +155,14 @@ function serializeProduct(product) {
 }
 
 router.get("/image/:id", (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(404).end();
   try {
-    if (!streamProductImage(req.params.id, res, { width: req.query.w })) return res.status(404).end();
-  } catch (_) {
-    if (!res.headersSent) res.status(404).end();
+    if (!streamProductImage(req.params.id, res, { width: req.query.w })) {
+      return res.set("Retry-After", "30").status(503).end();
+    }
+  } catch (error) {
+    console.error("Product image stream error:", error.message);
+    if (!res.headersSent) res.status(503).set("Retry-After", "30").end();
   }
 });
 
@@ -245,14 +261,14 @@ router.get("/", async (req, res) => {
     if (exclude && /^[a-f0-9]{24}$/i.test(String(exclude))) filter._id = { $ne: String(exclude) };
 
     const order = sort === "price-asc" ? { price: 1 } : sort === "price-desc" ? { price: -1 } : { amazingOffer: -1, featured: -1, createdAt: -1 };
-    const products = await Product.find(filter).select(PRODUCT_CARD_FIELDS).sort(order).limit(safeLimit(limit)).lean();
+    const products = await Product.find(filter).select(PRODUCT_CARD_FIELDS).sort(order).limit(safeLimit(limit)).maxTimeMS(5000).lean();
 
     const payload = { success: true, products: await withApprovedReviewStats(products.map(serializeProduct)) };
     rememberCatalog(cacheKey, payload);
     res.json(payload);
   } catch (error) {
     console.error("Products catalog error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -321,7 +337,7 @@ router.get("/suggest", async (req, res) => {
     res.json(payload);
   } catch (error) {
     console.error("Search suggest error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -334,7 +350,7 @@ router.get("/search", async (req, res) => {
     res.json({ success: true, products: await withApprovedReviewStats(products.map(serializeProduct)) });
   } catch (error) {
     console.error("Search results error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -365,7 +381,7 @@ router.get("/bestsellers", async (req, res) => {
     res.json(payload);
   } catch (error) {
     console.error("Bestsellers error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -391,7 +407,7 @@ router.get("/home-sections", async (req, res) => {
     res.json(payload);
   } catch (error) {
     console.error("Home sections error:", error);
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -407,7 +423,7 @@ router.get("/id/:id", async (req, res) => {
     if (!product) return res.status(404).json({ success: false, message: "محصول پیدا نشد" });
     res.json({ success: true, product: lite ? serializeProduct(product) : (await withApprovedReviewStats([serializeProduct(product)]))[0] });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 
@@ -423,7 +439,7 @@ router.get("/:slug", async (req, res) => {
     if (!product) return res.status(404).json({ success: false, message: "محصول پیدا نشد" });
     res.json({ success: true, product: lite ? serializeProduct(product) : (await withApprovedReviewStats([serializeProduct(product)]))[0] });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    respondToRouteError(res, error);
   }
 });
 

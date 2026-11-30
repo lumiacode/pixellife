@@ -29,5 +29,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   assert.strictEqual(adminApi.status, 401, "API ادمین بدون ورود باید ۴۰۱ بدهد");
   const login = await fetch(`http://127.0.0.1:${port}/admin/login`);
   assert.strictEqual(login.status, 200);
+
+  // The HTTP process must stay alive without MongoDB, while DB-backed routes
+  // fail fast with 503 instead of hanging until the upstream proxy times out.
+  const health = await (await fetch(`http://127.0.0.1:${port}/api/health`)).json();
+  assert.strictEqual(health.database, "disconnected");
+  const productStartedAt = Date.now();
+  const productResponse = await fetch(`http://127.0.0.1:${port}/product/missing-product`);
+  assert.strictEqual(productResponse.status, 503);
+  assert.ok(Date.now() - productStartedAt < 3000, "Product page must fail fast while MongoDB is unavailable");
+  const imageResponse = await fetch(`http://127.0.0.1:${port}/api/products/image/507f1f77bcf86cd799439011`);
+  assert.strictEqual(imageResponse.status, 503);
+
   console.log("App boot smoke test passed.");
 })().catch((e) => { console.error(e.message || e); process.exitCode = 1; }).finally(() => { child.kill("SIGKILL"); setTimeout(() => process.exit(process.exitCode || 0), 100); });
