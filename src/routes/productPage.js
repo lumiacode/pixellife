@@ -36,20 +36,12 @@ async function findProduct(key) {
 
 const productUrl = (product) => `/product/${encodeURIComponent(product.slug || String(product._id))}`;
 
-async function relatedFor(product) {
-  if (!product || !product.category || mongoose.connection.readyState !== 1) return [];
-  try {
-    const rows = await Product.find({ category: product.category, _id: { $ne: product._id }, slug: { $exists: true, $ne: "" } }).select("slug name").limit(6).maxTimeMS(3000).lean();
-    return (rows || []).filter((r) => r && r.slug && r.name);
-  } catch (e) { return []; }
-}
-
 async function renderProduct(req, res, product) {
   if (!product) {
     res.status(404);
     res.locals.seo = { title: "محصول یافت نشد | پیکسل لایف", noindex: true, follow: false };
   } else {
-    res.locals.seo = buildProductSeo(product, await relatedFor(product));
+    res.locals.seo = buildProductSeo(product);
   }
   return homeController.product(req, res);
 }
