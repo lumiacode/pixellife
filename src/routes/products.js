@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const router = express.Router();
 
 router.use((req, res, next) => {
@@ -29,6 +30,7 @@ async function moveCableAndChargerProductsToAccessories() {
   await Product.updateMany(
     { category: mobileCategories, name: accessoryNames },
     { $set: { category: "کابل، شارژر و آداپتور" } },
+    { maxTimeMS: 5000 },
   );
 }
 
@@ -36,25 +38,25 @@ async function expireAmazingOffers() {
   await Product.updateMany(
     { amazingOffer: true, amazingOfferEndsAt: { $type: "date", $lte: new Date() } },
     { $set: { amazingOffer: false } },
+    { maxTimeMS: 5000 },
   );
 }
 
-// این نگهداری‌ها نیاز به دو درخواست دیتابیس دارند؛ بیش از یک‌بار در دقیقه لازم نیست.
-// فیلتر شگفت‌انگیز در خود کوئری‌ها هم زمان پایان را چک می‌کند، پس تأخیر کوتاه مشکلی نمی‌سازد.
-const MAINTENANCE_INTERVAL_MS = 60_000;
-let lastMaintenanceAt = 0;
-router.use(async (req, res, next) => {
-  if (Date.now() - lastMaintenanceAt >= MAINTENANCE_INTERVAL_MS) {
-    lastMaintenanceAt = Date.now();
+// Maintenance is explicitly invoked by the application scheduler, never by a
+// customer request. A shared promise prevents overlapping database sweeps.
+let maintenancePromise = null;
+router.runMaintenance = () => {
+  if (maintenancePromise) return maintenancePromise;
+  maintenancePromise = (async () => {
     try {
       await expireAmazingOffers();
       await moveCableAndChargerProductsToAccessories();
-    } catch (error) {
-      console.error("Amazing offer expiry error:", error);
+    } finally {
+      maintenancePromise = null;
     }
-  }
-  next();
-});
+  })();
+  return maintenancePromise;
+};
 
 const PRODUCT_CARD_FIELDS = [
   "name", "slug", "legacyId", "brand", "category", "price", "discount",
@@ -143,10 +145,15 @@ function serializeProduct(product) {
 }
 
 router.get("/image/:id", (req, res) => {
+  if (!mongoose.Types.ObjectId.isValid(req.params.id)) return res.status(404).end();
+  if (mongoose.connection.readyState !== 1 || !mongoose.connection.db) {
+    return res.set("Retry-After", "30").status(503).end();
+  }
   try {
     if (!streamProductImage(req.params.id, res, { width: req.query.w })) return res.status(404).end();
-  } catch (_) {
-    if (!res.headersSent) res.status(404).end();
+  } catch (error) {
+    console.error("Product image stream error:", error.message);
+    if (!res.headersSent) res.status(503).set("Retry-After", "30").end();
   }
 });
 
