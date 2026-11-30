@@ -1,8 +1,5 @@
-const dns = require("dns");
-
-dns.setServers(["8.8.8.8", "8.8.4.4", "1.1.1.1"]);
-
 const express = require("express");
+const mongoose = require("mongoose");
 const compression = require("compression");
 const cookieParser = require("cookie-parser");
 const path = require("path");
@@ -103,8 +100,8 @@ app.use(
 // =======================
 // MongoDB Connection
 // =======================
-
-connectDB();
+// HTTP/static routes remain available while Atlas connects or recovers.
+connectDB().catch((error) => console.error("MongoDB startup error:", error.message));
 
 // =======================
 // Routes
@@ -164,6 +161,14 @@ app.use("/admin/api/ai", adminAiProductsRoutes);
 app.use("/admin", adminRoutes);
 // Products API
 app.use("/api/products", productRoutes);
+
+// Database maintenance must never run in the request path. Run it in the
+// background only while MongoDB is connected, and prevent overlapping sweeps.
+const productMaintenanceTimer = setInterval(() => {
+  if (mongoose.connection.readyState !== 1 || typeof productRoutes.runMaintenance !== "function") return;
+  productRoutes.runMaintenance().catch((error) => console.error("Product maintenance error:", error.message));
+}, 5 * 60 * 1000);
+productMaintenanceTimer.unref();
 app.use("/api/analytics", analyticsRoutes);
 
 // Product SEO Pages
@@ -195,7 +200,7 @@ app.get("/sitemap.xml", async (req, res) => {
     });
 
     // همهٔ محصولات (هر محصول جدید خودکار اضافه می‌شود) با تاریخ به‌روزرسانی و تصویر
-    const products = await Product.find({}).select("slug updatedAt images mainImage").lean();
+    const products = await Product.find({}).select("slug updatedAt images mainImage").maxTimeMS(5000).lean();
     products.forEach((product) => {
       if (!product.slug) return;
       const images = [product.mainImage, ...(Array.isArray(product.images) ? product.images : [])].map(absoluteUrl).filter(Boolean);
@@ -215,9 +220,10 @@ app.get("/sitemap.xml", async (req, res) => {
 
     res.send(xml);
   } catch (error) {
-    console.error("Sitemap Error:", error);
-
-    res.status(500).send("Sitemap generation failed");
+    console.error("Sitemap Error:", error.message);
+    // Preserve the last known-good sitemap during a temporary database outage.
+    if (sitemapCache.xml) return res.set("X-Sitemap-Stale", "1").send(sitemapCache.xml);
+    res.set("Retry-After", "30").status(503).send("Sitemap temporarily unavailable");
   }
 });
 
@@ -229,6 +235,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     success: true,
     message: "سرور PixelLife فعال است",
+    database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
     timestamp: new Date().toISOString(),
   });
 });
