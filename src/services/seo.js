@@ -88,7 +88,8 @@ let catalogLoader = async (filter) => {
     return data.products;
   } finally { clearTimeout(timer); }
 };
-const setCatalogLoader = (fn) => { catalogLoader = fn; catalogCache.clear(); };
+let hasCustomCatalogLoader = false;
+const setCatalogLoader = (fn) => { catalogLoader = fn; hasCustomCatalogLoader = true; catalogCache.clear(); };
 
 async function loadCatalogProducts(path) {
   const filter = CATALOG[path];
@@ -96,7 +97,7 @@ async function loadCatalogProducts(path) {
   const hit = catalogCache.get(path);
   if (hit && hit.expires > Date.now()) return hit.items;
   // SEO rendering must not start internal HTTP/database work while Atlas is down.
-  if (mongoose.connection.readyState !== 1) return hit ? hit.items : [];
+  if (!hasCustomCatalogLoader && mongoose.connection.readyState !== 1) return hit ? hit.items : [];
   let items = [];
   try {
     items = (await catalogLoader(filter)).filter((x) => x && x.slug && x.name).slice(0, 24).map((x) => ({ slug: x.slug, name: plain(x.name), image: absoluteUrl(x.mainImage || (x.images && x.images[0]) || "") }));
