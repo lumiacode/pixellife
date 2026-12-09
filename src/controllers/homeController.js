@@ -351,6 +351,11 @@ const MOBILE_HERO_FIX = `
       object-position: center !important;
     }
 
+    .hero-slide.pixel-life-hero img {
+      object-fit: contain !important;
+      object-position: center center !important;
+    }
+
     /* تصویر عمودی قبلیِ آیفون ۱۷ در قاب افقی اسلایدر بریده می‌شد.
        نسخهٔ عریض بنر فضای لازم برای گوشی و متن را در موبایل حفظ می‌کند. */
     .hero-slide.iphone-waterfall-hero img {
