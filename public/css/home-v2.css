@@ -101,7 +101,7 @@ html body .hero-slider-track .hero-slide:last-child:not(:first-child) { order: -
 html body .hero-slider-track .hero-slide { flex: 0 0 var(--hero-w) !important; min-width: var(--hero-w) !important; border-radius: var(--radius-lg, 16px); overflow: hidden; }
 html body .hero-slider-container { background: transparent; box-shadow: none; border-radius: 0; }
 @media (max-width: 768px) {
-  html body .hero-slider-track { --hero-w: 90%; --hero-gap: 10px; }
+  html body .hero-slider-track { --hero-w: 100%; --hero-gap: 0px; }
   html body .hero-slider-track .hero-slide { border-radius: 14px; }
 }
 html body .hero-slider-track .hero-slide > picture > img { width: 100% !important; height: 100% !important; object-fit: cover; display: block; }
