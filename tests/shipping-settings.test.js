@@ -4,7 +4,7 @@ const path = require("path");
 // Setting مدل را با یک ذخیره‌گاه حافظه‌ای جایگزین می‌کنیم
 let stored = null;
 let legacy = null;
-const settingPath = require.resolve("../src/models/Setting");
+const settingPath = require.resolve("../backend/models/Setting");
 require.cache[settingPath] = {
   id: settingPath, filename: settingPath, loaded: true,
   exports: {
@@ -18,9 +18,9 @@ require.cache[settingPath] = {
 };
 const mongoose = require("mongoose");
 
-const checkoutConfig = require("../src/config/checkout");
-const svc = require("../src/services/shippingSettings");
-const { buildQuote, shippingFee, loadShippingMethod } = require("../src/services/checkoutPricing");
+const checkoutConfig = require("../backend/config/checkout");
+const svc = require("../backend/services/shippingSettings");
+const { buildQuote, shippingFee, loadShippingMethod } = require("../backend/services/checkoutPricing");
 
 // بعد از بارگذاری مدل‌ها تا mongoose سعی در ساخت collection نکند
 Object.defineProperty(mongoose.connection, "readyState", { get: () => 1, configurable: true });

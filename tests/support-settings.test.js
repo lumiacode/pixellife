@@ -1,7 +1,7 @@
 const assert = require("assert");
 
 let stored = null;
-const settingPath = require.resolve("../src/models/Setting");
+const settingPath = require.resolve("../backend/models/Setting");
 require.cache[settingPath] = {
   id: settingPath, filename: settingPath, loaded: true,
   exports: {
@@ -10,7 +10,7 @@ require.cache[settingPath] = {
   },
 };
 const mongoose = require("mongoose");
-const svc = require("../src/services/supportSettings");
+const svc = require("../backend/services/supportSettings");
 Object.defineProperty(mongoose.connection, "readyState", { get: () => 1, configurable: true });
 
 (async () => {

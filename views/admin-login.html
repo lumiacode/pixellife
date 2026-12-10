@@ -107,6 +107,9 @@
                   <svg class="pw-eye-off" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.7 10.7 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a10.5 10.5 0 0 0 4.4-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
                 </button>
               </div>
+              <div class="form-text text-danger d-none" id="capsWarning">
+                <i class="ti ti-alert-triangle"></i> Caps Lock is on.
+              </div>
             </div>
             <button type="submit" class="btn btn-primary w-100" id="loginBtn">
               <i class="ti ti-login"></i> ورود
@@ -129,6 +132,15 @@
           input.focus();
         });
       })();
+      var capsWarning = document.getElementById("capsWarning");
+      var passwordInput = document.getElementById("passwordInput");
+      function updateCapsWarning(event) {
+        var capsOn = event.getModifierState && event.getModifierState("CapsLock");
+        capsWarning.classList.toggle("d-none", !capsOn);
+      }
+      passwordInput.addEventListener("keyup", updateCapsWarning);
+      passwordInput.addEventListener("keydown", updateCapsWarning);
+
       document
         .getElementById("loginForm")
         .addEventListener("submit", async (e) => {
@@ -148,8 +160,16 @@
                 password: document.getElementById("passwordInput").value,
               }),
             });
-            const json = await res.json();
-            if (!json.success) throw new Error(json.message || "خطا در ورود");
+            const responseText = await res.text();
+            let json;
+            try {
+              json = JSON.parse(responseText);
+            } catch {
+              throw new Error("Invalid server response (HTTP " + res.status + ")");
+            }
+            if (!res.ok || !json.success) {
+              throw new Error(json.message || "Login failed (HTTP " + res.status + ")");
+            }
             // ذخیرهٔ رمز در مرورگر (Chrome/Android) تا دفعهٔ بعد خودکار پر شود
             try {
               if (window.PasswordCredential && navigator.credentials && navigator.credentials.store) {
@@ -158,7 +178,9 @@
             } catch (_) { /* ذخیره اختیاری است */ }
             window.location.href = "/admin/products";
           } catch (err) {
-            errBox.textContent = err.message;
+            let message = err.message;
+            if (message === "Failed to fetch") message = "Could not connect to the server. Check your connection.";
+            errBox.textContent = message;
             errBox.style.display = "block";
           } finally {
             btn.disabled = false;

@@ -5,7 +5,7 @@ module.exports = {
   apps: [
     {
       name: "pixellife",
-      script: "src/app.js",
+      script: "backend/app.js",
       env: { NODE_ENV: "production" },
       max_memory_restart: "350M",
       time: true,

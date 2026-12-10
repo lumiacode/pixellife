@@ -26,7 +26,7 @@
   };
 
   // زیرمجموعهٔ لوازم جانبی هر برند: /accessories/<apple|samsung|xiaomi>/<case|glass|charger|bag>
-  // (همان نگاشت src/config/accessoryCatalog.js؛ تست tests/accessory-subcategories.test.js یکسان‌بودنشان را بررسی می‌کند)
+  // (همان نگاشت backend/config/accessoryCatalog.js؛ تست tests/accessory-subcategories.test.js یکسان‌بودنشان را بررسی می‌کند)
   const accessoryBrands = { apple: "اپل", samsung: "سامسونگ", xiaomi: "شیائومی" };
   const accessoryTypes = { case: "قاب و کاور", glass: "گلس و محافظ صفحه", charger: "کابل، شارژر و آداپتور", bag: "کیف و جلد" };
   Object.keys(accessoryBrands).forEach((brandKey) => Object.keys(accessoryTypes).forEach((typeKey) => {

@@ -6,10 +6,10 @@ const root = path.join(__dirname, "..");
 
 process.env.JWT_SECRET = "s"; process.env.MONGO_URI = "mongodb://x";
 const stub = (file, exports) => { const p = require.resolve(file); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
-for (const m of ["User", "Order", "Product", "Address", "OtpCode", "Setting"]) { try { stub(path.join(root, "src/models", m + ".js"), {}); } catch (_) {} }
+for (const m of ["User", "Order", "Product", "Address", "OtpCode", "Setting"]) { try { stub(path.join(root, "backend/models", m + ".js"), {}); } catch (_) {} }
 
 // ۱) کنترلر خروج
-const authController = require("../src/controllers/authController");
+const authController = require("../backend/controllers/authController");
 const headers = {}; let cleared = null; let body = null;
 const res = { set: (k, v) => { headers[k] = v; return res; }, clearCookie: (name, opts) => { cleared = { name, opts }; }, json: (b) => { body = b; } };
 authController.logout({}, res, (e) => { throw e; });
@@ -21,12 +21,12 @@ assert.strictEqual(headers["Cache-Control"], "no-store");
 assert.strictEqual(body.success, true);
 
 // ۲) مسیر POST و GET هر دو ثبت شده‌اند
-const authRoutes = require("../src/routes/authRoutes");
+const authRoutes = require("../backend/routes/authRoutes");
 const logoutMethods = authRoutes.stack.filter((l) => l.route && l.route.path === "/logout").flatMap((l) => Object.keys(l.route.methods));
 assert.ok(logoutMethods.includes("post") && logoutMethods.includes("get"), "POST و GET برای /logout: " + logoutMethods);
 
 // ۳) تزریق اسکریپت هم‌سازی فقط در صفحهٔ HTML عمومی
-const { authSessionScript } = require("../src/middleware/authSessionScript");
+const { authSessionScript } = require("../backend/middleware/authSessionScript");
 function run(reqPath, contentType, html) {
   let sent = null;
   const r = { get: () => contentType, send: (b) => { sent = b; } };
@@ -55,7 +55,7 @@ const gate = fs.readFileSync(path.join(root, "public/js/profile-gate.js"), "utf8
 assert.ok(/__plAuthModal/.test(gate), "جابه‌جایی خودکار پروفایل با پنجرهٔ ورود هماهنگ است");
 
 // ۵) میان‌افزار no-store برای مسیرهای شخصی
-const app = fs.readFileSync(path.join(root, "src/app.js"), "utf8");
+const app = fs.readFileSync(path.join(root, "backend/app.js"), "utf8");
 assert.ok(/CDN-Cache-Control/.test(app) && /res\.vary\("Cookie"\)/.test(app), "پاسخ‌های نشست‌دار هرگز در کش مشترک نمانند");
 for (const p of ["/api/addresses", "/api/orders", "/api/checkout", "/checkout", "/profile"]) assert.ok(app.includes('"' + p + '"'), p + " بدون کش");
 

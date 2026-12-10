@@ -4,8 +4,8 @@
 // هیچ‌چیز تغییر نمی‌کند و آدرس کامل چاپ نمی‌شود؛ شمارهٔ موبایل‌ها هم ماسک می‌شوند.
 require("dotenv").config();
 const mongoose = require("mongoose");
-const Address = require("../src/models/Address");
-const User = require("../src/models/User");
+const Address = require("../backend/models/Address");
+const User = require("../backend/models/User");
 
 const mask = (m) => (m ? String(m).replace(/^(\d{4})\d{3}(\d{4})$/, "$1***$2") : "—");
 const norm = (s) => String(s || "").replace(/[\s،,.\-]/g, "").toLowerCase();

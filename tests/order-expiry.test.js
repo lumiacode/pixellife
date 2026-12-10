@@ -1,7 +1,7 @@
 // مهلت ۱۰ دقیقه‌ای پرداخت و لغو توسط کاربر (با مدل‌های ساختگی؛ بدون دیتابیس).
 const assert = require("assert");
 const path = require("path");
-const src = (...parts) => path.join(__dirname, "..", "src", ...parts);
+const src = (...parts) => path.join(__dirname, "..", "backend", ...parts);
 const stub = (file, exports) => { const p = require.resolve(file); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
 
 const USER = { _id: "u1", mobile: "09120000000" };

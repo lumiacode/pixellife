@@ -1,7 +1,7 @@
 // ربات قاعده‌محور: تشخیص نیت، جستجوی ساختارمند (برند/دسته/بودجه/حافظه/رنگ/مرتب‌سازی)، پاسخ‌های پشتیبانی از داده‌های واقعی.
 const assert = require("assert");
 const path = require("path");
-const rule = require(path.join(__dirname, "..", "src", "services", "ruleAssistant.js"));
+const rule = require(path.join(__dirname, "..", "backend", "services", "ruleAssistant.js"));
 
 const P = (o) => ({ _id: o.slug, brand: "", category: "موبایل", discount: 0, stock: 5, availability: "in", featured: false, rating: 0, storages: [], colors: [], ...o });
 const catalog = [

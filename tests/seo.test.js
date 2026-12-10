@@ -2,7 +2,7 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
-const src = (...p) => path.join(__dirname, "..", "src", ...p);
+const src = (...p) => path.join(__dirname, "..", "backend", ...p);
 const view = (name) => fs.readFileSync(path.join(__dirname, "..", "views", name), "utf8");
 const stub = (file, exports) => { const p = require.resolve(file); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
 

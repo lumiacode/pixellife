@@ -1,12 +1,24 @@
-// دودِ راه‌اندازی: خود برنامه (src/app.js) باید بدون خطا بالا بیاید و مسیرهای اصلی جواب بدهند.
+// دودِ راه‌اندازی: خود برنامه (backend/app.js) باید بدون خطا بالا بیاید و مسیرهای اصلی جواب بدهند.
 // (باگ واقعی: استفادهٔ adminSession بدون import باعث ReferenceError هنگام بالا آمدن و صفحهٔ ۵۰۲ شد؛ تست‌های واحد این را نمی‌دیدند.)
 const assert = require("assert");
 const { spawn } = require("child_process");
 const path = require("path");
 
 const port = 20000 + Math.floor(Math.random() * 20000);
-const child = spawn(process.execPath, [path.join(__dirname, "..", "src", "app.js")], {
-  env: { ...process.env, PORT: String(port), NODE_ENV: "test", JWT_SECRET: "test-secret", MONGO_URI: "mongodb://127.0.0.1:1/pixellife-smoke?serverSelectionTimeoutMS=500", SESSION_SECRET: "test-session-secret-123456" },
+const child = spawn(process.execPath, [path.join(__dirname, "..", "backend", "app.js")], {
+  env: {
+    ...process.env,
+    PORT: String(port),
+    NODE_ENV: "test",
+    JWT_SECRET: "test-secret",
+    ADMIN_PASSWORD: "isolated-test-admin-password",
+    MONGO_URI: "mongodb://127.0.0.1:1/pixellife-smoke?serverSelectionTimeoutMS=500",
+    SESSION_SECRET: "test-session-secret-123456",
+    BALE_BOT_TOKEN: "",
+    BALE_PAYMENT_TOKEN: "",
+    BALE_WEBHOOK_AUTO_SETUP: "false",
+    KAVEH_NEGAR_API_KEY: "",
+  },
   stdio: ["ignore", "pipe", "pipe"],
 });
 let output = ""; let exited = null;

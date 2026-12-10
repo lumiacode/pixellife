@@ -3,7 +3,7 @@ const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
 const root = path.join(__dirname, "..");
-const src = (...p) => path.join(root, "src", ...p);
+const src = (...p) => path.join(root, "backend", ...p);
 const read = (...p) => fs.readFileSync(path.join(root, ...p), "utf8");
 const stub = (file, exports) => { const p = require.resolve(file); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
 const id = (n) => String(n).padStart(24, "0");
@@ -100,14 +100,14 @@ const service = require(src("services", "homeSections.js"));
   const page = read("views", "admin-home-sections.html");
   assert.ok(/محصولات صفحهٔ اصلی/.test(page) && /\/admin\/api\/home-sections/.test(page));
   assert.ok(/ti-layout-grid", "محصولات صفحهٔ اصلی"/.test(read("public", "js", "admin-sidebar.js")), "لینک در منوی ادمین");
-  assert.ok(/router\.get\("\/home-sections", requireAdmin/.test(read("src", "routes", "admin.js")), "مسیر صفحهٔ ادمین پشت ورود ادمین");
-  const app = read("src", "app.js");
+  assert.ok(/router\.get\("\/home-sections", requireAdmin/.test(read("backend", "routes", "admin.js")), "مسیر صفحهٔ ادمین پشت ورود ادمین");
+  const app = read("backend", "app.js");
   assert.ok(/"\/admin\/api\/home-sections",\s*adminSession,[\s\S]*isAdmin/.test(app), "API ادمین پشت نشست ادمین");
   const home = read("views", "index.html");
   assert.ok(/id="homeSections"/.test(home) && /api\/products\/home-sections/.test(home));
   const chain = home.match(/\[loadAmazingOffers,([^\]]*)\]\.forEach\(enqueueHomeRow\)/)[1];
   assert.ok(chain.indexOf("loadHomeSections") !== -1 && chain.indexOf("loadHomeSections") < chain.indexOf("loadFeaturedProducts"), "ردیف‌های انتخاب‌شدهٔ ادمین قبل از منتخب‌ها");
-  ["src/models/Product.js", "src/routes/adminApi.js", "views/admin-products.html"].forEach((file) => {
+  ["backend/models/Product.js", "backend/routes/adminApi.js", "views/admin-products.html"].forEach((file) => {
     assert.ok(!/homeSections|homeMobile/.test(read(...file.split("/"))), `${file} باید از این قابلیت دست‌نخورده بماند`);
   });
 

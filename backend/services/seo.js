@@ -55,7 +55,7 @@ const CATALOG = {
   "/accessories/chargers": { category: "کابل، شارژر و آداپتور" }, "/accessories/apple": { brand: "اپل", category: "لوازم جانبی موبایل" },
   "/accessories/samsung": { brand: "سامسونگ", category: "لوازم جانبی موبایل" }, "/accessories/xiaomi": { brand: "شیائومی", category: "لوازم جانبی موبایل" },
 };
-// زیرمجموعهٔ لوازم جانبی هر برند (قاب، گلس، شارژر، کیف): متا و فیلتر کاتالوگ از src/config/accessoryCatalog.js ساخته می‌شود.
+// زیرمجموعهٔ لوازم جانبی هر برند (قاب، گلس، شارژر، کیف): متا و فیلتر کاتالوگ از backend/config/accessoryCatalog.js ساخته می‌شود.
 {
   const accessoryCatalog = require("../config/accessoryCatalog");
   for (const brandKey of Object.keys(accessoryCatalog.ACCESSORY_BRANDS)) {

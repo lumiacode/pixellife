@@ -6,8 +6,8 @@
 //   node scripts/delete-unverified-contacts.js --confirm  ← حذف واقعی (برگشت‌ناپذیر)
 // پیش از حذف واقعی بکاپ بگیرید: bash scripts/backup.sh
 const mongoose = require("mongoose");
-const env = require("../src/config/env");
-const ContactMessage = require("../src/models/ContactMessage");
+const env = require("../backend/config/env");
+const ContactMessage = require("../backend/models/ContactMessage");
 
 // پیام بدون فیلد user یا با user=null = هویت تأییدنشده
 const FILTER = { user: null };

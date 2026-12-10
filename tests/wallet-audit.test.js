@@ -1,6 +1,6 @@
 // ممیزی کیف پول: مغایرت موجودی/دفتر/سفارش پیدا می‌شود و دادهٔ سالم هشدار نمی‌دهد.
 const assert = require("assert");
-const { auditWallet } = require("../src/services/walletAudit");
+const { auditWallet } = require("../backend/services/walletAudit");
 
 let n = 0;
 const t = (type, amount, balanceAfter, extra = {}) => ({ _id: "t" + ++n, type, amount, balanceAfter, createdAt: new Date(2026, 10, 7, 14, n), ...extra });
@@ -39,18 +39,18 @@ assert.deepStrictEqual(codes(auditWallet({ balance: 5000 }, [], [])), ["balance-
 assert.deepStrictEqual(auditWallet(null, [], []), []);
 // ثبت دفتر شکست‌خورده بی‌صدا نیست
 const fs = require("fs");
-assert.ok(fs.readFileSync(require("path").join(__dirname, "../src/services/wallet.js"), "utf8").includes("[wallet-ledger-missing]"));
+assert.ok(fs.readFileSync(require("path").join(__dirname, "../backend/services/wallet.js"), "utf8").includes("[wallet-ledger-missing]"));
 
 // تغییر وضعیت به لغو/مرجوع در پنل ادمین بدون تأیید انجام نمی‌شود و پیام می‌گوید پولی خودکار برنمی‌گردد
 const adminOrders = fs.readFileSync(require("path").join(__dirname, "../views/admin-orders.html"), "utf8");
 assert.ok(adminOrders.includes("s.value==='cancelled'||s.value==='returned'") && adminOrders.includes("هیچ پولی به کیف پول مشتری برنمی‌گردد"));
 // سفارشِ برگشت‌خورده به کیف پول دوباره تحویل/ارسال نمی‌شود (باگی که هم کالا هم پول را به مشتری می‌داد)
-const wallet = require("../src/services/wallet");
+const wallet = require("../backend/services/wallet");
 const refunded = { walletRefunded: true, status: "cancelled" };
 for (const status of ["processing", "shipped", "delivered", "awaiting_payment"]) assert.ok(wallet.statusChangeBlocker(refunded, status), status);
 assert.strictEqual(wallet.statusChangeBlocker(refunded, "returned"), null);
 assert.strictEqual(wallet.statusChangeBlocker(refunded, "cancelled"), null);
 assert.strictEqual(wallet.statusChangeBlocker({ walletRefunded: false, status: "processing" }, "delivered"), null);
 assert.strictEqual(wallet.statusChangeBlocker({ status: "cancelled" }, "delivered"), null, "سفارش آنلاین لغوشده (بدون بازگشت به کیف پول) محدود نمی‌شود");
-assert.ok(fs.readFileSync(require("path").join(__dirname, "../src/routes/adminApi.js"), "utf8").includes("walletService.statusChangeBlocker(order, status)"));
+assert.ok(fs.readFileSync(require("path").join(__dirname, "../backend/routes/adminApi.js"), "utf8").includes("walletService.statusChangeBlocker(order, status)"));
 console.log("Wallet audit test passed.");

@@ -351,6 +351,11 @@ const MOBILE_HERO_FIX = `
       object-position: center !important;
     }
 
+    .hero-slide.pixel-life-hero img {
+      object-fit: contain !important;
+      object-position: center center !important;
+    }
+
     /* تصویر عمودی قبلیِ آیفون ۱۷ در قاب افقی اسلایدر بریده می‌شد.
        نسخهٔ عریض بنر فضای لازم برای گوشی و متن را در موبایل حفظ می‌کند. */
     .hero-slide.iphone-waterfall-hero img {
@@ -407,7 +412,7 @@ const PROFILE_DROPDOWN_LAYER_FIX = `
 const SHARED_CATEGORY_HEAD = `
 <link rel="stylesheet" href="/css/shared-category-nav.css?v=11" />`;
 const SHARED_CATEGORY_SCRIPT = `
-<script src="/js/shared-category-nav.js?v=13"></script>`;
+<script src="/js/shared-category-nav.js?v=15"></script>`;
 
 const MOBILE_BOTTOM_NAV_HEAD = `
 <link rel="stylesheet" href="/css/mobile-bottom-nav.css?v=50" />`;

@@ -9,8 +9,8 @@ require.cache[kPath] = { id: kPath, filename: kPath, loaded: true, exports: { Ka
   Send: (o, cb) => { calls.push(["Send", o]); cb({}, 200); },
   VerifyLookup: (o, cb) => { calls.push(["VerifyLookup", o]); cb({}, 200); },
 }) } };
-const smsService = require(path.join(__dirname, "..", "src", "services", "smsService.js"));
-const env = require(path.join(__dirname, "..", "src", "config", "env.js"));
+const smsService = require(path.join(__dirname, "..", "backend", "services", "smsService.js"));
+const env = require(path.join(__dirname, "..", "backend", "config", "env.js"));
 
 (async () => {
   const msg = smsService.buildOtpMessage("12345", "https://www.pixellife.ir/");

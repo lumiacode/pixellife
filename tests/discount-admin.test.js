@@ -1,6 +1,6 @@
 const assert = require("assert");
 const path = require("path");
-const { normalizeDiscountInput, discountState, parseExpiry } = require("../src/services/discountAdmin");
+const { normalizeDiscountInput, discountState, parseExpiry } = require("../backend/services/discountAdmin");
 
 const base = { code: " summer20 ", type: "percent", value: "۲۰", maxDiscount: "500,000", minOrderAmount: "1000000", usageLimit: "10" };
 const ok = normalizeDiscountInput(base);
@@ -29,7 +29,7 @@ assert.strictEqual(discountState({ isActive: true, usageLimit: 2, usedCount: 2 }
 assert.strictEqual(discountState({ isActive: true, usageLimit: 0, usedCount: 9 }, now), "active");
 
 // route test with stubbed model
-const modelPath = require.resolve("../src/models/DiscountCode");
+const modelPath = require.resolve("../backend/models/DiscountCode");
 const store = [];
 class Doc {
   constructor(d) { Object.assign(this, d); this._id = String(store.length + 1); }
@@ -44,7 +44,7 @@ require.cache[modelPath] = { id: modelPath, filename: modelPath, loaded: true, e
   find: () => ({ sort() { return this; }, skip() { return this; }, limit() { return this; }, lean: async () => store.map((x) => x.toObject()) }),
 } };
 const express = require("express");
-const router = require("../src/routes/adminDiscounts");
+const router = require("../backend/routes/adminDiscounts");
 const app = express(); app.use(express.json()); app.use("/d", router);
 const server = app.listen(0, async () => {
   const url = `http://127.0.0.1:${server.address().port}/d`;

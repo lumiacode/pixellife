@@ -1,6 +1,6 @@
 // الگوی زمانی بازدید: روز هفته (شنبه=۰)، ساعت، پیک‌ها و پرکردن روزهای بدون بازدید.
 const assert = require("assert");
-const { buildTraffic, weekdayIndex, buildPipelines } = require("../src/services/trafficPatterns");
+const { buildTraffic, weekdayIndex, buildPipelines } = require("../backend/services/trafficPatterns");
 
 // ۱۴۰۵-۰۸-۰۲ میلادی: 2026-10-24 شنبه است.
 assert.strictEqual(weekdayIndex("2026-10-24"), 0, "شنبه");

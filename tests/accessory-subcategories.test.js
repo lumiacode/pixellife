@@ -5,7 +5,7 @@ const path = require("path");
 const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 const stub = (rel, exports) => { const p = require.resolve(rel); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
 
-const catalog = require("../src/config/accessoryCatalog");
+const catalog = require("../backend/config/accessoryCatalog");
 const BRANDS = ["apple", "samsung", "xiaomi"];
 const TYPES = ["case", "glass", "charger", "bag"];
 
@@ -45,10 +45,10 @@ assert.ok(/link\.children/.test(read("public/js/shared-category-nav.js")) && /me
 assert.ok(/link\.children/.test(read("public/js/mobile-bottom-nav.js")));
 
 // ۳) مسیرها در سرور
-const routes = read("src/routes/homeRoutes.js");
+const routes = read("backend/routes/homeRoutes.js");
 assert.ok(/router\.get\("\/accessories\/:brand\/:type", homeController\.accessoriesBrandType\)/.test(routes));
 assert.ok(routes.indexOf('"/accessories/xiaomi"') < routes.indexOf('"/accessories/:brand/:type"'), "مسیرهای ثابت باید قبل از مسیر پویا باشند");
-const controller = read("src/controllers/homeController.js");
+const controller = read("backend/controllers/homeController.js");
 assert.ok(/accessoriesBrandType:/.test(controller) && /if \(!info\) return next\(\)/.test(controller));
 
 // ۴) کاتالوگ سمت مرورگر همان دسته‌ها و برندها را می‌سازد
@@ -65,7 +65,7 @@ assert.ok(/data-filter-sale/.test(script) && /priceInfo\(product\)\.percent > 0/
 
 // ۵) فیلتر API: هر زیردسته فقط نام‌های خودش را می‌پذیرد و همهٔ آن‌ها زیر «لوازم جانبی موبایل» می‌آیند
 process.env.MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1/none";
-const { categoryPattern } = require("../src/routes/products");
+const { categoryPattern } = require("../backend/routes/products");
 const parent = categoryPattern("لوازم جانبی موبایل");
 for (const t of TYPES) {
   const name = catalog.ACCESSORY_TYPES[t].category;
@@ -82,9 +82,9 @@ const admin = read("views/admin-products.html");
 for (const t of ["قاب و کاور", "گلس و محافظ صفحه", "کیف و جلد", "کابل، شارژر و آداپتور"]) assert.ok(admin.includes(`<option value="${t}">`), t);
 
 // ۷) سئو: متا و فیلتر کاتالوگ برای هر ۱۲ صفحه
-stub("../src/config/env", { siteUrl: "https://pixellife.ir" });
-delete require.cache[require.resolve("../src/services/seo")];
-const seo = require("../src/services/seo");
+stub("../backend/config/env", { siteUrl: "https://pixellife.ir" });
+delete require.cache[require.resolve("../backend/services/seo")];
+const seo = require("../backend/services/seo");
 for (const p of catalog.allPaths()) {
   assert.ok(seo.PAGES[p] && seo.PAGES[p].title && seo.PAGES[p].parent, "PAGES " + p);
   assert.ok(seo.CATALOG[p] && seo.CATALOG[p].brand && seo.CATALOG[p].category, "CATALOG " + p);

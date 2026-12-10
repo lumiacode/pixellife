@@ -32,18 +32,18 @@ const User = {
   findOne(filter) { const found = users.find((u) => u.mobile === filter.mobile) || null; const q = Promise.resolve(found); q.select = () => q; return q; },
 };
 let addresses = [];
-stub("../src/models/Address", {
+stub("../backend/models/Address", {
   countDocuments: async (filter) => addresses.filter((a) => a.user === filter.user && (!filter.postalCode || filter.postalCode.test(a.postalCode || ""))).length,
   create: async (data) => { addresses.push(data); return data; },
   findOne: (filter) => { const q = Promise.resolve(addresses.find((a) => a.user === filter.user) || null); q.sort = () => q; return q; },
 });
-stub("../src/models/OTP", OTP);
-stub("../src/models/User", User);
-stub("../src/services/smsService", { sendOTP: async () => {} });
-stub("../src/services/tokenService", { generateToken: () => "token" });
-stub("../src/config/env", { otpLength: 5, otpExpiryMinutes: 2 });
+stub("../backend/models/OTP", OTP);
+stub("../backend/models/User", User);
+stub("../backend/services/smsService", { sendOTP: async () => {} });
+stub("../backend/services/tokenService", { generateToken: () => "token" });
+stub("../backend/config/env", { otpLength: 5, otpExpiryMinutes: 2 });
 
-const controller = require("../src/controllers/authController");
+const controller = require("../backend/controllers/authController");
 const call = async (handler, body) => {
   const res = { cookie() {}, json(data) { this.data = data; return this; } };
   let error = null;

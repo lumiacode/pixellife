@@ -1,7 +1,7 @@
 // دستیار هوشمند: محصول پیدا می‌شود (باگ return)، سفارش فقط برای خود کاربر، ارجاع به پشتیبان، سقف مصرف، خطا/timeout (مدل ساختگی + fetch ساختگی).
 const assert = require("assert");
 const path = require("path");
-const src = (...parts) => path.join(__dirname, "..", "src", ...parts);
+const src = (...parts) => path.join(__dirname, "..", "backend", ...parts);
 const stub = (file, exports) => { const p = require.resolve(file); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
 const query = (list) => { const q = { select: () => q, sort: () => q, limit: () => q, lean: async () => list }; return q; };
 

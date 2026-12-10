@@ -4,12 +4,12 @@
 //   node scripts/check-wallets.js 09123456789     (یک کاربر: دفتر کامل + سفارش‌هایش + مغایرت‌ها)
 // هیچ دادهای نوشته یا تغییر داده نمی‌شود.
 const mongoose = require("mongoose");
-const env = require("../src/config/env");
-const Wallet = require("../src/models/Wallet");
-const WalletTransaction = require("../src/models/WalletTransaction");
-const Order = require("../src/models/Order");
-const User = require("../src/models/User");
-const { auditWallet } = require("../src/services/walletAudit");
+const env = require("../backend/config/env");
+const Wallet = require("../backend/models/Wallet");
+const WalletTransaction = require("../backend/models/WalletTransaction");
+const Order = require("../backend/models/Order");
+const User = require("../backend/models/User");
+const { auditWallet } = require("../backend/services/walletAudit");
 
 const fmt = (n) => Number(n).toLocaleString("en-US");
 const when = (d) => new Date(d).toISOString().replace("T", " ").slice(0, 19) + "Z";

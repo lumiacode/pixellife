@@ -1,7 +1,7 @@
 const assert = require("assert");
 
 let stored = null;
-const settingPath = require.resolve("../src/models/Setting");
+const settingPath = require.resolve("../backend/models/Setting");
 require.cache[settingPath] = {
   id: settingPath, filename: settingPath, loaded: true,
   exports: {
@@ -12,7 +12,7 @@ require.cache[settingPath] = {
 process.env.JWT_SECRET = "test-secret-1";
 delete process.env.OPENAI_API_KEY; delete process.env.OPENAI_MODEL; delete process.env.AI_SETTINGS_SECRET;
 const mongoose = require("mongoose");
-const svc = require("../src/services/aiSettings");
+const svc = require("../backend/services/aiSettings");
 Object.defineProperty(mongoose.connection, "readyState", { get: () => 1, configurable: true });
 
 const KEY = "sk-proj-AbCdEf1234567890XyZ_wxyz";

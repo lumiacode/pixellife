@@ -12,15 +12,15 @@ class FakeProduct {
   static async findById(id) { return store.get(id) || null; }
   static async updateMany() { return {}; }
 }
-stub("../src/models/Product", FakeProduct);
-for (const m of ["User", "Order", "review", "AnalyticsDaily", "BehaviorEvent"]) stub(`../src/models/${m}`, {});
-stub("../src/services/reviewStats", { refreshProductReviewStats: async () => {}, refreshAllProductReviewStats: async () => {} });
-stub("../src/middleware/adminAuth", (req, res, next) => next());
-stub("../src/middleware/adminSession", (req, res, next) => next());
-stub("../src/utils/productImages", { removeProductImage: async () => {}, saveProductImage: async () => "" });
+stub("../backend/models/Product", FakeProduct);
+for (const m of ["User", "Order", "review", "AnalyticsDaily", "BehaviorEvent"]) stub(`../backend/models/${m}`, {});
+stub("../backend/services/reviewStats", { refreshProductReviewStats: async () => {}, refreshAllProductReviewStats: async () => {} });
+stub("../backend/middleware/adminAuth", (req, res, next) => next());
+stub("../backend/middleware/adminSession", (req, res, next) => next());
+stub("../backend/utils/productImages", { removeProductImage: async () => {}, saveProductImage: async () => "" });
 
 const express = require("express");
-const router = require("../src/routes/adminApi");
+const router = require("../backend/routes/adminApi");
 const app = express(); app.use(express.json()); app.use(express.urlencoded({ extended: true })); app.use("/a", router);
 
 const server = app.listen(0, async () => {
@@ -47,8 +47,8 @@ const server = app.listen(0, async () => {
     r = await send("PUT", `${base}/${id}`, { compatibleModels: "y".repeat(200) }); assert.strictEqual(r.body.product.compatibleModels[0].length, 60);
 
     const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
-    assert.ok(/compatibleModels: \[\{ type: String/.test(read("src/models/Product.js")));
-    assert.ok(read("src/routes/products.js").includes('"storages", "compatibleModels"'), "API لیست باید فیلد را برگرداند");
+    assert.ok(/compatibleModels: \[\{ type: String/.test(read("backend/models/Product.js")));
+    assert.ok(read("backend/routes/products.js").includes('"storages", "compatibleModels"'), "API لیست باید فیلد را برگرداند");
     const admin = read("views/admin-products.html");
     assert.ok(admin.includes('id="fCompatibleModels"') && admin.includes('fd.append("compatibleModels"') && /fCompatibleModels"\)\.value = formatList\(p\.compatibleModels\)/.test(admin));
     const script = read("public/js/database-catalog-amazing-v1.js");

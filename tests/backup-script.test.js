@@ -6,7 +6,15 @@ const path = require("path");
 const { spawnSync, execFileSync } = require("child_process");
 
 const script = path.join(__dirname, "../scripts/backup.sh");
-const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "pl-backup-test-"));
+const gitRoot = path.join(process.env.ProgramFiles || "C:\\Program Files", "Git");
+const bashCandidates = [path.join(gitRoot, "bin", "bash.exe"), path.join(gitRoot, "usr", "bin", "bash.exe")];
+const bash = process.platform === "win32" ? bashCandidates.find(fs.existsSync) || "bash" : "bash";
+const toShellPath = (value) => process.platform === "win32"
+  ? value.replace(/^([A-Za-z]):[\\/]/, (_, drive) => `/${drive.toLowerCase()}/`).replace(/\\/g, "/")
+  : value;
+const shellQuote = (value) => `'${String(value).replace(/'/g, "'\\''")}'`;
+const tempRoot = process.platform === "win32" && bash !== "bash" ? process.cwd() : os.tmpdir();
+const tmp = fs.mkdtempSync(path.join(tempRoot, ".pl-backup-test-"));
 const sub = (...p) => path.join(tmp, ...p);
 fs.mkdirSync(sub("app/public/uploads"), { recursive: true });
 fs.mkdirSync(sub("bin"));
@@ -17,13 +25,26 @@ fs.writeFileSync(sub("app/public/uploads/a.txt"), "uploaded-file");
 fs.writeFileSync(sub("pass"), "test-passphrase-123\n");
 // mongodump ساختگی: آرگومان‌ها را ثبت می‌کند و یک فایل آرشیو می‌سازد (یا اگر FAKE_DUMP_FAIL باشد خطا می‌دهد)
 fs.writeFileSync(sub("bin/mongodump"), `#!/usr/bin/env bash
-echo "$@" > "${sub("dump-args.txt")}"
+echo "$@" > "${toShellPath(sub("dump-args.txt"))}"
 [ -n "$FAKE_DUMP_FAIL" ] && exit 3
 for a in "$@"; do case "$a" in --archive=*) echo "FAKE-DB-CONTENT" > "\${a#--archive=}";; esac; done
 `, { mode: 0o755 });
 
-const run = (extraEnv = {}, passFile = sub("pass")) => spawnSync("bash", [script], {
-  env: { ...process.env, PATH: sub("bin") + ":" + process.env.PATH, HOME: sub("home"), APP_DIR: sub("app"), BACKUP_DIR: sub("backups"), BACKUP_PASSPHRASE_FILE: passFile, KEEP_DAYS: "14", ...extraEnv },
+const shellPath = process.platform === "win32" && bash !== "bash"
+  ? [toShellPath(sub("bin")), "/mingw64/bin", "/usr/bin", "/bin"].join(":")
+  : [sub("bin"), process.env.PATH].join(path.delimiter);
+const scriptPath = process.platform === "win32" && bash !== "bash" ? toShellPath(script) : script;
+const run = (extraEnv = {}, passFile = sub("pass")) => spawnSync(bash, [scriptPath], {
+  env: {
+    ...process.env,
+    PATH: shellPath,
+    HOME: toShellPath(sub("home")),
+    APP_DIR: toShellPath(sub("app")),
+    BACKUP_DIR: toShellPath(sub("backups")),
+    BACKUP_PASSPHRASE_FILE: toShellPath(passFile),
+    KEEP_DAYS: "14",
+    ...extraEnv,
+  },
   encoding: "utf8",
 });
 const encFiles = () => (fs.existsSync(sub("backups")) ? fs.readdirSync(sub("backups")).filter((f) => f.endsWith(".tar.gz.enc")) : []);
@@ -35,7 +56,8 @@ try {
 
   // خطای mongodump: خطا، بدون خروجی ناقص و بدون پوشهٔ موقت باقی‌مانده
   r = run({ FAKE_DUMP_FAIL: "1" });
-  assert.notStrictEqual(r.status, 0); assert.strictEqual(encFiles().length, 0);
+  assert.notStrictEqual(r.status, 0, r.stdout + r.stderr); assert.strictEqual(encFiles().length, 0);
+  assert.ok(fs.existsSync(sub("backups")), r.stdout + r.stderr);
   assert.deepStrictEqual(fs.readdirSync(sub("backups")).filter((f) => f.startsWith(".work-")), []);
 
   // پشتیبان‌های قدیمی: یکی قدیمی پشتیبان، یکی قدیمی نامربوط، یکی جدید
@@ -57,15 +79,23 @@ try {
 
   // رمزگشایی با رمز درست: محتوای کامل برمی‌گردد
   const outDir = sub("restored"); fs.mkdirSync(outDir);
-  const decrypted = execFileSync("openssl", ["enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-pass", "file:" + sub("pass"), "-in", sub("backups", files[0])]);
-  execFileSync("tar", ["-xzf", "-", "-C", outDir], { input: decrypted });
+  const decryptArgs = ["enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-pass", "file:" + toShellPath(sub("pass")), "-in", toShellPath(sub("backups", files[0]))];
+  const decrypted = process.platform === "win32" && bash !== "bash"
+    ? execFileSync(bash, ["-c", `openssl ${decryptArgs.map(shellQuote).join(" ")}`])
+    : execFileSync("openssl", decryptArgs);
+  const extractCommand = `tar -xzf - -C ${shellQuote(toShellPath(outDir))}`;
+  if (process.platform === "win32" && bash !== "bash") execFileSync(bash, ["-c", extractCommand], { input: decrypted });
+  else execFileSync("tar", ["-xzf", "-", "-C", outDir], { input: decrypted });
   const pkg = path.join(outDir, fs.readdirSync(outDir)[0]);
   assert.strictEqual(fs.readFileSync(path.join(pkg, "db.archive.gz"), "utf8").trim(), "FAKE-DB-CONTENT");
   assert.match(fs.readFileSync(path.join(pkg, "env"), "utf8"), /JWT_SECRET=secret-value/);
   assert.ok(fs.existsSync(path.join(pkg, "ecosystem.config.js")) && fs.existsSync(path.join(pkg, "uploads.tar.gz")) && fs.existsSync(path.join(pkg, "INFO.txt")));
   // رمز اشتباه، رمزگشایی نمی‌شود
   fs.writeFileSync(sub("badpass"), "wrong\n");
-  const bad = spawnSync("openssl", ["enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-pass", "file:" + sub("badpass"), "-in", sub("backups", files[0])]);
+  const badArgs = ["enc", "-d", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-pass", "file:" + toShellPath(sub("badpass")), "-in", toShellPath(sub("backups", files[0]))];
+  const bad = process.platform === "win32" && bash !== "bash"
+    ? spawnSync(bash, ["-c", `openssl ${badArgs.map(shellQuote).join(" ")}`])
+    : spawnSync("openssl", badArgs);
   assert.notStrictEqual(bad.status, 0);
   // پوشهٔ موقت باقی نمی‌ماند
   assert.deepStrictEqual(fs.readdirSync(sub("backups")).filter((f) => f.startsWith(".work-")), []);

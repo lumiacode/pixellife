@@ -1,9 +1,9 @@
 // قانون «فقط فارسی» برای نام، استان، شهر، آدرس، نام گیرنده و عنوان آدرس (سمت سرور).
 const assert = require("assert");
 const { validationResult } = require("express-validator");
-const { hasLatinLetters } = require("../src/utils/persianText");
-const { completeProfileValidator } = require("../src/validators/authValidator");
-const { createAddressValidator, updateAddressValidator } = require("../src/validators/addressValidator");
+const { hasLatinLetters } = require("../backend/utils/persianText");
+const { completeProfileValidator } = require("../backend/validators/authValidator");
+const { createAddressValidator, updateAddressValidator } = require("../backend/validators/addressValidator");
 
 assert.strictEqual(hasLatinLetters("ساسان"), false);
 assert.strictEqual(hasLatinLetters("خیابان رحمانی - پلاک ۸۰ / 188"), false, "ارقام و علامت‌ها مجازند");

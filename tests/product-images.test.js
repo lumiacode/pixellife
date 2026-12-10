@@ -1,7 +1,7 @@
 // بهینه‌سازی تصویر محصول: آپلود به WebP و حداکثر ۱۶۰۰ پیکسل؛ اندازه‌های مجاز کارت.
 const assert = require("assert");
 const sharp = require("sharp");
-const { optimizeUpload, pickWidth } = require("../src/utils/productImages");
+const { optimizeUpload, pickWidth } = require("../backend/utils/productImages");
 
 (async () => {
   const big = await sharp({ create: { width: 3200, height: 2400, channels: 3, background: { r: 30, g: 90, b: 200 } } }).png().toBuffer();

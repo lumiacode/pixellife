@@ -4,8 +4,8 @@ const dns = require("dns");
 
 dns.setServers(["8.8.8.8", "8.8.4.4", "1.1.1.1"]);
 
-const connectDB = require("./src/db");
-const Product = require("./src/models/Product");
+const connectDB = require("./backend/db");
+const Product = require("./backend/models/Product");
 
 async function fixSlugs() {
   try {

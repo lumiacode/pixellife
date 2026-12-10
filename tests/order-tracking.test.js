@@ -1,7 +1,7 @@
 // روند ارسال سفارش: منطق مرحله‌ها، API ادمین و API جزئیات سفارش مشتری (با مدل‌های ساختگی).
 const assert = require("assert");
 const stub = (rel, exports) => { const p = require.resolve(rel); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
-const tracking = require("../src/services/orderTracking");
+const tracking = require("../backend/services/orderTracking");
 
 const mkOrder = (extra = {}) => ({ _id: "o1", orderNumber: "PL-1", user: "u1", paymentStatus: "paid", status: "processing", trackingSteps: [], statusHistory: [], items: [], ...extra });
 
@@ -60,20 +60,20 @@ const Order = {
   },
   find() { const q = Promise.resolve([...store.values()].filter((d) => d.user === "u1")); q.sort = () => q; q.lean = () => q.then((arr) => arr.map((d) => d.toObject())); return q; },
 };
-stub("../src/models/Order", Order);
-for (const m of ["Product", "User", "review", "AnalyticsDaily", "BehaviorEvent", "DiscountCode", "Address"]) stub(`../src/models/${m}`, { updateMany: async () => ({}) });
-stub("../src/services/reviewStats", { refreshProductReviewStats: async () => {}, refreshAllProductReviewStats: async () => {} });
-stub("../src/middleware/adminAuth", (req, res, next) => next());
-stub("../src/middleware/adminSession", (req, res, next) => next());
-stub("../src/middleware/authMiddleware", { protect: (req, res, next) => { req.user = { _id: "u1" }; next(); } });
-stub("../src/services/checkoutPricing", { buildQuote: async () => ({}), findPaymentMethod: () => ({}) });
-stub("../src/services/behaviorAnalytics", { recordBehaviorEvent: async () => {} });
-stub("../src/utils/productImages", { removeProductImage: async () => {}, saveProductImage: async () => "" });
+stub("../backend/models/Order", Order);
+for (const m of ["Product", "User", "review", "AnalyticsDaily", "BehaviorEvent", "DiscountCode", "Address"]) stub(`../backend/models/${m}`, { updateMany: async () => ({}) });
+stub("../backend/services/reviewStats", { refreshProductReviewStats: async () => {}, refreshAllProductReviewStats: async () => {} });
+stub("../backend/middleware/adminAuth", (req, res, next) => next());
+stub("../backend/middleware/adminSession", (req, res, next) => next());
+stub("../backend/middleware/authMiddleware", { protect: (req, res, next) => { req.user = { _id: "u1" }; next(); } });
+stub("../backend/services/checkoutPricing", { buildQuote: async () => ({}), findPaymentMethod: () => ({}) });
+stub("../backend/services/behaviorAnalytics", { recordBehaviorEvent: async () => {} });
+stub("../backend/utils/productImages", { removeProductImage: async () => {}, saveProductImage: async () => "" });
 
 const express = require("express");
 const app = express(); app.use(express.json());
-app.use("/a", require("../src/routes/adminApi"));
-app.use("/api/orders", require("../src/routes/orders"));
+app.use("/a", require("../backend/routes/adminApi"));
+app.use("/api/orders", require("../backend/routes/orders"));
 const server = app.listen(0, async () => {
   const base = `http://127.0.0.1:${server.address().port}`;
   const send = async (method, url, body) => { const r = await fetch(base + url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined }); return { status: r.status, body: await r.json() }; };

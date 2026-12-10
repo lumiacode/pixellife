@@ -1,7 +1,7 @@
 // پیشنهاد جستجو: همهٔ کلمه‌ها باید در نام/برند باشند، نام مستعار برندها، دسته‌بندی‌های مرتبط با لینک (مدل ساختگی).
 const assert = require("assert");
 const path = require("path");
-const src = (...parts) => path.join(__dirname, "..", "src", ...parts);
+const src = (...parts) => path.join(__dirname, "..", "backend", ...parts);
 const stub = (file, exports) => { const p = require.resolve(file); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
 
 let lastFilter = null;

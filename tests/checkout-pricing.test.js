@@ -1,6 +1,6 @@
 const assert = require("assert");
-const { computePricing, evaluateDiscount, shippingFee } = require("../src/services/checkoutPricing");
-const checkoutConfig = require("../src/config/checkout");
+const { computePricing, evaluateDiscount, shippingFee } = require("../backend/services/checkoutPricing");
+const checkoutConfig = require("../backend/config/checkout");
 
 const post = checkoutConfig.shippingMethods[0];
 const items = [{ price: 1399000, originalPrice: 2099000, quantity: 1 }];

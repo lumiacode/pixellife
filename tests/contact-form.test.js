@@ -3,8 +3,8 @@ const assert = require("assert");
 const stub = (rel, exports) => { const p = require.resolve(rel); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
 
 const saved = [];
-stub("../src/models/ContactMessage", { create: async (doc) => { saved.push(doc); return { _id: "665f1c2ab3c4d5e6f7a8b9c0", ...doc }; } });
-const { submitContact } = require("../src/controllers/homeController");
+stub("../backend/models/ContactMessage", { create: async (doc) => { saved.push(doc); return { _id: "665f1c2ab3c4d5e6f7a8b9c0", ...doc }; } });
+const { submitContact } = require("../backend/controllers/homeController");
 
 const account = { _id: "user1", firstName: "علی", lastName: "رضایی", mobile: "09123456789", email: "ali@example.com" };
 const call = async (body, ip = "1.1.1.1", user = account) => {

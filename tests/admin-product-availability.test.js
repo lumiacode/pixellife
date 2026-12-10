@@ -11,15 +11,15 @@ class FakeProduct {
   static async findById(id) { return store.get(id) || null; }
   static async updateMany() { return {}; }
 }
-stub("../src/models/Product", FakeProduct);
-for (const m of ["User", "Order", "review", "AnalyticsDaily", "BehaviorEvent"]) stub(`../src/models/${m}`, {});
-stub("../src/services/reviewStats", { refreshProductReviewStats: async () => {}, refreshAllProductReviewStats: async () => {} });
-stub("../src/middleware/adminAuth", (req, res, next) => next());
-stub("../src/middleware/adminSession", (req, res, next) => next());
-stub("../src/utils/productImages", { removeProductImage: async () => {}, saveProductImage: async () => "" });
+stub("../backend/models/Product", FakeProduct);
+for (const m of ["User", "Order", "review", "AnalyticsDaily", "BehaviorEvent"]) stub(`../backend/models/${m}`, {});
+stub("../backend/services/reviewStats", { refreshProductReviewStats: async () => {}, refreshAllProductReviewStats: async () => {} });
+stub("../backend/middleware/adminAuth", (req, res, next) => next());
+stub("../backend/middleware/adminSession", (req, res, next) => next());
+stub("../backend/utils/productImages", { removeProductImage: async () => {}, saveProductImage: async () => "" });
 
 const express = require("express");
-const router = require("../src/routes/adminApi");
+const router = require("../backend/routes/adminApi");
 const app = express(); app.use(express.json()); app.use(express.urlencoded({ extended: true })); app.use("/a", router);
 
 const server = app.listen(0, async () => {

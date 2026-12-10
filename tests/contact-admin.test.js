@@ -19,10 +19,10 @@ const ContactMessage = {
   findByIdAndUpdate: (id, upd) => ({ lean: async () => { const d = docs.find((x) => x._id === id); if (!d) return null; Object.assign(d, upd); return { ...d }; } }),
   findByIdAndDelete: (id) => ({ lean: async () => { const i = docs.findIndex((x) => x._id === id); if (i < 0) return null; return docs.splice(i, 1)[0]; } }),
 };
-stub("../src/models/ContactMessage", ContactMessage);
-stub("../src/middleware/adminSession", (req, res, next) => next());
-stub("../src/middleware/adminAuth", (req, res, next) => next());
-const adminApi = require("../src/routes/adminApi");
+stub("../backend/models/ContactMessage", ContactMessage);
+stub("../backend/middleware/adminSession", (req, res, next) => next());
+stub("../backend/middleware/adminAuth", (req, res, next) => next());
+const adminApi = require("../backend/routes/adminApi");
 
 const app = express();
 app.use(express.json());

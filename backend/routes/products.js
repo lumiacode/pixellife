@@ -386,7 +386,7 @@ router.get("/bestsellers", async (req, res) => {
 });
 
 // ردیف‌های صفحهٔ اصلی: برای هر بخش، محصولاتی که ادمین در «محصولات صفحهٔ اصلی» انتخاب کرده (به همان ترتیب).
-// بخشِ بدون محصول در پاسخ نمی‌آید. انتخاب‌ها: src/services/homeSections.js
+// بخشِ بدون محصول در پاسخ نمی‌آید. انتخاب‌ها: backend/services/homeSections.js
 const { getSections: getHomeSections, readSelections: readHomeSelections } = require("../services/homeSections");
 router.get("/home-sections", async (req, res) => {
   try {

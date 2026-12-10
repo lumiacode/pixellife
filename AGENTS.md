@@ -8,8 +8,8 @@
 
 - `views/product.html`: صفحهٔ محصول، گالری، قیمت، تخفیف، گزینه‌ها، بررسی تخصصی و رفتار موبایل
 - `views/admin-products.html`: فرم ثبت و ویرایش محصول در ادمین
-- `src/routes/adminApi.js`: ذخیرهٔ اطلاعات محصولات ادمین
-- `src/models/Product.js`: ساختار دادهٔ محصول
+- `backend/routes/adminApi.js`: ذخیرهٔ اطلاعات محصولات ادمین
+- `backend/models/Product.js`: ساختار دادهٔ محصول
 - `tests/product-page-contract.test.js`: کنترل محافظ تغییرات صفحهٔ محصول
 
 ## قابلیت‌هایی که نباید حذف شوند

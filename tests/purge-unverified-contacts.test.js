@@ -14,7 +14,7 @@ const fake = {
   find: (f) => ({ sort: () => ({ select: () => ({ lean: async () => rows.filter((m) => matches(m, f)) }) }) }),
   deleteMany: async (f) => { const keep = rows.filter((m) => !matches(m, f)); const deleted = rows.length - keep.length; rows.splice(0, rows.length, ...keep); return { deletedCount: deleted }; },
 };
-const stubPath = require.resolve("../src/models/ContactMessage");
+const stubPath = require.resolve("../backend/models/ContactMessage");
 require.cache[stubPath] = { id: stubPath, filename: stubPath, loaded: true, exports: fake };
 const mongoose = require("mongoose");
 mongoose.connect = async () => {}; mongoose.disconnect = async () => {};

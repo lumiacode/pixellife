@@ -1271,8 +1271,7 @@
         border-radius: var(--radius-lg);
         overflow: hidden;
         box-shadow: var(--shadow);
-        height: auto;
-        aspect-ratio: 2048 / 720;
+        height: 400px;
         background: var(--bg);
       }
 
@@ -1579,7 +1578,7 @@
 
       /* Responsive */
       @media (max-width: 992px) {
-        .hero-slider-container { height: auto; }
+        .hero-slider-container { height: 350px; }
       }
       /* ═══ SERVICES (خدمات سایت) ═══ */
       .services-section {
@@ -2913,14 +2912,47 @@
           <div class="hero-slider-track" id="heroTrack">
             
             <!-- اسلاید اول: آیفون Duo -->
-            <!-- بنر دسکتاپ و موبایل -->
+            <a class="hero-slide iphone-duo-hero" href="/mobiles" aria-label="مشاهده محصولات آیفون Duo">
+              <picture>
+                <source media="(max-width: 768px)" srcset="/images/iphone-duo-hero-mobile.webp" />
+                <img src="/images/iphone-duo-hero-desktop.webp" alt="آیفون Duo؛ نسل تازه‌ای از تجربهٔ اپل" fetchpriority="high" decoding="async">
+              </picture>
+              <span class="iphone-duo-copy">
+                <strong>iPhone Duo</strong>
+                <span>یک تجربهٔ تازه، در یک فرم متفاوت</span>
+                <b>مشاهده محصولات <i class="ti ti-arrow-left"></i></b>
+              </span>
+            </a>
+
+            <!-- اسلاید اول: آیفون نارنجی در آبشار؛ تصویر اختصاصی برای هر اندازهٔ نمایش -->
+            <a class="hero-slide iphone-waterfall-hero" href="/mobiles" aria-label="مشاهده محصولات آیفون">
+              <picture>
+                <source media="(max-width: 768px)" srcset="/images/iphone-waterfall-hero-mobile-wide.webp" />
+                <img src="/images/iphone-waterfall-hero-desktop.webp" alt="آیفون نارنجی در کنار آبشار" loading="lazy" decoding="async">
+              </picture>
+              <span class="iphone-waterfall-copy">
+                <strong>iPhone 17 Pro Max</strong>
+                <span>قدرتی تازه، در رنگی متفاوت</span>
+                <b>مشاهده محصولات <i class="ti ti-arrow-left"></i></b>
+              </span>
+            </a>
+
+            <!-- اسلاید دوم: آیفون ۱۸ پرومکس -->
+            <a class="hero-slide iphone18-hero" href="/product/6a9fd2e3cbf04d0184d19221" aria-label="آیفون ۱۸ پرو مکس" style="min-width: 100%; display: block; padding: 0;">
+              <picture>
+                <source media="(max-width: 768px)" srcset="/images/iphone18-hero-mobile-v7.webp" />
+                <img src="/images/iphone18-hero-v7.webp" alt="آیفون ۱۸ پرو مکس" loading="lazy" decoding="async" style="width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 40%;">
+              </picture>
+              <span class="iphone18-caption">جدیدترین آیفون اپل در پیکسل‌لایف</span>
+            </a>
+
+            <!-- بنر فروشگاه پیکسل‌لایف؛ تصویر افقی دسکتاپ و نسخهٔ موبایل -->
             <a class="hero-slide pixel-life-hero" href="#featuredProductsGrid" aria-label="بنر فروشگاه پیکسل لایف">
               <picture>
                 <source media="(max-width: 768px)" srcset="/images/pixel2.png" />
-                <img src="/images/pixel1.png" alt="فروشگاه اینترنتی پیکسل لایف؛ فروش محصولات دیجیتال" fetchpriority="high" decoding="async">
+                <img src="/images/pixel1.png" alt="فروشگاه اینترنتی پیکسل لایف؛ فروش محصولات دیجیتال" loading="lazy" decoding="async">
               </picture>
             </a>
-
           </div>
 
           <!-- Navigation Buttons -->
@@ -4422,7 +4454,7 @@
       }
 
       // ترتیب اولویتِ برداشتن محصول (نه ترتیب نمایش در صفحه): هر محصول در اولین ردیفی که به آن می‌رسد می‌ماند.
-      /* ══ محصولات صفحهٔ اصلی (بخش‌ها: src/config/homeSections.js؛ انتخاب محصول: فرم محصول در ادمین) ══
+      /* ══ محصولات صفحهٔ اصلی (بخش‌ها: backend/config/homeSections.js؛ انتخاب محصول: فرم محصول در ادمین) ══
          بعد از شگفت‌انگیز و قبل از بقیهٔ ردیف‌ها بار می‌شود تا انتخاب ادمین در ردیف‌های دیگر تکراری نشود.
          بخشی که ادمین برایش محصولی تیک نزده، نمایش داده نمی‌شود. */
       async function loadHomeSections() {

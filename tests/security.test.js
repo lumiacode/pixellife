@@ -9,9 +9,9 @@ delete process.env.SESSION_SECRET;
 delete process.env.NODE_ENV;
 
 const express = require("express");
-const { securityHeaders, sanitizeInput, rateLimit, hideServerErrors, GENERIC_ERROR } = require("../src/middleware/security");
-const upload = require("../src/utils/upload");
-const errorHandler = require("../src/middleware/errorHandler");
+const { securityHeaders, sanitizeInput, rateLimit, hideServerErrors, GENERIC_ERROR } = require("../backend/middleware/security");
+const upload = require("../backend/utils/upload");
+const errorHandler = require("../backend/middleware/errorHandler");
 const read = (file) => fs.readFileSync(path.join(__dirname, "..", file), "utf8");
 
 const app = express();
@@ -22,12 +22,12 @@ app.use(sanitizeInput);
 app.use(hideServerErrors);
 app.post("/echo", (req, res) => res.json({ body: req.body, query: req.query }));
 app.get("/boom", (req, res) => res.status(500).json({ success: false, message: "MongoServerError: E11000 dup key at /var/www/app.js:12", error: "raw detail", stack: "at x" }));
-app.get("/throw", () => { throw new Error("secret internal path /var/www/pixellife/src/db.js"); });
+app.get("/throw", () => { throw new Error("secret internal path /var/www/pixellife/backend/db.js"); });
 app.get("/bad", (req, res, next) => { const e = new Error("شناسه معتبر نیست"); e.statusCode = 400; next(e); });
 app.get("/admin/api/boom", (req, res) => res.status(500).json({ success: false, message: "جزئیات برای ادمین" }));
 app.post("/limited", rateLimit({ windowMs: 60000, max: 3 }), (req, res) => res.json({ ok: true }));
 app.post("/upload", upload.single("avatar"), (req, res) => res.json({ ok: true, type: req.file && req.file.mimetype, name: req.file && req.file.originalname }));
-app.use("/admin", require("../src/routes/admin"));
+app.use("/admin", require("../backend/routes/admin"));
 app.use(errorHandler);
 
 const PNG = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(40)]);
@@ -74,7 +74,7 @@ const server = app.listen(0, async () => {
     r = await sendFile(Buffer.from("<?php echo 1; ?>" + "x".repeat(40)), "image/jpeg", "shell.php"); assert.strictEqual(r.status, 400);
     r = await sendFile(Buffer.concat([PNG, Buffer.alloc(upload.MAX_FILE_BYTES)]), "image/png"); j = await r.json(); assert.strictEqual(r.status, 400); assert.match(j.message, /۵ مگابایت/);
     r = await sendFile(PNG, "image/png", "../../etc/pa<ss>wd.png"); j = await r.json(); assert.ok(!/[\\/<>]/.test(j.name), "نام فایل پاک‌سازی می‌شود: " + j.name);
-    const images = read("src/utils/productImages.js");
+    const images = read("backend/utils/productImages.js");
     assert.ok(images.includes("sandbox") && images.includes('"Content-Disposition", "attachment"'), "سرو امن فایل‌های آپلودشده");
 
     // ۲ و ۶) ورود ادمین: رمز غلط، نوع غلط، کوکی امن، سقف تلاش
@@ -88,22 +88,22 @@ const server = app.listen(0, async () => {
     r = await post("/admin/login", { password: "correct horse battery" }); assert.strictEqual(r.status, 429, "بعد از تلاش‌های زیاد، حتی رمز درست هم موقتاً رد می‌شود");
 
     // ۱) بدون رمز/کلید ثابت در کد و بدون مسیر آزمایشی باز
-    const appSrc = read("src/app.js");
+    const appSrc = read("backend/app.js");
     assert.ok(!/sasan1376|change-me|maintenance_bypass/.test(appSrc) && !appSrc.includes("test-email"));
-    assert.ok(!fs.existsSync(path.join(__dirname, "../src/routes/testEmail.js")));
-    assert.ok(!/change-me/.test(read("src/middleware/adminSession.js")));
+    assert.ok(!fs.existsSync(path.join(__dirname, "../backend/routes/testEmail.js")));
+    assert.ok(!/change-me/.test(read("backend/middleware/adminSession.js")));
     assert.ok(appSrc.indexOf("app.use(securityHeaders)") < appSrc.indexOf("express.static"), "هدرها قبل از فایل‌های استاتیک");
     assert.ok(appSrc.includes("app.use(sanitizeInput)") && appSrc.includes("app.use(hideServerErrors)"));
     // ۲) کوکی توکن کاربر: httpOnly + sameSite + secure روی https
-    const auth = read("src/controllers/authController.js");
+    const auth = read("backend/controllers/authController.js");
     assert.strictEqual((auth.match(/secure: process\.env\.NODE_ENV === "production" \|\| req\.secure === true/g) || []).length, 4);
-    assert.ok(/genSalt\(1[0-9]\)/.test(read("src/models/User.js")), "هش bcrypt با هزینهٔ کافی");
+    assert.ok(/genSalt\(1[0-9]\)/.test(read("backend/models/User.js")), "هش bcrypt با هزینهٔ کافی");
     // ۶) محدودیت روی مسیرهای ورود/ثبت‌نام
-    const routes = read("src/routes/authRoutes.js");
+    const routes = read("backend/routes/authRoutes.js");
     for (const p of ["/check-user", "/send-otp", "/resend-otp", "/forgot-password", "/verify-login-otp", "/reset-password", "/login"]) assert.ok(new RegExp(`router\\.use\\([^)]*"${p}"[^)]*rateLimit`).test(routes.replace(/\n/g, " ")) || routes.includes(`"${p}"`), p);
     assert.ok((routes.match(/rateLimit\(/g) || []).length >= 5);
     // ۳) همهٔ APIهای ادمین پشت نشست ادمین
-    for (const f of ["src/routes/adminApi.js", "src/routes/adminAiProducts.js"]) assert.ok(/router\.use\(requireAdmin\)/.test(read(f)), f);
+    for (const f of ["backend/routes/adminApi.js", "backend/routes/adminAiProducts.js"]) assert.ok(/router\.use\(requireAdmin\)/.test(read(f)), f);
     console.log("Security tests passed.");
     server.close(); process.exit(0);
   } catch (error) { console.error(error); server.close(); process.exit(1); }

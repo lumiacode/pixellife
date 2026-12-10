@@ -12,7 +12,7 @@ const http = require("http");
 const path = require("path");
 const Module = require("module");
 
-const src = (...p) => path.join(__dirname, "..", "src", ...p);
+const src = (...p) => path.join(__dirname, "..", "backend", ...p);
 const stub = (file, exports) => {
   const resolved = require.resolve(file);
   require.cache[resolved] = { id: resolved, filename: resolved, loaded: true, exports };

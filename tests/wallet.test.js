@@ -1,7 +1,7 @@
 // کیف پول: شارژ از درگاه (یک‌بار)، پرداخت سفارش، کمبود موجودی، بازگشت مبلغ (با مدل‌های ساختگی؛ بدون دیتابیس).
 const assert = require("assert");
 const path = require("path");
-const src = (...parts) => path.join(__dirname, "..", "src", ...parts);
+const src = (...parts) => path.join(__dirname, "..", "backend", ...parts);
 const stub = (file, exports) => { const p = require.resolve(file); require.cache[p] = { id: p, filename: p, loaded: true, exports }; };
 
 const USER = { _id: "u1", mobile: "09120000000" };
@@ -148,7 +148,8 @@ const mkOrder = (total, extra = {}) => { const o = { _id: "o" + ++n, orderNumber
     // هیچ کدی جز «شارژ از درگاه» و «بازگشت وجه با دستور ادمین» به کیف پول پول اضافه نمی‌کند
     const fs = require("fs");
     const callers = [];
-    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const f = path.join(dir, e.name); if (e.isDirectory()) walk(f); else if (/\.js$/.test(e.name)) { const t = fs.readFileSync(f, "utf8"); (t.match(/\bcredit\(/g) || []).forEach(() => callers.push(path.relative(src(), f))); if (/\$inc:\s*\{\s*balance:\s*(?!-)/.test(t) && !f.endsWith("services/wallet.js")) callers.push("DIRECT:" + f); } });
+    const walletServicePath = path.join("services", "wallet.js");
+    const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((e) => { const f = path.join(dir, e.name); if (e.isDirectory()) walk(f); else if (/\.js$/.test(e.name)) { const t = fs.readFileSync(f, "utf8"); (t.match(/\bcredit\(/g) || []).forEach(() => callers.push(path.relative(src(), f).split(path.sep).join("/"))); if (/\$inc:\s*\{\s*balance:\s*(?!-)/.test(t) && !f.endsWith(walletServicePath)) callers.push("DIRECT:" + f); } });
     walk(src());
     assert.deepStrictEqual(callers.sort(), ["routes/wallet.js", "services/wallet.js", "services/wallet.js"].sort(), "فقط شارژ درگاه (routes/wallet.js) و بازگشت وجه ادمین (+ تعریف تابع) credit را صدا می‌زنند: " + callers);
     // کیف پول: موجودی و دفتر

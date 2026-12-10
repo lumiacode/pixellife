@@ -4,8 +4,8 @@ const fs = require("fs");
 const path = require("path");
 process.env.OPENAI_API_KEY = "sk-test-0123456789abcdefghijkl";
 delete process.env.OPENAI_BASE_URL;
-const { getOpenAiBaseUrl } = require("../src/services/aiSettings");
-const draft = require("../src/services/aiProductDraft");
+const { getOpenAiBaseUrl } = require("../backend/services/aiSettings");
+const draft = require("../backend/services/aiProductDraft");
 
 const wrap = (obj, sources = [{ url: "https://example.com/spec?utm_source=x", title: "Spec" }, { url: "javascript:alert(1)", title: "bad" }]) => ({
   data: { output: [{ type: "web_search_call" }, { type: "message", content: [{ type: "output_text", text: JSON.stringify(obj), annotations: sources.map((s) => ({ type: "url_citation", ...s })) }] }] },
@@ -94,7 +94,7 @@ const good = {
   delete process.env.AI_DRAFT_DAILY_LIMIT;
 
   // مسیرها و فرم ادمین
-  const route = fs.readFileSync(path.join(__dirname, "../src/routes/adminAiProducts.js"), "utf8");
+  const route = fs.readFileSync(path.join(__dirname, "../backend/routes/adminAiProducts.js"), "utf8");
   assert.ok(route.includes('router.post("/product-draft"') && route.includes('router.get("/product-draft/:id"') && route.includes("router.use(adminSession)") && /requireAdmin/.test(route));
   const admin = fs.readFileSync(path.join(__dirname, "../views/admin-products.html"), "utf8");
   for (const id of ["aiDraftPanel", "aiReviewProps", "aiUseWeb", "aiDraftBtn", "aiDraftResult"]) assert.ok(admin.includes(`id="${id}"`), id);
