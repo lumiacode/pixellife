@@ -20,10 +20,6 @@
       </div>
       <a href="/" class="nav-link"><i class="ti ti-home"></i> خانه</a>
       <a href="/amazing" class="nav-link"><i class="ti ti-bolt"></i> شگفت‌انگیز</a>
-      <a href="/new" class="nav-link"><i class="ti ti-sparkles"></i> تازه‌ها</a>
-      <a href="/bestsellers" class="nav-link"><i class="ti ti-trending-up"></i> پرفروش‌ترین</a>
-      <a href="/brands" class="nav-link"><i class="ti ti-building-store"></i> برندها</a>
-      <a href="/blog" class="nav-link"><i class="ti ti-article"></i> مجله</a>
     </div>`;
 
   document.querySelectorAll('#megamenuBackdrop').forEach((el) => el.remove());
