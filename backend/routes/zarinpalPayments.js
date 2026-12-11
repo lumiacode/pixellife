@@ -14,6 +14,9 @@ const payBase = env.zarinpalSandbox
   ? "https://sandbox.zarinpal.com/pg/StartPay/"
   : "https://www.zarinpal.com/pg/StartPay/";
 
+// حداقل مبلغ تراکنش زرین‌پال ۱۵۰۰۰ ریال (۱۵۰۰ تومان) است؛ کمتر از آن درگاه با ۴۲۲ رد می‌کند.
+const ZARINPAL_MIN_RIAL = 15000;
+
 function rialAmount(order) {
   return Math.max(1, Math.round(Number(order.total) * 10));
 }
@@ -30,17 +33,24 @@ router.post("/request", protect, async (req, res, next) => {
       return res.status(400).json({ success: false, message: "مهلت ۱۰ دقیقه‌ای پرداخت این سفارش تمام شده و لغو شد؛ سفارش را دوباره ثبت کنید" });
     }
     const amount = rialAmount(order);
+    if (!Number.isFinite(amount) || amount < ZARINPAL_MIN_RIAL) {
+      return res.status(400).json({ success: false, message: "مبلغ این سفارش کمتر از حداقل مجاز درگاه (۱۵۰۰ تومان) است" });
+    }
+    // validateStatus: پاسخ خطای زرین‌پال (مثل ۴۲۲) exception نمی‌سازد تا پیام واقعی درگاه لاگ شود.
     const result = await axios.post(`${apiBase}/request.json`, {
       merchant_id: env.zarinpalMerchantId,
       amount,
       callback_url: env.zarinpalCallbackUrl,
       description: `پرداخت سفارش ${order.orderNumber}`,
       metadata: { mobile: req.user.mobile || "", email: req.user.email || "" },
-    }, { timeout: 15000 });
+    }, { timeout: 15000, validateStatus: () => true });
     const data = result.data?.data;
+    const errors = result.data?.errors;
     if (!data || Number(data.code) !== 100 || !data.authority) {
+      const reason = errors?.message || data?.message || "پاسخ نامعتبر";
+      console.error(`[zarinpal] request failed order=${order.orderNumber} amountRial=${amount} http=${result.status} code=${errors?.code ?? data?.code ?? "-"} reason=${reason}`);
       order.paymentStatus = "failed";
-      order.statusHistory.push({ status: order.status, note: `خطا در ایجاد پرداخت زرین‌پال: ${data?.message || "پاسخ نامعتبر"}` });
+      order.statusHistory.push({ status: order.status, note: `خطا در ایجاد پرداخت زرین‌پال: ${reason}` });
       await order.save();
       return res.status(502).json({ success: false, message: "ایجاد پرداخت در زرین‌پال ناموفق بود" });
     }
@@ -67,11 +77,14 @@ router.get("/callback", async (req, res, next) => {
       merchant_id: env.zarinpalMerchantId,
       amount: rialAmount(order),
       authority,
-    }, { timeout: 15000 });
+    }, { timeout: 15000, validateStatus: () => true });
     const data = result.data?.data;
+    const errors = result.data?.errors;
     if (![100, 101].includes(Number(data?.code))) {
+      const reason = errors?.message || data?.message || "پاسخ نامعتبر";
+      console.error(`[zarinpal] verify failed order=${order.orderNumber} authority=${authority} http=${result.status} code=${errors?.code ?? data?.code ?? "-"} reason=${reason}`);
       order.paymentStatus = "failed";
-      order.statusHistory.push({ status: order.status, note: `تأیید پرداخت زرین‌پال ناموفق بود: ${data?.message || "پاسخ نامعتبر"}` });
+      order.statusHistory.push({ status: order.status, note: `تأیید پرداخت زرین‌پال ناموفق بود: ${reason}` });
       await order.save();
       return res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=failed`);
     }
