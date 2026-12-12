@@ -2,7 +2,7 @@
    شمارندهٔ سبد را به‌روز می‌کند و پنجرهٔ بازشوندهٔ آیتم‌ها را می‌سازد؛ روی صفحه‌هایی که سبد کوچک خودشان را دارند تزریق نمی‌شود. */
 (function () {
   "use strict";
-  var KEY = "digishop_cart";
+  var KEY = "pixellife_cart"; // کلید قدیمی digishop_cart در cart-keys.js به همین نام ترجمه می‌شود
   var wrap = document.querySelector(".cart-wrap");
   // صفحه‌هایی که رندر سبد کوچک خودشان را دارند (صفحهٔ اصلی، آیفون، سبد خرید) دست‌نخورده می‌مانند.
   if (!wrap || typeof window.renderMiniCart === "function") return;

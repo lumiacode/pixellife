@@ -3,6 +3,10 @@
 const TAG = '<script src="/js/auth-session.js?v=2" defer></script>';
 // پنجرهٔ ورود | ثبت‌نام مشترک (جایگزین نسخه‌های جداگانهٔ هر صفحه)
 const MODAL_TAG = '<script src="/js/auth-modal.js?v=5" defer></script>';
+// تغییر نام کلیدهای digishop_* به pixellife_* — باید قبل از اسکریپت‌های درون‌خطی صفحه اجرا شود؛ بدون defer در <head> تزریق می‌گردد.
+const KEYS_TAG = '<script src="/js/cart-keys.js?v=1"></script>';
+// هم‌گام‌سازی سبد خرید بین دستگاه‌های یک حساب کاربری (انتهای body)
+const CART_SYNC_TAG = '<script src="/js/cart-sync.js?v=1" defer></script>';
 
 function authSessionScript(req, res, next) {
   if (req.method !== "GET" || req.path.startsWith("/admin") || req.path.startsWith("/api/")) return next();
@@ -15,6 +19,12 @@ function authSessionScript(req, res, next) {
       if (typeof body === "string" && /text\/html/i.test(String(res.get("Content-Type") || "")) && !body.includes("/js/auth-modal.js") && body.includes("</body>")) {
         body = body.replace("</body>", `${MODAL_TAG}\n</body>`);
       }
+      if (typeof body === "string" && /text\/html/i.test(String(res.get("Content-Type") || "")) && !body.includes("/js/cart-keys.js") && body.includes("</head>")) {
+        body = body.replace("</head>", `${KEYS_TAG}\n</head>`);
+      }
+      if (typeof body === "string" && /text\/html/i.test(String(res.get("Content-Type") || "")) && !body.includes("/js/cart-sync.js") && body.includes("</body>")) {
+        body = body.replace("</body>", `${CART_SYNC_TAG}\n</body>`);
+      }
     } catch (error) {
       console.error("auth-session inject error:", error.message);
     }
@@ -23,4 +33,4 @@ function authSessionScript(req, res, next) {
   next();
 }
 
-module.exports = { authSessionScript, TAG, MODAL_TAG };
+module.exports = { authSessionScript, TAG, MODAL_TAG, KEYS_TAG, CART_SYNC_TAG };
