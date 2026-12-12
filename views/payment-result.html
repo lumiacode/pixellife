@@ -101,7 +101,7 @@
         function fa(n) { return String(n).replace(/\d/g, function (d) { return FA[d]; }); }
         function money(n) { return fa(Math.round(Number(n) || 0).toLocaleString("en-US")) + " تومان"; }
         function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
-        var METHODS = { online: "پرداخت اینترنتی (زرین‌پال)", wallet: "کیف پول پیکسل لایف", bale: "بله" };
+        var METHODS = { online: "پرداخت اینترنتی (زرین‌پال)", wallet: "کیف پول پیکسل لایف", bale: "بله", digipay: "پرداخت اعتباری (دیجی‌پی)" };
         var orderUrl = "/profile/orders/" + encodeURIComponent(orderRef);
 
         function setSteps(done) {
@@ -130,9 +130,9 @@
             window.dispatchEvent(new Event("cartUpdated"));
           } catch (_) {}
           var a = order.shippingAddress || {};
-          var when = order.zarinpal && order.zarinpal.paidAt || order.updatedAt || order.createdAt;
+          var when = (order.zarinpal && order.zarinpal.paidAt) || (order.digipay && order.digipay.paidAt) || order.updatedAt || order.createdAt;
           var dateText = when ? new Intl.DateTimeFormat("fa-IR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(when)) : "";
-          var ref = order.zarinpal && order.zarinpal.refId ? fa(order.zarinpal.refId) : "";
+          var ref = order.zarinpal && order.zarinpal.refId ? fa(order.zarinpal.refId) : ((order.digipay && order.digipay.trackingCode) ? order.digipay.trackingCode : "");
           var items = (order.items || []).map(function (it) {
             return '<div class="pr-item"><img src="' + esc(it.image || "/images/product-placeholder.svg") + '" alt="" loading="lazy" onerror="this.onerror=null;this.src=\'/images/product-placeholder.svg\'" /><div class="t">' + esc(it.name) + '</div><div class="q">' + fa(it.quantity) + " عدد</div></div>";
           }).join("");
