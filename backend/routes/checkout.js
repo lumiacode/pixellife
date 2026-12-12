@@ -3,6 +3,7 @@ const router = express.Router();
 const { protect } = require("../middleware/authMiddleware");
 const ApiError = require("../utils/ApiError");
 const checkoutConfig = require("../config/checkout");
+const env = require("../config/env");
 const { buildQuote } = require("../services/checkoutPricing");
 const { loadShippingMethods } = require("../services/shippingSettings");
 
@@ -14,7 +15,10 @@ router.get("/config", async (req, res, next) => {
       // ۰ یعنی ارسال رایگان نداریم
       freeShippingThreshold: methods[0] ? methods[0].freeThreshold : 0,
       shippingMethods: methods.map(({ id, title, eta, fee, freeThreshold }) => ({ id, title, eta, fee, freeThreshold })),
-      paymentMethods: checkoutConfig.paymentMethods.filter((method) => method.enabled).map(({ id, title, description }) => ({ id, title, description })),
+      // درگاه دیجی‌پی فقط وقتی مقادیر اتصال در .env باشد به مشتری نشان داده می‌شود.
+      paymentMethods: checkoutConfig.paymentMethods
+        .filter((method) => method.enabled && (method.id !== "digipay" || env.digipayConfigured))
+        .map(({ id, title, description }) => ({ id, title, description })),
     });
   } catch (error) {
     next(error);

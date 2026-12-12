@@ -1,4 +1,5 @@
 const path = require("path");
+
 require("dotenv").config({
   path: path.join(__dirname, "../../.env"),
 });
@@ -35,7 +36,21 @@ const env = {
   zarinpalMerchantId: process.env.ZARINPAL_MERCHANT_ID || "",
   zarinpalSandbox: String(process.env.ZARINPAL_SANDBOX || "false").toLowerCase() === "true",
   zarinpalCallbackUrl: process.env.ZARINPAL_CALLBACK_URL || "https://pixellife.ir/api/payments/zarinpal/callback",
+
+  // درگاه پرداخت دیجی‌پی (پرداخت اعتباری): وقتی هر چهار مقدار اتصال در .env باشد فعال می‌شود؛
+  // تا آن زمان کارت «پرداخت اعتباری» در هیچ صفحه‌ای نمایش داده نمی‌شود.
+  digipayUsername: process.env.DIGIPAY_USERNAME || "",
+  digipayPassword: process.env.DIGIPAY_PASSWORD || "",
+  digipayClientId: process.env.DIGIPAY_CLIENT_ID || "",
+  digipayClientSecret: process.env.DIGIPAY_CLIENT_SECRET || "",
+  digipayCallbackUrl: process.env.DIGIPAY_CALLBACK_URL || "https://pixellife.ir/api/payments/digipay/callback",
+  digipayApiBase: (process.env.DIGIPAY_API_BASE || "https://api.mydigipay.com/digipay/api").replace(/\/+$/, ""),
 };
+
+// درگاه دیجی‌پی فقط با کامل بودن هر چهار مقدار اتصال فعال می‌شود.
+env.digipayConfigured = Boolean(
+  env.digipayUsername && env.digipayPassword && env.digipayClientId && env.digipayClientSecret && env.digipayCallbackUrl,
+);
 
 const requiredVars = ["mongoUri", "jwtSecret"];
 

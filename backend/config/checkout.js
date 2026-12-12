@@ -30,5 +30,14 @@ module.exports = {
       orderPaymentMethod: "wallet",
       enabled: true,
     },
+    {
+      // درگاه دیجی‌پی فقط وقتی مقادیر اتصال در .env سرور موجود باشد نمایش داده می‌شود
+      // (فیلتر در routes/checkout.js و orders.js با env.digipayConfigured اعمال می‌شود).
+      id: "digipay",
+      title: "پرداخت اعتباری (دیجی‌پی)",
+      description: "پرداخت با اعتبار خرید دیجی‌پی، خرید قسطی یا کارت بانکی از طریق درگاه دیجی‌پی",
+      orderPaymentMethod: "digipay",
+      enabled: true,
+    },
   ],
 };

@@ -3,6 +3,7 @@ const router = express.Router();
 const { protect } = require("../middleware/authMiddleware");
 const Order = require("../models/Order");
 const DiscountCode = require("../models/DiscountCode");
+const env = require("../config/env");
 const { buildQuote, findPaymentMethod } = require("../services/checkoutPricing");
 const Address = require("../models/Address");
 const { recordBehaviorEvent } = require("../services/behaviorAnalytics");
@@ -10,7 +11,8 @@ const { trackingView } = require("../services/orderTracking");
 const { hasFullName } = require("../services/profileStatus");
 const { paymentDeadline, isPendingPayment, cancelPending, expireOverdue } = require("../services/orderExpiry");
 
-const withPayload = (order) => ({ ...order, tracking: trackingView(order), paymentDeadline: isPendingPayment(order) ? paymentDeadline(order) : null });
+// paymentOptions: امکانات پرداخت سمت سرور (دکمهٔ دیجی‌پی در پروفایل فقط وقتی درگاه فعال است نمایش داده می‌شود).
+const withPayload = (order) => ({ ...order, tracking: trackingView(order), paymentDeadline: isPendingPayment(order) ? paymentDeadline(order) : null, paymentOptions: { digipay: Boolean(env.digipayConfigured) } });
 // لغوی سفارش‌های سررسیدشده نباید جواب را خراب کند؛ جاروی دوره‌ای هم همین کار را می‌کند.
 const expireQuietly = (userId) => expireOverdue({ user: userId }).catch((error) => console.error("expireOverdue error:", error.message));
 
@@ -38,7 +40,8 @@ router.post("/", protect, async (req, res, next) => {
     // آدرس‌های قدیمیِ بدون کد پستی باید پیش از خرید تکمیل شوند.
     if (!/^\d{10}$/.test(String(address.postalCode || ""))) return res.status(400).json({ success: false, code: "PROFILE_INCOMPLETE", message: "کد پستی آدرس انتخاب‌شده ثبت نشده است؛ آدرس را ویرایش و کد پستی را وارد کنید" });
     const paymentMethod = findPaymentMethod(req.body.paymentMethod || "zarinpal");
-    if (!paymentMethod) return res.status(400).json({ success: false, message: "روش پرداخت معتبر نیست" });
+    // درگاه دیجی‌پی بدون مقادیر اتصال در .env قابل انتخاب نیست (حتی با درخواست دستی).
+    if (!paymentMethod || (paymentMethod.id === "digipay" && !env.digipayConfigured)) return res.status(400).json({ success: false, message: "روش پرداخت معتبر نیست" });
     await supersedePendingOrders(req.user._id);
     const quote = await buildQuote({ items: requestedItems, shippingMethodId: req.body.shippingMethod, discountCode: req.body.discountCode });
     if (quote.discountError) return res.status(400).json({ success: false, message: quote.discountError });
