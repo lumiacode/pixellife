@@ -507,6 +507,11 @@
             if (!payment.paymentUrl) throw new Error("ایجاد پرداخت ناموفق بود");
             return payment.paymentUrl;
           },
+          digipay: async function (order) {
+            var payment = await api("/api/payments/digipay/request", "POST", { orderId: order.id });
+            if (!payment.paymentUrl) throw new Error("ایجاد پرداخت ناموفق بود");
+            return payment.paymentUrl;
+          },
         };
 
         /* ───────── حالت‌های کلی صفحه ───────── */
@@ -675,7 +680,7 @@
             var text = isWallet ? "موجودی شما: " + money(walletBalance) + " تومان" : m.description;
             return (
               '<button type="button" class="co-choice' + (selected ? " selected" : "") + '" data-payment="' + esc(m.id) + '">' +
-              '<span class="co-radio"></span><span class="co-choice-body"><span class="co-choice-title"><i class="ti ' + (isWallet ? "ti-wallet" : "ti-credit-card") + '"></i> ' + esc(m.title) + "</span>" +
+              '<span class="co-radio"></span><span class="co-choice-body"><span class="co-choice-title"><i class="ti ' + (isWallet ? "ti-wallet" : m.id === "digipay" ? "ti-building-bank" : "ti-credit-card") + '"></i> ' + esc(m.title) + "</span>" +
               '<span class="co-choice-text">' + esc(text) + "</span></span></button>"
             );
           }).join("");

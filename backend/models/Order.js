@@ -24,7 +24,7 @@ const orderSchema = new mongoose.Schema(
     stockApplied: { type: Boolean, default: false },
     subtotal: { type: Number, required: true, min: 0 }, deliveryFee: { type: Number, default: 0, min: 0 },
     discount: { type: Number, default: 0, min: 0 }, total: { type: Number, required: true, min: 0 },
-    paymentMethod: { type: String, enum: ["online", "bale", "wallet"], default: "online" },
+    paymentMethod: { type: String, enum: ["online", "bale", "wallet", "digipay"], default: "online" },
     // مبلغ سفارشِ پرداخت‌شده با کیف پول فقط با دستور صریح ادمین (دکمهٔ بازگشت وجه) و فقط یک‌بار به کیف پول برمی‌گردد؛ هیچ‌چیز خودکار نیست.
     walletRefunded: { type: Boolean, default: false },
     // فقط بین «ثبت پرداخت» و «کسر موجودی» true است؛ اگر موجودی کافی نباشد، با همین علامت وضعیت سفارش برمی‌گردد.
@@ -53,6 +53,15 @@ const orderSchema = new mongoose.Schema(
       authority: { type: String, default: "", index: true },
       refId: { type: Number, default: null },
       cardPan: { type: String, default: "" },
+      paidAt: { type: Date, default: null },
+    },
+    // درگاه دیجی‌پی: شناسهٔ یکتای هر تلاش پرداخت نزد دیجی‌پی (providerId) و نتیجهٔ نهایی پرداخت
+    digipay: {
+      providerId: { type: String, default: "", index: true },
+      ticket: { type: String, default: "" },
+      trackingCode: { type: String, default: "" },
+      type: { type: Number, default: null },
+      rrn: { type: String, default: "" },
       paidAt: { type: Date, default: null },
     },
   },

@@ -1570,7 +1570,7 @@
           const href = item.product ? "/product/" + encodeURIComponent(item.product) : "#";
           return `<div class="od-item"><img src="${escapeHtml(item.image || "/images/placeholder-product.png")}" alt="${escapeHtml(item.name)}" onerror="this.style.visibility='hidden'"><div class="od-item-main"><a href="${href}">${escapeHtml(item.name)}</a>${meta ? `<div class="od-item-meta">${meta}</div>` : ""}<div class="od-item-meta">${fa(item.quantity)} عدد</div></div><div class="od-item-price">${money(Number(item.price || 0) * Number(item.quantity || 0))}</div></div>`;
         }).join("");
-        const methodText = { online: "پرداخت آنلاین", bale: "پرداخت با بله" }[order.paymentMethod] || "پرداخت آنلاین";
+        const methodText = { online: "پرداخت آنلاین", bale: "پرداخت با بله", wallet: "پرداخت با کیف پول", digipay: "پرداخت اعتباری (دیجی‌پی)" }[order.paymentMethod] || "پرداخت آنلاین";
         return `<div class="od">
           <div class="od-head"><a href="/profile/orders" aria-label="بازگشت به سفارش‌ها"><i class="ti ti-arrow-right"></i></a><h3>جزئیات سفارش</h3></div>
           ${pendingPayBox(order)}${order.status === "cancelled" && cancelReason(order) ? `<div class="order-cancel-note">${escapeHtml(cancelReason(order))}</div>` : ""}
@@ -1610,7 +1610,8 @@
       }
       function pendingPayBox(order) {
         if (!isUnpaid(order) || !order.paymentDeadline) return "";
-        return `<div class="order-pay-box"><span class="pay-timer">مهلت پرداخت: <b data-deadline="${escapeHtml(order.paymentDeadline)}">--:--</b></span><span class="order-pay-actions"><button type="button" class="btn-pay" data-pay-order="${escapeHtml(order._id)}">پرداخت</button><button type="button" class="btn-cancel-order" data-cancel-order="${escapeHtml(order.orderNumber)}">لغو سفارش</button></span></div>`;
+        // دکمهٔ پرداخت سفارش را با روش انتخاب‌شدهٔ خودِ سفارش (دیجی‌پی/زرین‌پال) باز می‌کند.
+        return `<div class="order-pay-box"><span class="pay-timer">مهلت پرداخت: <b data-deadline="${escapeHtml(order.paymentDeadline)}">--:--</b></span><span class="order-pay-actions"><button type="button" class="btn-pay" data-pay-order="${escapeHtml(order._id)}" data-pay-method="${escapeHtml(order.paymentMethod || "")}">پرداخت</button><button type="button" class="btn-cancel-order" data-cancel-order="${escapeHtml(order.orderNumber)}">لغو سفارش</button></span></div>`;
       }
       function tickOrderTimers() {
         const timers = document.querySelectorAll("[data-deadline]");
@@ -1781,10 +1782,11 @@
           }
         });
       })();
-      async function payOrder(orderId, button) {
+      async function payOrder(orderId, button, method) {
         button.disabled = true;
         try {
-          const res = await apiRequest("/api/payments/zarinpal/request", "POST", { orderId });
+          // درگاه بازگشت پرداخت بر اساس روش انتخاب‌شدهٔ سفارش انتخاب می‌شود (دیجی‌پی یا زرین‌پال).
+          const res = await apiRequest(method === "digipay" ? "/api/payments/digipay/request" : "/api/payments/zarinpal/request", "POST", { orderId });
           if (!res.paymentUrl) throw new Error("ایجاد پرداخت ناموفق بود");
           window.location.href = res.paymentUrl;
         } catch (error) {
@@ -1809,7 +1811,7 @@
         const pane = document.getElementById("pane-orders");
         pane.addEventListener("click", (event) => {
           const payBtn = event.target.closest("[data-pay-order]");
-          if (payBtn) { event.stopPropagation(); payOrder(payBtn.dataset.payOrder, payBtn); return; }
+          if (payBtn) { event.stopPropagation(); payOrder(payBtn.dataset.payOrder, payBtn, payBtn.dataset.payMethod); return; }
           const cancelBtn = event.target.closest("[data-cancel-order]");
           if (cancelBtn) { event.stopPropagation(); cancelOrder(cancelBtn.dataset.cancelOrder, cancelBtn); return; }
           const tabBtn = event.target.closest("[data-orders-tab]");

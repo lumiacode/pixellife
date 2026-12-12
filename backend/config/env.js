@@ -35,7 +35,22 @@ const env = {
   zarinpalMerchantId: process.env.ZARINPAL_MERCHANT_ID || "",
   zarinpalSandbox: String(process.env.ZARINPAL_SANDBOX || "false").toLowerCase() === "true",
   zarinpalCallbackUrl: process.env.ZARINPAL_CALLBACK_URL || "https://pixellife.ir/api/payments/zarinpal/callback",
+
+  // درگاه پرداخت دیجی‌پی (پرداخت اعتباری) — مقادیر اتصال از پنل دیجی‌پی
+  digipayUsername: process.env.DIGIPAY_USERNAME || "",
+  digipayPassword: process.env.DIGIPAY_PASSWORD || "",
+  digipayClientId: process.env.DIGIPAY_CLIENT_ID || "",
+  digipayClientSecret: process.env.DIGIPAY_CLIENT_SECRET || "",
+  digipayCallbackUrl: process.env.DIGIPAY_CALLBACK_URL || "https://pixellife.ir/api/payments/digipay/callback",
+  digipayApiBase: process.env.DIGIPAY_API_BASE || "https://api.mydigipay.com/digipay/api",
+  digipayVersion: process.env.DIGIPAY_VERSION || "2026-12-12",
 };
+
+// درگاه دیجی‌پی فقط وقتی فعال است که هر چهار مقدار اتصال در .env موجود باشد؛
+// فعال/غیرفعال بودن نمایش روش پرداخت در config/checkout.js از همین قاعده پیروی می‌کند.
+env.digipayConfigured = Boolean(
+  env.digipayUsername && env.digipayPassword && env.digipayClientId && env.digipayClientSecret,
+);
 
 const requiredVars = ["mongoUri", "jwtSecret"];
 
