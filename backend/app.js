@@ -124,6 +124,7 @@ const {
   configureWebhook: configureBaleWebhook,
 } = require("./routes/balePayments");
 const zarinpalPaymentRoutes = require("./routes/zarinpalPayments");
+const digipayPaymentRoutes = require("./routes/digipayPayments");
 
 // Home Page
 app.use("/", homeRoutes);
@@ -146,6 +147,7 @@ app.use("/api/orders", orderRoutes);
 app.use("/api/checkout", checkoutRoutes);
 app.use("/api/payments", balePaymentRoutes);
 app.use("/api/payments/zarinpal", zarinpalPaymentRoutes);
+app.use("/api/payments/digipay", digipayPaymentRoutes);
 app.use("/api/wallet", require("./routes/wallet"));
 
 // Admin Panel
