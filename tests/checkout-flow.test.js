@@ -1,11 +1,16 @@
-// تست یکپارچهٔ مسیر خرید: سبد → قیمت‌گذاری → ثبت سفارش → درگاه زرین‌پال → تأیید پرداخت.
-// روت‌ها، سرویس قیمت‌گذاری، schema واقعی Order و روت واقعی زرین‌پال اجرا می‌شوند؛
+// تست یکپارچهٔ مسیر خرید: سبد → قیمت‌گذاری → ثبت سفارش → درگاه زرین‌پال → تأیید پرداخت (+ درگاه دیجی‌پی).
+// روت‌ها، سرویس قیمت‌گذاری، schema واقعی Order و روت واقعی زرین‌پال/دیجی‌پی اجرا می‌شوند؛
 // فقط MongoDB (مدل‌های Product/Address/DiscountCode/Order.create) و axios جایگزین شده‌اند.
 process.env.MONGO_URI = "mongodb://stub/none";
 process.env.JWT_SECRET = "test-secret";
 process.env.ZARINPAL_MERCHANT_ID = "00000000-0000-0000-0000-000000000000";
 process.env.ZARINPAL_SANDBOX = "true";
 process.env.ZARINPAL_CALLBACK_URL = "https://example.test/api/payments/zarinpal/callback";
+process.env.DIGIPAY_USERNAME = "test-user";
+process.env.DIGIPAY_PASSWORD = "test-pass";
+process.env.DIGIPAY_CLIENT_ID = "test-client";
+process.env.DIGIPAY_CLIENT_SECRET = "test-secret";
+process.env.DIGIPAY_CALLBACK_URL = "https://example.test/api/payments/digipay/callback";
 
 const assert = require("assert");
 const http = require("http");
@@ -104,13 +109,21 @@ stub(src("models", "Order.js"), {
     for (const [key, value] of Object.entries(update.$push || {})) (value && value.$each ? value.$each : [value]).forEach((item) => doc[key].push(item));
     return doc;
   },
-  findOne: async (q) => orders.find((o) => (q._id ? String(o._id) === String(q._id) : true) && (q.user ? String(o.user) === String(q.user) : true) && (q["zarinpal.authority"] ? o.zarinpal.authority === q["zarinpal.authority"] : true)) || null,
+  findOne: async (q) => orders.find((o) => (q._id ? String(o._id) === String(q._id) : true) && (q.user ? String(o.user) === String(q.user) : true) && (q["zarinpal.authority"] ? o.zarinpal.authority === q["zarinpal.authority"] : true) && (q["digipay.providerId"] ? o.digipay.providerId === q["digipay.providerId"] : true)) || null,
 });
 
 const zarinpalCalls = [];
+const digipayCalls = [];
 let authorityCounter = 0;
 const axiosStub = {
   post: async (url, body) => {
+    if (url.includes("mydigipay.com")) {
+      digipayCalls.push({ url, body });
+      if (url.endsWith("/oauth/token")) return { status: 200, data: { access_token: "digipay-at-1", refresh_token: "digipay-rt-1", expires_in: 3600 } };
+      if (url.includes("/tickets/business")) return { status: 200, data: { result: { title: "SUCCESS", status: 0, message: "عملیات با موفقیت انجام شد" }, ticket: "DG-TICKET-1", redirectUrl: "https://www.mydigipay.com/upg/pay/DG-TICKET-1" } };
+      if (url.includes("/purchases/verify")) return { status: 200, data: { result: { title: "SUCCESS", status: 0, message: "عملیات با موفقیت انجام شد" } } };
+      throw new Error("unexpected digipay url " + url);
+    }
     zarinpalCalls.push({ url, body });
     if (url.endsWith("/request.json")) return { data: { data: { code: 100, authority: "A" + String(++authorityCounter).padStart(32, "0") } } };
     if (url.endsWith("/verify.json")) return { data: { data: { code: 100, ref_id: 987654, card_pan: "6037****1234" } } };
@@ -129,6 +142,7 @@ app.use(express.json());
 app.use("/api/checkout", require(src("routes", "checkout.js")));
 app.use("/api/orders", require(src("routes", "orders.js")));
 app.use("/api/payments/zarinpal", require(src("routes", "zarinpalPayments.js")));
+app.use("/api/payments/digipay", require(src("routes", "digipayPayments.js")));
 app.use((err, req, res, next) => res.status(err.statusCode || 500).json({ success: false, message: err.message }));
 
 async function call(base, method, url, body) {
@@ -314,6 +328,51 @@ async function call(base, method, url, body) {
   await payOrder([{ productId: "case", quantity: 1, color: "سفید" }]);
   assert.strictEqual(products[3].stock, 0);
   assert.strictEqual(products[3].availability, "out");
+
+  /* ۱۶) درگاه دیجی‌پی: سفارش با روش digipay ثبت می‌شود، تیکت صادر و پرداخت تأیید می‌شود */
+  const digiCreated = await call(base, "POST", "/api/orders", { addressId: address._id, items: [{ productId: "charger-20w", quantity: 1 }], shippingMethod: "post", paymentMethod: "digipay" });
+  assert.strictEqual(digiCreated.status, 201, JSON.stringify(digiCreated.json));
+  const digiOrder = orders[orders.length - 1];
+  assert.strictEqual(digiOrder.paymentMethod, "digipay");
+  const digiPay = await call(base, "POST", "/api/payments/digipay/request", { orderId: String(digiOrder._id) });
+  assert.strictEqual(digiPay.status, 200, JSON.stringify(digiPay.json));
+  const ticketCall = digipayCalls.find((c) => c.url.includes("/tickets/business"));
+  assert.ok(ticketCall, "تیکت دیجی‌پی صادر شود");
+  assert.strictEqual(ticketCall.body.amount, digiOrder.total * 10);
+  assert.strictEqual(ticketCall.body.cellNumber, "09120000000");
+  assert.strictEqual(ticketCall.body.providerId, digiOrder.digipay.providerId);
+  assert.strictEqual(ticketCall.body.callbackUrl, process.env.DIGIPAY_CALLBACK_URL);
+  assert.strictEqual(ticketCall.body.basketDetailsDto.basketId, String(digiOrder.orderNumber).slice(0, 30));
+  assert.strictEqual(ticketCall.body.basketDetailsDto.items.length, 1);
+  assert.strictEqual(ticketCall.body.basketDetailsDto.items[0].count, 1);
+  assert.strictEqual(ticketCall.body.basketDetailsDto.items[0].productType, 1);
+  assert.ok(String(digiPay.json.paymentUrl).includes("mydigipay.com"));
+  const digiCallback = await call(base, "GET", `/api/payments/digipay/callback?providerId=${encodeURIComponent(digiOrder.digipay.providerId)}&trackingCode=DG-TRACK-1&result=SUCCESS&type=5&rrn=R-100&amount=${digiOrder.total * 10}`);
+  assert.strictEqual(digiCallback.status, 302);
+  assert.ok(digiCallback.location.includes("&status=success") && digiCallback.location.startsWith("/checkout/result?order="), digiCallback.location);
+  const digiVerify = digipayCalls.find((c) => c.url.includes("/purchases/verify"));
+  assert.ok(digiVerify && digiVerify.url.includes("type=5"), "نوع ابزار پرداخت از کال‌بک به Verify پاس شود");
+  assert.strictEqual(digiVerify.body.trackingCode, "DG-TRACK-1");
+  assert.strictEqual(digiVerify.body.providerId, digiOrder.digipay.providerId);
+  assert.strictEqual(digiOrder.paymentStatus, "paid");
+  assert.strictEqual(digiOrder.status, "processing");
+  assert.strictEqual(digiOrder.digipay.trackingCode, "DG-TRACK-1");
+  assert.strictEqual(digiOrder.digipay.type, 5);
+  assert.strictEqual(digiOrder.digipay.rrn, "R-100");
+  assert.strictEqual(products[0].stock, 2, "۵ − ۲ (زرین‌پال) − ۱ (دیجی‌پی)");
+
+  /* ۱۷) بازگشت ناموفق/انصراف از دیجی‌پی: سفارش پرداخت‌نشده می‌ماند و موجودی کسر نمی‌شود */
+  const digiRetry = await call(base, "POST", "/api/orders", { addressId: address._id, items: [{ productId: "charger-20w", quantity: 1 }], shippingMethod: "post", paymentMethod: "digipay" });
+  assert.strictEqual(digiRetry.status, 201, JSON.stringify(digiRetry.json));
+  const digiOrder2 = orders[orders.length - 1];
+  const digiPay2 = await call(base, "POST", "/api/payments/digipay/request", { orderId: String(digiOrder2._id) });
+  assert.strictEqual(digiPay2.status, 200, JSON.stringify(digiPay2.json));
+  const digiCancel = await call(base, "GET", `/api/payments/digipay/callback?providerId=${encodeURIComponent(digiOrder2.digipay.providerId)}&result=FAILURE&type=11`);
+  assert.strictEqual(digiCancel.status, 302);
+  assert.ok(digiCancel.location.includes("&status=cancelled"), digiCancel.location);
+  assert.strictEqual(digiOrder2.paymentStatus, "failed");
+  assert.strictEqual(digiOrder2.status, "awaiting_payment");
+  assert.strictEqual(products[0].stock, 2, "موجودی فقط بعد از تأیید پرداخت کسر می‌شود");
 
   server.close();
   console.log("Checkout flow test passed.");
