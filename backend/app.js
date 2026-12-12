@@ -125,6 +125,7 @@ const {
 } = require("./routes/balePayments");
 const zarinpalPaymentRoutes = require("./routes/zarinpalPayments");
 const digipayPaymentRoutes = require("./routes/digipayPayments");
+const cartRoutes = require("./routes/cart");
 
 // Home Page
 app.use("/", homeRoutes);
@@ -149,6 +150,8 @@ app.use("/api/payments", balePaymentRoutes);
 app.use("/api/payments/zarinpal", zarinpalPaymentRoutes);
 app.use("/api/payments/digipay", digipayPaymentRoutes);
 app.use("/api/wallet", require("./routes/wallet"));
+// هم‌گام‌سازی سبد خرید بین دستگاه‌های یک حساب کاربری
+app.use("/api/cart", cartRoutes);
 
 // Admin Panel
 // محصولات صفحهٔ اصلی (پنل ادمین): فقط با نشست ادمین؛ قبل از adminApi سوار می‌شود.

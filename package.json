@@ -25,6 +25,7 @@
     "test:admin-product-availability": "node tests/admin-product-availability.test.js",
     "test:order-expiry": "node tests/order-expiry.test.js",
     "test:wallet": "node tests/wallet.test.js",
+    "test:cart-sync": "node tests/cart-sync.test.js",
     "test:search-suggest": "node tests/search-suggest.test.js",
     "test:ai-assistant": "node tests/ai-assistant.test.js",
     "test:rule-assistant": "node tests/rule-assistant.test.js",
