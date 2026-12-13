@@ -1,5 +1,6 @@
 // تست هم‌گام‌سازی سبد خرید:
-// ۱) سیاست ادغام دو سبد (mergeCarts) به‌صورت واحد؛ ۲) تزریق اسکریپت‌های cart-keys/cart-sync در پاسخ‌های HTML؛
+// ۱) سیاست ادغام دو سبد (mergeCarts) و نشانگرهای حذف (tombstone) به‌صورت واحد؛
+// ۲) تزریق اسکریپت‌های cart-keys/cart-sync در پاسخ‌های HTML؛
 // ۳) دودِ راه‌اندازی: مسیرهای /api/cart بدون نشست باید ۴۰۱ بدهند (نه ۴۰۴ — یعنی مسیر درست سوار شده).
 const assert = require("assert");
 const { spawn } = require("child_process");
@@ -45,6 +46,56 @@ const { authSessionScript, KEYS_TAG, CART_SYNC_TAG } = require(path.join(__dirna
   console.log("mergeCarts policy tests passed.");
 })();
 
+// ── ۱-ب) نشانگرهای حذف (tombstone) — حذف کالا بین دستگاه‌ها ──
+(function testTombstones() {
+  const phone = (over) => ({ id: "p1", name: "گوشی", price: 100, quantity: 1, ...(over || {}) });
+
+  // کلید یکتا باید با تنوع ساخته شود
+  assert.strictEqual(cartRoute.keyOf({ id: "p1", color: "مشکی" }), "p1|مشکی|||");
+
+  // ادغام با نشانگر حذف: کالای حذف‌شده در دستگاهی دیگر نباید در نتیجهٔ ادغام زنده شود
+  const tombMap = new Map([[cartRoute.keyOf(phone()), new Date("2026-01-02T00:00:00Z")]]);
+  const merged = cartRoute.mergeCarts([phone()], [phone(), { id: "p2", quantity: 3 }], tombMap);
+  assert.strictEqual(merged.length, 1, "کالای نشان‌حذف‌شده نباید در ادغام بیاید");
+  assert.strictEqual(merged[0].id, "p2");
+
+  // پاک‌سازی ورودی نشانگرها: رشتهٔ ساده و {key, at} پذیرفته می‌شوند، ورودی نامعتبر حذف می‌شود
+  const tombs = cartRoute.sanitizeTombstones(["a", { key: "b", at: "2026-01-01T00:00:00Z" }, null, { key: "" }, 42, { key: "c", at: "تاریخ نامعتبر" }]);
+  assert.deepStrictEqual(tombs.map((t) => t.key), ["a", "b", "c"]);
+  assert.ok(tombs[1].deletedAt instanceof Date, "زمان حذف باید Date باشد");
+  assert.ok(tombs[2].deletedAt instanceof Date, "زمان نامعتبر باید به اکنون برگردد");
+  assert.deepStrictEqual(cartRoute.sanitizeTombstones(undefined), []);
+  assert.deepStrictEqual(cartRoute.sanitizeTombstones("بدون آرایه"), []);
+
+  // ادغام نشانگرهای سرور و مرورگر: جدیدترین زمان حذف می‌ماند و کلید restored کنار گذاشته می‌شود
+  let map = cartRoute.mergeTombstones(
+    [{ key: "a", deletedAt: new Date("2026-01-01T00:00:00Z") }, { key: "c", deletedAt: new Date("2026-01-01T00:00:00Z") }],
+    [{ key: "a", deletedAt: new Date("2026-01-03T00:00:00Z") }],
+    new Set(["c"]),
+  );
+  assert.strictEqual(map.size, 1, "کلید restored باید کنار گذاشته شود");
+  assert.strictEqual(map.get("a").toISOString(), "2026-01-03T00:00:00Z", "جدیدترین زمان حذف باید بماند");
+
+  // فشرده‌سازی: جدیدترین اول، قدیمی‌تر از ۳۰ روز پاک می‌شود
+  const now = new Date("2026-02-01T00:00:00Z").getTime();
+  map = new Map([
+    ["old", new Date(now - 40 * 24 * 60 * 60 * 1000)],
+    ["new1", new Date(now - 1000)],
+    ["new2", new Date(now - 2000)],
+  ]);
+  const compacted = cartRoute.compactTombstones(map, now);
+  assert.deepStrictEqual(compacted.map((t) => t.key), ["new1", "new2"], "نشانگر قدیمی‌تر از ۳۰ روز باید پاک شود");
+
+  // اعمال نشانگرها روی فهرست آیتم‌ها
+  const items = [phone(), { id: "p2", quantity: 2 }];
+  const filtered = cartRoute.applyTombstones(items, new Map([[cartRoute.keyOf(phone()), new Date()]]));
+  assert.strictEqual(filtered.length, 1);
+  assert.strictEqual(filtered[0].id, "p2");
+  assert.strictEqual(cartRoute.applyTombstones(items, null).length, 2, "بدون نشانگر، همهٔ آیتم‌ها باید بمانند");
+
+  console.log("tombstone policy tests passed.");
+})();
+
 // ── ۲) تزریق اسکریپت‌ها در پاسخ HTML ──
 (function testInjection() {
   const html = '<!DOCTYPE html><html lang="fa"><head><title>تست</title></head><body><h1>سلام</h1></body></html>';
@@ -58,6 +109,7 @@ const { authSessionScript, KEYS_TAG, CART_SYNC_TAG } = require(path.join(__dirna
   assert.ok(nextCalled, "next باید همیشه صدا زده شود");
   assert.ok(out.includes(KEYS_TAG) && out.indexOf(KEYS_TAG) < out.indexOf("</head>"), "cart-keys باید در head تزریق شود");
   assert.ok(out.includes(CART_SYNC_TAG) && out.indexOf(CART_SYNC_TAG) > out.indexOf("<body>"), "cart-sync باید در انتهای body تزریق شود");
+  assert.ok(CART_SYNC_TAG.includes("v=2"), "نسخهٔ اسکریپت cart-sync باید v=2 باشد تا کش مرورگر باطل شود");
   assert.ok(out.includes("/js/auth-session.js"), "تزریق قبلی auth-session نباید از بین برود");
 
   // مسیرهای API و ادمین نباید تزریق شوند
