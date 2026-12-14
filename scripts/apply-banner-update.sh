@@ -4,6 +4,7 @@
 #   ۲) بنر اصلی جدید صفحهٔ نخست در دو سایز دقیق دسکتاپ (2.84:1) و موبایل (1.65:1) — با curl دانلود می‌شود
 #   ۳) تغییر متن روی بنر: عنوان «iPhone Duo» → «Galaxy S26 Ultra» + اصلاح alt و aria-label
 # پیش‌نیاز: ابتدا «git pull» زده شده باشد تا این اسکریپت و فایل‌های اصلاح سبد روی سرور باشند.
+# این اسکریپت idempotent است؛ اجرای مکرر آن بی‌خطر است (هر اجرا فقط بخش‌های باقی‌مانده را اصلاح می‌کند).
 # اجرا:  bash scripts/apply-banner-update.sh        (پیش‌فرض: ~/pixellife)
 #        bash scripts/apply-banner-update.sh /مسیر/دیگر   (در صورت متفاوت‌بودن مسیر پروژه)
 set -e
@@ -40,12 +41,14 @@ sed -i 's#بنر روشن iPhone Duo#بنر اصلی گوشی#g' views/index.htm
 # aria-label دکمهٔ اسلاید
 sed -i 's#مشاهده محصولات آیفون Duo#مشاهده محصولات موبایل#g' views/index.html
 # alt تصویر — مطابق گوشی روی بنر جدید
+# دو حالت: نسخهٔ قبلی اسکریپت متن alt را به جملهٔ عمومی تغییر داده بود؛ هر دو حالت پوشش داده می‌شود
 sed -i 's#آیفون Duo؛ نسل تازه‌ای از تجربهٔ اپل#گلکسی S26 اولترا؛ تجربهٔ تازهٔ پرچمدار سامسونگ#g' views/index.html
+sed -i 's#گوشی هوشمند پرچمدار؛ تجربهٔ تازهٔ عکاسی در پیکسل لایف#گلکسی S26 اولترا؛ تجربهٔ تازهٔ پرچمدار سامسونگ#g' views/index.html
 sed -i 's#<!-- اسلاید اول: آیفون Duo -->#<!-- اسلاید اول: بنر اصلی گوشی -->#' views/index.html
 echo "تعداد ارجاع‌های تصویر جدید (باید ۴ باشد): $(grep -c 'pixel-hero' views/index.html)"
-if grep -q 'iPhone Duo' views/index.html; then
+if grep -qE 'iPhone Duo|آیفون Duo' views/index.html; then
   echo "هشدار: هنوز متنی با نام iPhone Duo در index.html باقی مانده — دستی بررسی کنید:"
-  grep -n 'iPhone Duo' views/index.html
+  grep -nE 'iPhone Duo|آیفون Duo' views/index.html
 else
   echo "نام iPhone Duo به‌طور کامل از متن‌ها حذف شد."
 fi
