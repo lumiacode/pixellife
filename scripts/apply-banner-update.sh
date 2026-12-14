@@ -4,6 +4,8 @@
 #   ۲) بنر اصلی جدید صفحهٔ نخست (Galaxy S26 Ultra) در دو سایز دقیق دسکتاپ (2.84:1) و موبایل (1.65:1)
 #   ۳) تغییر متن اسلاید اول به Galaxy S26 Ultra + اصلاح alt و aria-label
 #   ۴) بازگردانی بنر iPhone Duo به‌عنوان اسلاید جداگانه در چرخهٔ اسلایدر (همان تصویر و متن‌های قبلی)
+#   ۵) کوچک‌کردن و جابه‌جایی متن اسلاید Galaxy S26 Ultra به کارت سفید کوچک، خارج از تصویر گوشی
+#      (واکنش‌گرا با clamp، مشابه سبک متن بنرهای دیگر؛ فقط اسلاید اول، بدون تغییر اسلاید Duo)
 # پیش‌نیاز: ابتدا «git pull» زده شده باشد تا این اسکریپت و فایل‌ها روی سرور باشند.
 # این اسکریپت idempotent است؛ اجرای مکرر آن بی‌خطر است.
 # اجرا:  bash scripts/apply-banner-update.sh        (پیش‌فرض: ~/pixellife)
@@ -87,15 +89,88 @@ else
   echo "هشدار: فایل‌های تصویر iPhone Duo در public/images نیستند؛ git pull را بررسی کنید."
 fi
 
-echo "== ۶) وضعیت نهایی بنرها =="
+echo "== ۶) اصلاح جای و اندازهٔ متن اسلاید Galaxy S26 Ultra (خارج از تصویر گوشی) =="
+# ۶-الف) برچسب یکتا فقط برای اسلاید اول (S26)؛ اسلاید بازگردانی‌شدهٔ iPhone Duo دست‌نخورده می‌ماند.
+if grep -q 'class="hero-slide iphone-duo-hero s26-hero"' views/index.html; then
+  echo "برچسب s26-hero از قبل موجود است."
+else
+  sed -i 's#<a class="hero-slide iphone-duo-hero" href="/mobiles" aria-label="مشاهده محصولات موبایل">#<a class="hero-slide iphone-duo-hero s26-hero" href="/mobiles" aria-label="مشاهده محصولات موبایل">#' views/index.html
+  if grep -q 'class="hero-slide iphone-duo-hero s26-hero"' views/index.html; then
+    echo "برچسب s26-hero به اسلاید اول اضافه شد."
+  else
+    echo "هشدار: تگ اسلاید Galaxy S26 Ultra یافت نشد؛ اصلاح متن اعمال نشد — دستی بررسی کنید."
+  fi
+fi
+# ۶-ب) استایل اختصاصی: عنوان کوچک‌تر با clamp (واکنش‌گرا مثل بنرهای دیگر)؛
+#      دسکتاپ: همان سمت چپ روی آسمان ولی ریزتر — موبایل: کارت سفید کوچک عموداً وسط،
+#      حداکثر ۴۴٪ عرض (کاملاً بیرون از تصویر گوشی که از ۴۷٪ عرض شروع می‌شود).
+if grep -q 'id="s26-hero-style"' views/index.html; then
+  echo "استایل s26-hero از قبل موجود است."
+else
+  cat > /tmp/s26-style.html <<'S26CSS'
+    <!-- استایل اختصاصی اسلاید Galaxy S26 Ultra — متن کوچک، واکنش‌گرا و خارج از تصویر گوشی -->
+    <style id="s26-hero-style">
+      .s26-hero .iphone-duo-copy {
+        top: 50%;
+        left: clamp(28px, 6vw, 96px);
+        gap: 8px;
+      }
+      .s26-hero .iphone-duo-copy strong {
+        font-size: clamp(22px, 2.4vw, 34px);
+        letter-spacing: -.02em;
+      }
+      .s26-hero .iphone-duo-copy > span {
+        font-size: clamp(12px, 1vw, 15px);
+      }
+      .s26-hero .iphone-duo-copy b {
+        margin-top: 4px;
+        padding: 7px 13px;
+        font-size: 12px;
+      }
+      @media (max-width: 768px) {
+        .s26-hero .iphone-duo-copy {
+          box-sizing: border-box;
+          top: 50%;
+          left: 10px;
+          transform: translateY(-50%);
+          max-width: 44%;
+          padding: 9px 11px;
+          gap: 3px;
+          border: 1px solid rgba(255, 255, 255, .6);
+          border-radius: 12px;
+          background: rgba(255, 255, 255, .85);
+          box-shadow: 0 5px 16px rgba(40, 60, 100, .15);
+        }
+        .s26-hero .iphone-duo-copy strong { font-size: clamp(14px, 4.2vw, 17px); }
+        .s26-hero .iphone-duo-copy > span { font-size: 10.5px; line-height: 1.5; }
+        .s26-hero .iphone-duo-copy b { margin-top: 3px; padding: 5px 9px; font-size: 9.5px; }
+      }
+    </style>
+S26CSS
+  awk '
+    BEGIN { while ((getline l < "/tmp/s26-style.html") > 0) blk = blk l ORS }
+    index($0, "</head>") > 0 { printf "%s", blk }
+    { print }
+  ' views/index.html > /tmp/index.html.new && mv /tmp/index.html.new views/index.html
+  rm -f /tmp/s26-style.html
+  if grep -q 'id="s26-hero-style"' views/index.html; then
+    echo "استایل s26-hero درج شد (متن کوچک‌تر و خارج از تصویر گوشی)."
+  else
+    echo "هشدار: درج استایل انجام نشد — دستی بررسی کنید."
+  fi
+fi
+
+echo "== ۷) وضعیت نهایی بنرها =="
 echo "تعداد اسلایدهای بنر اصلی (باید ۵ باشد): $(grep -c 'class="hero-slide ' views/index.html)"
 echo "ارجاع‌های تصویر Galaxy S26 Ultra (باید ۴ باشد): $(grep -c 'pixel-hero' views/index.html)"
 echo "ارجاع تصویر iPhone Duo (باید ۱ باشد): $(grep -c '/images/iphone-duo-hero-desktop\.webp' views/index.html)"
+echo "برچسب s26-hero روی اسلاید اول (باید ۱ باشد): $(grep -c 'class="hero-slide iphone-duo-hero s26-hero"' views/index.html)"
+echo "بلوک استایل s26-hero (باید ۱ باشد): $(grep -c 'id="s26-hero-style"' views/index.html)"
 
-echo "== ۷) تست هم‌گام‌سازی سبد خرید =="
+echo "== ۸) تست هم‌گام‌سازی سبد خرید =="
 node tests/cart-sync.test.js
 
-echo "== ۸) اجرای مجدد سایت =="
+echo "== ۹) اجرای مجدد سایت =="
 if command -v pm2 >/dev/null 2>&1; then
   pm2 restart pixellife --update-env
   pm2 status
@@ -103,4 +178,4 @@ else
   echo "pm2 در این محیط یافت نشد — روی سرور دستی اجرا کنید: pm2 restart pixellife --update-env"
 fi
 
-echo "== تمام: اسلاید اول Galaxy S26 Ultra + اسلاید دوم iPhone Duo (بازگردانی‌شده) =="
+echo "== تمام: اسلاید اول Galaxy S26 Ultra (متن کوچک، خارج از تصویر گوشی) + اسلاید دوم iPhone Duo =="
