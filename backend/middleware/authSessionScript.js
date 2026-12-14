@@ -5,8 +5,9 @@ const TAG = '<script src="/js/auth-session.js?v=2" defer></script>';
 const MODAL_TAG = '<script src="/js/auth-modal.js?v=5" defer></script>';
 // تغییر نام کلیدهای digishop_* به pixellife_* — باید قبل از اسکریپت‌های درون‌خطی صفحه اجرا شود؛ بدون defer در <head> تزریق می‌گردد.
 const KEYS_TAG = '<script src="/js/cart-keys.js?v=1"></script>';
-// هم‌گام‌سازی سبد خرید بین دستگاه‌های یک حساب کاربری (انتهای body) — v2: همگام‌سازی حذف کالا (tombstone) + واکشی دوره‌ای
-const CART_SYNC_TAG = '<script src="/js/cart-sync.js?v=2" defer></script>';
+// هم‌گام‌سازی سبد خرید بین دستگاه‌های یک حساب کاربری (انتهای body) — v3: ثبت همهٔ نشانگرهای حذف سرور در مرورگر
+// (اصلاح خالی‌شدن ناگهانی سبد در صفحهٔ ثبت سفارش: افزودن دوبارهٔ کالای حذف‌شده در دستگاه دیگر حالا restored می‌فرستد)
+const CART_SYNC_TAG = '<script src="/js/cart-sync.js?v=3" defer></script>';
 
 function authSessionScript(req, res, next) {
   if (req.method !== "GET" || req.path.startsWith("/admin") || req.path.startsWith("/api/")) return next();

@@ -4,6 +4,7 @@
 // ۳) دودِ راه‌اندازی: مسیرهای /api/cart بدون نشست باید ۴۰۱ بدهند (نه ۴۰۴ — یعنی مسیر درست سوار شده).
 const assert = require("assert");
 const { spawn } = require("child_process");
+const fs = require("fs");
 const path = require("path");
 
 process.env.JWT_SECRET = process.env.JWT_SECRET || "test-secret";
@@ -74,7 +75,7 @@ const { authSessionScript, KEYS_TAG, CART_SYNC_TAG } = require(path.join(__dirna
     new Set(["c"]),
   );
   assert.strictEqual(map.size, 1, "کلید restored باید کنار گذاشته شود");
-  assert.strictEqual(map.get("a").toISOString(), "2026-01-03T00:00:00Z", "جدیدترین زمان حذف باید بماند");
+  assert.strictEqual(map.get("a").toISOString(), "2026-01-03T00:00:00.000Z", "جدیدترین زمان حذف باید بماند");
 
   // فشرده‌سازی: جدیدترین اول، قدیمی‌تر از ۳۰ روز پاک می‌شود
   const now = new Date("2026-02-01T00:00:00Z").getTime();
@@ -109,7 +110,7 @@ const { authSessionScript, KEYS_TAG, CART_SYNC_TAG } = require(path.join(__dirna
   assert.ok(nextCalled, "next باید همیشه صدا زده شود");
   assert.ok(out.includes(KEYS_TAG) && out.indexOf(KEYS_TAG) < out.indexOf("</head>"), "cart-keys باید در head تزریق شود");
   assert.ok(out.includes(CART_SYNC_TAG) && out.indexOf(CART_SYNC_TAG) > out.indexOf("<body>"), "cart-sync باید در انتهای body تزریق شود");
-  assert.ok(CART_SYNC_TAG.includes("v=2"), "نسخهٔ اسکریپت cart-sync باید v=2 باشد تا کش مرورگر باطل شود");
+  assert.ok(CART_SYNC_TAG.includes("v=3"), "نسخهٔ اسکریپت cart-sync باید v=3 باشد تا کش مرورگر باطل شود");
   assert.ok(out.includes("/js/auth-session.js"), "تزریق قبلی auth-session نباید از بین برود");
 
   // مسیرهای API و ادمین نباید تزریق شوند
@@ -128,6 +129,25 @@ const { authSessionScript, KEYS_TAG, CART_SYNC_TAG } = require(path.join(__dirna
   const admin = render("/admin/login");
   assert.ok(admin.wasNext && !admin.captured, "مسیرهای ادمین نباید تزریق شوند");
   console.log("authSessionScript injection tests passed.");
+})();
+
+// ── ۲-ب) اصلاح خالی‌شدن سبد در صفحهٔ ثبت سفارش ──
+// واکشی (/api/cart) باید «همهٔ» نشانگرهای حذف سرور را در مرورگر ثبت کند تا افزودن دوبارهٔ کالای
+// حذف‌شده در دستگاه دیگر، restored بفرستد و نشانگر سرور باطل شود؛ وگرنه سرور افزودن دوباره را
+// بی‌صدا رد می‌کرد و در نخستین واکشی بعدی، سبد در صفحهٔ پرداخت خودبه‌خود خالی می‌شد.
+// همچنین کالای در انتظار restored نباید با واکشی هم‌زمان پاک شود.
+(function testPullRecordsServerTombstones() {
+  const source = fs.readFileSync(path.join(__dirname, "..", "public", "js", "cart-sync.js"), "utf8");
+  assert.ok(/recordTombstones\(serverTombKeys\.filter/.test(source), "pull باید همهٔ نشانگرهای حذف سرور را (به‌جز کلیدهای در انتظار restored) در مرورگر ثبت کند");
+  assert.ok(/pendingRestored\[keyOf\(item\)\]/.test(source), "کالای در انتظار restored نباید در واکشی پاک شود");
+  // ترتیب مهم است: ثبت نشانگرهای سرور باید قبل از فیلتر surviving انجام شود.
+  assert.ok(
+    source.indexOf("recordTombstones(serverTombKeys.filter") < source.indexOf("var surviving"),
+    "ثبت نشانگرهای سرور باید پیش از فیلتر آیتم‌های باقی‌مانده باشد",
+  );
+  // بعد از تأیید سرور، نشانگر محلی کلیدهای احیاشده پاک می‌شود تا در push بعدی دوباره deleted نشوند.
+  assert.ok(/restoredNow\.indexOf\(t\.key\) === -1/.test(source), "نشانگر محلی کلیدهای احیاشده باید بعد از تأیید سرور پاک شود");
+  console.log("cart-sync pull tombstone-recording tests passed.");
 })();
 
 // ── ۳) دودِ راه‌اندازی: مسیرها سوار شده‌اند و بدون نشست ۴۰۱ می‌دهند ──

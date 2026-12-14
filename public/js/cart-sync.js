@@ -185,6 +185,13 @@
         restored: Object.keys(pendingRestored),
       }).then(function (res) {
         if (res && res.success) {
+          // بعد از تأیید سرور، نشانگر محلیِ کلیدهای احیاشده هم باید پاک شود؛
+          // وگرنه در pushهای بعدی دوباره به‌عنوان deleted به سرور می‌رسید و کالا دوباره حذف می‌شد.
+          var restoredNow = Object.keys(pendingRestored);
+          if (restoredNow.length) {
+            tombs = tombs.filter(function (t) { return restoredNow.indexOf(t.key) === -1; });
+            saveTombs();
+          }
           pendingRestored = {};
           saveSynced(items);
         }
@@ -204,13 +211,26 @@
       (Array.isArray(res.tombstones) ? res.tombstones : []).forEach(function (t) {
         if (t && typeof t.key === "string") tombMap[t.key] = true;
       });
+      var serverTombKeys = Object.keys(tombMap);
+      if (serverTombKeys.length) {
+        // همهٔ نشانگرهای حذف سرور باید در این مرورگر هم ثبت شوند؛ نه فقط آن‌هایی که آیتم محلی را پاک می‌کنند.
+        // وگرنه افزودن دوبارهٔ کالای حذف‌شده در دستگاه دیگر (مثلاً موقع خرید) بی‌صدا رد می‌شد:
+        // سرور نشانگر را همچنان فعال نگه می‌داشت و در نخستین واکشی بعدی سبد «خودبه‌خود» خالی می‌شد
+        // (کالا در صفحهٔ پرداخت ناپدید می‌شد). با این ثبت، افزودن دوباره restored می‌فرستد
+        // و نشانگر سرور باطل می‌شود؛ حذفِ انجام‌شده در دستگاه دیگر هم همچنان معتبر می‌ماند.
+        // کلیدهای در انتظار restored نباید دوباره ثبت شوند؛ وگرنه نشانگرِ در شرفِ ابطال،
+        // در pushهای بعدی دوباره به سرور می‌رسید و کالا دوباره حذف می‌شد.
+        recordTombstones(serverTombKeys.filter(function (key) { return !pendingRestored[key]; }));
+      }
       var local = readLocal();
-      var surviving = local.filter(function (item) { return item && item.id != null && !tombMap[keyOf(item)]; });
+      // کالایی که کاربر صریحاً دوباره افزوده (restored در انتظار ارسال) نباید با واکشیِ هم‌زمان پاک شود؛
+      // افزودن دوباره از نشانگر حذف دستگاه دیگر قوی‌تر است تا ارسال restored خودش را به سرور برساند.
+      var surviving = local.filter(function (item) { return item && item.id != null && (!tombMap[keyOf(item)] || pendingRestored[keyOf(item)]); });
       if (surviving.length !== local.length) {
         // این کالاها در دستگاه دیگری حذف شده‌اند؛ اینجا هم حذف می‌شوند (نشانگر محلی می‌ماند
         // تا اگر کاربر دوباره افزود، restored به سرور برسد)
         var removedKeys = [];
-        local.forEach(function (item) { if (item && item.id != null && tombMap[keyOf(item)]) removedKeys.push(keyOf(item)); });
+        local.forEach(function (item) { if (item && item.id != null && tombMap[keyOf(item)] && !pendingRestored[keyOf(item)]) removedKeys.push(keyOf(item)); });
         recordTombstones(removedKeys);
         applyingRemote = true;
         writeLocal(surviving);
@@ -238,6 +258,12 @@
           writeLocal(merged.items.slice(0, MAX_ITEMS));
           applyingRemote = false;
           snapshotNow();
+          // نشانگر محلیِ کلیدهای احیاشده هم پاک شود تا در pushهای بعدی دوباره deleted نشوند
+          var restoredNow = Object.keys(pendingRestored);
+          if (restoredNow.length) {
+            tombs = tombs.filter(function (t) { return restoredNow.indexOf(t.key) === -1; });
+            saveTombs();
+          }
           pendingRestored = {};
           saveSynced(merged.items);
         });
