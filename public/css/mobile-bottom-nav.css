@@ -971,13 +971,16 @@ html body .mobile-bottom-nav__badge { padding-top: 2px !important; }
   @keyframes plSheetSlide { from { opacity: 0; transform: translate3d(14px, 0, 0); } to { opacity: 1; transform: none; } }
   @keyframes plNavIconPop { 0% { transform: scale(.85); } 55% { transform: scale(1.14); } 100% { transform: scale(1); } }
 
-  /* فقط پنج دستهٔ اول ستون سمت راست کمی پله‌پله می‌آیند؛ بقیه و محتوا با خود برگه ظاهر می‌شوند */
-  html body .mobile-category-sheet.is-open .mobile-category-sheet__rail-item:nth-child(-n+5) { animation: plSheetSlide 300ms cubic-bezier(.22, 1, .36, 1) both; }
+  /* همهٔ کاشی‌های ستون دسته‌ها — شامل مجله لایف استایل — پله‌پله می‌آیند؛
+     پلهٔ هر کاشی ۳۵ میلی‌ثانیه از قبلی جلوتر است. قانون پایه تأخیر آخرین پله را
+     پیش‌فرض می‌گذارد تا اگر روزی دستهٔ هفتم اضافه شد هم با همین ریتم بیاید. */
+  html body .mobile-category-sheet.is-open .mobile-category-sheet__rail-item { animation: plSheetSlide 300ms cubic-bezier(.22, 1, .36, 1) both; animation-delay: 315ms; }
   html body .mobile-category-sheet.is-open .mobile-category-sheet__rail-item:nth-child(1) { animation-delay: 140ms; }
   html body .mobile-category-sheet.is-open .mobile-category-sheet__rail-item:nth-child(2) { animation-delay: 175ms; }
   html body .mobile-category-sheet.is-open .mobile-category-sheet__rail-item:nth-child(3) { animation-delay: 210ms; }
   html body .mobile-category-sheet.is-open .mobile-category-sheet__rail-item:nth-child(4) { animation-delay: 245ms; }
   html body .mobile-category-sheet.is-open .mobile-category-sheet__rail-item:nth-child(5) { animation-delay: 280ms; }
+  html body .mobile-category-sheet.is-open .mobile-category-sheet__rail-item:nth-child(6) { animation-delay: 315ms; }
   /* محتوا بدون تأخیر زیاد پدیدار شود */
   html body .mobile-category-sheet.is-open > * { transition-delay: 90ms; }
 
