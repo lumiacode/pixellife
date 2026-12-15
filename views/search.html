@@ -260,7 +260,7 @@
 
     <footer class="footer"></footer>
 
-    <link rel="stylesheet" href="/css/mobile-bottom-nav.css?v=50" />
+    <link rel="stylesheet" href="/css/mobile-bottom-nav.css?v=51" />
     <script src="/js/site-header.js"></script>
     <script src="/js/shared-category-nav.js?v=15" defer></script>
     <script src="/js/mobile-bottom-nav.js?v=44" defer></script>
@@ -268,7 +268,7 @@
       (() => {
         const $ = (id) => document.getElementById(id);
         const fa = (n) => Number(n || 0).toLocaleString("fa-IR");
-        const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+        const esc = (value) => String(value == null ? "" : value).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&#39;" }[c]));
         const q = (new URLSearchParams(location.search).get("q") || "").trim();
         const sizedImage = (src, w) => (/^\/api\/products\/image\/[a-f0-9]{24}$/i.test(String(src || "")) ? src + "?w=" + w : src);
         const imageFor = (p) => sizedImage(p.mainImage || (Array.isArray(p.images) ? p.images[0] : ""), 480) || "/images/product-placeholder.svg";
