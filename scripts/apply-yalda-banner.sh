@@ -2,7 +2,7 @@
 # بنر یلدا صفحهٔ اصلی — نسخهٔ «از طریق مخزن گیت»:
 #   ۱) دانلود دو تصویر بنر یلدا (دسکتاپ 1920×600 و موبایل 1080×654) از مخزن توزیع و گذاشتن در public/images + تأیید sha256
 #   ۲) پچ views/index.html: درج اسلاید یلدا به‌عنوان اسلاید اولِ اسلایدر + استایل اختصاصی + انتقال preloadها به تصاویر یلدا
-#   ۳) راه‌اندازی مجدد سایت و خودتأییدی
+#   ۳) بررسی پین‌شدن ASSET_REVISION در .env، راه‌اندازی مجدد سایت و خودتأییدی
 # پیش‌نیاز: ابتدا «git pull» زده شده باشد تا این اسکریپت روی سرور باشد.
 # این اسکریپت idempotent است؛ اجرای مکرر آن بی‌خطر است.
 # اجرا:  bash scripts/apply-yalda-banner.sh        (پیش‌فرض: ~/pixellife)
@@ -98,7 +98,16 @@ sed -i -E 's#(as="image" href=")/images/[^"]+(" media="\(min-width: 769px\)")#\1
 echo "preload موبایل: $(grep -c 'as="image" href="/images/pixellife-yalda-mobile' views/index.html || true)"
 echo "preload دسکتاپ: $(grep -c 'as="image" href="/images/pixellife-yalda-desktop' views/index.html || true)"
 
-echo "== ۵) راه‌اندازی مجدد سایت (تزریق اسلاید یلدا + pl_rev تازه) =="
+echo "== ۵) بررسی پین‌شدن ASSET_REVISION در .env =="
+if [ -f .env ] && grep -q "^ASSET_REVISION=" .env; then
+  echo "هشدار: ASSET_REVISION در .env پین شده؛ برای تغییر pl_rev کامنت می‌شود."
+  sed -i "s/^ASSET_REVISION=/# ASSET_REVISION=/" .env
+  grep -n "ASSET_REVISION" .env || true
+else
+  echo "ASSET_REVISION پین نشده است (محاسبهٔ خودکار فعال)."
+fi
+
+echo "== ۶) راه‌اندازی مجدد سایت (تزریق اسلاید یلدا + pl_rev تازه) =="
 if command -v pm2 >/dev/null 2>&1; then
   pm2 restart pixellife --update-env
 else
@@ -106,7 +115,7 @@ else
 fi
 sleep 3
 
-echo "== ۶) خودتأییدی =="
+echo "== ۷) خودتأییدی =="
 echo "تعداد اسلایدهای اسلایدر: $(grep -c 'class="hero-slide ' views/index.html || true) (با بنر یلدا باید ۶ باشد)"
 echo "ارجاع تصویر دسکتاپ یلدا: $(grep -c 'pixellife-yalda-desktop' views/index.html || true) (انتظار: ۲ — اسلاید + preload)"
 echo "استایل یلدا: $(grep -c 'id="yalda-hero-style"' views/index.html || true) (انتظار: ۱)"
