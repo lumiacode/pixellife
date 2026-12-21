@@ -1,46 +1,47 @@
 #!/usr/bin/env bash
-# بنر یلدا صفحهٔ اصلی — نسخهٔ «از طریق مخزن گیت»:
-#   ۱) دانلود دو تصویر بنر یلدا (دسکتاپ 1920×600 و موبایل 1080×654) از مخزن توزیع و گذاشتن در public/images + تأیید sha256
+# بنر یلدا صفحهٔ اصلی — نسخهٔ ۴ (خودتأیید و مقاوم به خطا):
+#   ۱) دانلود دو تصویر بنر یلدا (دسکتاپ 1920×600 و موبایل 1080x654) — اگر دانلود شکست خورد اسکریپت متوقف نمی‌شود؛ HTML به‌هرحال وصله می‌شود و گزارش می‌دهد.
 #   ۲) پچ views/index.html: درج اسلاید یلدا به‌عنوان اسلاید اولِ اسلایدر + استایل اختصاصی + انتقال preloadها به تصاویر یلدا
-#   ۳) بررسی پین‌شدن ASSET_REVISION در .env، راه‌اندازی مجدد سایت و خودتأییدی
-# پیش‌نیاز: ابتدا «git pull» زده شده باشد تا این اسکریپت روی سرور باشد.
+#   ۳) کامنت‌کردن ASSET_REVISION پین‌شده در .env (اگر باشد) — رفع ریشه‌ای مشکل کش یک‌ساله
+#   ۴) راه‌اندازی مجدد pm2 و خودتأییدی از روی HTML زندهٔ سایت
+# پیش‌نیاز:  cd ~/pixellife && git checkout -- . 2>/dev/null ; git pull --ff-only && bash scripts/apply-yalda-banner.sh
 # این اسکریپت idempotent است؛ اجرای مکرر آن بی‌خطر است.
-# اجرا:  bash scripts/apply-yalda-banner.sh        (پیش‌فرض: ~/pixellife)
-#        bash scripts/apply-yalda-banner.sh /مسیر/دیگر   (در صورت متفاوت‌بودن مسیر پروژه)
-# نکته: تصاویر در گیت نگهداری نمی‌شوند و در public/images سرور می‌مانند؛ با git pull پاک نمی‌شوند.
-# views/index.html پس از این اسکریپت روی سرور تغییر می‌کند؛ برای pullهای بعدی در صورت خطا:
-#   git checkout -- views/index.html && git pull --ff-only && bash scripts/apply-yalda-banner.sh
-set -e
+set -u
 APP="${1:-$HOME/pixellife}"
-cd "$APP"
+cd "$APP" || { echo "خطا: پوشهٔ پروژه $APP یافت نشد."; exit 1; }
 BANNER_BASE="https://pixellife-banner-5tw4.zai-ai.site"
+FAIL=0
 
-echo "== ۱) دانلود تصاویر بنر یلدا (فقط در صورت نبود یا ناسالم‌بودن) =="
+echo "== ۱) تصاویر بنر یلدا =="
 mkdir -p public/images
 fetch_image() {
   url="$1"; out="$2"; expected="$3"
   if [ -f "$out" ] && echo "$expected  $out" | sha256sum -c - >/dev/null 2>&1; then
-    echo "موجود و سالم: $out"
+    echo "  موجود و سالم: $out"
     return 0
   fi
-  curl -fsSL --retry 3 --retry-delay 2 "$url" -o "$out"
-  echo "$expected  $out" | sha256sum -c -
+  if curl -fsSL --retry 2 --retry-delay 2 --max-time 60 "$url" -o "$out" 2>/dev/null && echo "$expected  $out" | sha256sum -c - >/dev/null 2>&1; then
+    echo "  دانلود شد: $out ($(wc -c < "$out") بایت)"
+  else
+    rm -f "$out"
+    echo "  ✗ دانلود نشد: $url"
+    return 1
+  fi
 }
 fetch_image "$BANNER_BASE/pixellife-yalda-desktop-1920x600.webp" \
   public/images/pixellife-yalda-desktop-1920x600.webp \
-  4ff64968e994aa73780c34ef3d6e73ab71acedc28c1b594de34acf17525bab6d
+  4ff64968e994aa73780c34ef3d6e73ab71acedc28c1b594de34acf17525bab6d || FAIL=1
 fetch_image "$BANNER_BASE/pixellife-yalda-mobile-1080x654.webp" \
   public/images/pixellife-yalda-mobile-1080x654.webp \
-  6ef7bf46db4bd14e1ae2d22bf6a49533ab102c077a7add3406e3f95c75b78bb6
-echo "پس‌کپی: $(wc -c < public/images/pixellife-yalda-desktop-1920x600.webp) بایت دسکتاپ، $(wc -c < public/images/pixellife-yalda-mobile-1080x654.webp) بایت موبایل"
+  6ef7bf46db4bd14e1ae2d22bf6a49533ab102c077a7add3406e3f95c75b78bb6 || FAIL=1
+[ "$FAIL" = 1 ] && echo "  هشدار: تصاویر ناقص‌اند؛ HTML وصله می‌شود اما بنر تا رفع دانلود تصویر نشان داده نمی‌شود."
 
 echo "== ۲) درج اسلاید یلدا در views/index.html =="
 if [ ! -f views/index.html ]; then
-  echo "خطا: views/index.html یافت نشد."
-  exit 1
+  echo "خطا: views/index.html یافت نشد."; exit 1
 fi
 if grep -q 'pixellife-yalda-desktop' views/index.html; then
-  echo "اسلاید یلدا از قبل موجود است — درج رد شد."
+  echo "  اسلاید یلدا از قبل موجود است."
 else
   cp views/index.html "/tmp/index.html.backup-yalda-$(date +%s)"
   cat > /tmp/yalda-slide.html <<'YSLIDE'
@@ -59,16 +60,12 @@ YSLIDE
     { print }
   ' views/index.html > /tmp/index.html.yalda && mv /tmp/index.html.yalda views/index.html
   rm -f /tmp/yalda-slide.html
-  if grep -q 'pixellife-yalda-desktop' views/index.html; then
-    echo "اسلاید یلدا درج شد (اسلاید اول اسلایدر)."
-  else
-    echo "هشدار: درج اسلاید انجام نشد (لنگر heroTrack یافت نشد) — دستی بررسی کنید."
-  fi
+  grep -q 'pixellife-yalda-desktop' views/index.html && echo "  اسلاید یلدا درج شد (اسلاید اول)." || { echo "  ✗ درج اسلاید انجام نشد."; FAIL=1; }
 fi
 
 echo "== ۳) استایل اختصاصی اسلاید یلدا =="
 if grep -q 'id="yalda-hero-style"' views/index.html; then
-  echo "استایل یلدا از قبل موجود است."
+  echo "  استایل از قبل موجود است."
 else
   cat > /tmp/yalda-style.html <<'YCSS'
     <!-- استایل اسلاید بنر یلدا — تصویر تمام‌عرض داخل اسلایدر (مثل بنر فروشگاه) -->
@@ -85,41 +82,54 @@ YCSS
     { print }
   ' views/index.html > /tmp/index.html.yalda && mv /tmp/index.html.yalda views/index.html
   rm -f /tmp/yalda-style.html
-  if grep -q 'id="yalda-hero-style"' views/index.html; then
-    echo "استایل یلدا درج شد."
-  else
-    echo "هشدار: درج استایل انجام نشد — دستی بررسی کنید."
-  fi
+  grep -q 'id="yalda-hero-style"' views/index.html && echo "  استایل درج شد." || { echo "  ✗ درج استایل انجام نشد."; FAIL=1; }
 fi
 
-echo "== ۴) انتقال preloadها به تصاویر یلدا (اولین تصویر صفحه) =="
+echo "== ۴) انتقال preloadها به تصاویر یلدا =="
 sed -i -E 's#(as="image" href=")/images/[^"]+(" media="\(max-width: 768px\)")#\1/images/pixellife-yalda-mobile-1080x654.webp\2#' views/index.html
 sed -i -E 's#(as="image" href=")/images/[^"]+(" media="\(min-width: 769px\)")#\1/images/pixellife-yalda-desktop-1920x600.webp\2#' views/index.html
-echo "preload موبایل: $(grep -c 'as="image" href="/images/pixellife-yalda-mobile' views/index.html || true)"
-echo "preload دسکتاپ: $(grep -c 'as="image" href="/images/pixellife-yalda-desktop' views/index.html || true)"
+echo "  preload موبایل: $(grep -c 'as="image" href="/images/pixellife-yalda-mobile' views/index.html || true) | preload دسکتاپ: $(grep -c 'as="image" href="/images/pixellife-yalda-desktop' views/index.html || true)"
 
 echo "== ۵) بررسی پین‌شدن ASSET_REVISION در .env =="
 if [ -f .env ] && grep -q "^ASSET_REVISION=" .env; then
-  echo "هشدار: ASSET_REVISION در .env پین شده؛ برای تغییر pl_rev کامنت می‌شود."
+  echo "  ASSET_REVISION پین شده بود — کامنت شد (از این پس pl_rev خودکار تازه می‌شود):"
   sed -i "s/^ASSET_REVISION=/# ASSET_REVISION=/" .env
   grep -n "ASSET_REVISION" .env || true
 else
-  echo "ASSET_REVISION پین نشده است (محاسبهٔ خودکار فعال)."
+  echo "  پین نشده (محاسبهٔ خودکار فعال)."
 fi
 
-echo "== ۶) راه‌اندازی مجدد سایت (تزریق اسلاید یلدا + pl_rev تازه) =="
+echo "== ۶) راه‌اندازی مجدد سایت =="
 if command -v pm2 >/dev/null 2>&1; then
   pm2 restart pixellife --update-env
 else
-  echo "pm2 در این محیط یافت نشد — روی سرور دستی اجرا کنید: pm2 restart pixellife --update-env"
+  echo "  ✗ pm2 یافت نشد — دستی اجرا کنید: pm2 restart pixellife --update-env"
+  FAIL=1
 fi
-sleep 3
 
-echo "== ۷) خودتأییدی =="
-echo "تعداد اسلایدهای اسلایدر: $(grep -c 'class="hero-slide ' views/index.html || true) (با بنر یلدا باید ۶ باشد)"
-echo "ارجاع تصویر دسکتاپ یلدا: $(grep -c 'pixellife-yalda-desktop' views/index.html || true) (انتظار: ۲ — اسلاید + preload)"
-echo "استایل یلدا: $(grep -c 'id="yalda-hero-style"' views/index.html || true) (انتظار: ۱)"
-echo "بنرها در HTML زنده: $(curl -s --max-time 10 http://127.0.0.1:3000/ | grep -c pixellife-yalda || true) (انتظار: ۴)"
-echo "پاسخ تصویر دسکتاپ: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/images/pixellife-yalda-desktop-1920x600.webp || true) (انتظار: ۲۰۰)"
-echo "pl_rev فعلی: $(curl -s --max-time 10 http://127.0.0.1:3000/ | grep -o 'pl_rev=[a-z0-9]*' | head -1 || true)"
-echo "== تمام: اسلاید اولِ اسلایدر صفحهٔ اصلی = بنر یلدا (نسخهٔ اختصاصی موبایل و دسکتاپ) =="
+echo "== ۷) خودتأییدی از HTML زنده =="
+LIVE=""
+for i in 1 2 3 4; do
+  sleep 2
+  LIVE=$(curl -s --max-time 10 http://127.0.0.1:3000/ 2>/dev/null || true)
+  [ -n "$LIVE" ] && break
+done
+if [ -n "$LIVE" ]; then
+  if echo "$LIVE" | grep -q pixellife-yalda; then
+    echo "  ✓ بنر یلدا در HTML زندهٔ سایت فعال است!"
+  else
+    echo "  ✗ بنر در HTML زنده دیده نشد — احتمالاً pm2 ری‌استارت لازم است: pm2 restart pixellife --update-env"
+    FAIL=1
+  fi
+  echo "  اسلایدها: $(echo "$LIVE" | grep -c 'class="hero-slide ' || true) (انتظار: ۵) | pl_rev: $(echo "$LIVE" | grep -o 'pl_rev=[a-z0-9]*' | head -1 || true)"
+  echo "  پاسخ تصویر دسکتاپ: $(curl -s --max-time 10 -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/images/pixellife-yalda-desktop-1920x600.webp 2>/dev/null || true) (انتظار: ۲۰۰)"
+else
+  echo "  ✗ پاسخی از 127.0.0.1:3000 نگرفتم — وضعیت pm2 را ببینید: pm2 status pixellife"
+  FAIL=1
+fi
+
+if [ "$FAIL" = 0 ]; then
+  echo "== تمام شد: اسلاید اول صفحهٔ اصلی = بنر یلدا (نسخهٔ موبایل و دسکتاپ) =="
+else
+  echo "== با علامت ✗ کامل نشد؛ خروجی بالا را برای ادمین بفرستید. =="
+fi
