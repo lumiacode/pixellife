@@ -5,12 +5,33 @@
     <meta name="enamad" content="16590116" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>PixelLife | فروشگاه اینترنتی محصولات دیجیتال</title>
-    <meta name="description" content="PixelLife، فروشگاه اینترنتی محصولات دیجیتال؛ خرید موبایل، تبلت، کنسول و لوازم جانبی با بررسی تخصصی و ارسال مطمئن." />
+    <meta
+      name="description"
+      content="PixelLife، فروشگاه اینترنتی محصولات دیجیتال؛ خرید موبایل، تبلت، کنسول و لوازم جانبی با بررسی تخصصی و ارسال مطمئن."
+    />
     <link rel="canonical" href="https://pixellife.ir/" />
-    <link rel="preload" as="image" href="/images/iphone-duo-hero-mobile.webp" media="(max-width: 768px)" fetchpriority="high" />
-    <link rel="preload" as="image" href="/images/iphone-duo-hero-desktop.webp" media="(min-width: 769px)" fetchpriority="high" />
-    <meta property="og:title" content="PixelLife | فروشگاه اینترنتی محصولات دیجیتال" />
-    <meta property="og:description" content="خرید و بررسی محصولات دیجیتال در PixelLife" />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/iphone-duo-hero-mobile.webp"
+      media="(max-width: 768px)"
+      fetchpriority="high"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/images/iphone-duo-hero-desktop.webp"
+      media="(min-width: 769px)"
+      fetchpriority="high"
+    />
+    <meta
+      property="og:title"
+      content="PixelLife | فروشگاه اینترنتی محصولات دیجیتال"
+    />
+    <meta
+      property="og:description"
+      content="خرید و بررسی محصولات دیجیتال در PixelLife"
+    />
     <meta property="og:url" content="https://pixellife.ir/" />
     <meta property="og:type" content="website" />
     <script>
@@ -1578,7 +1599,9 @@
 
       /* Responsive */
       @media (max-width: 992px) {
-        .hero-slider-container { height: 350px; }
+        .hero-slider-container {
+          height: 350px;
+        }
       }
       /* ═══ SERVICES (خدمات سایت) ═══ */
       .services-section {
@@ -1717,70 +1740,452 @@
         font-weight: 500;
         color: var(--text-3);
       }
-      .product-price-meta { display:flex;align-items:center;gap:7px;min-height:20px; }
-      .product-price-discount { background:#ef4444;color:#fff!important;border-radius:999px;padding:3px 7px;font-size:11px!important;font-weight:800!important;direction:ltr; }
-      .product-price-old { color:#9ca3af!important;font-size:11px!important;font-weight:400!important;text-decoration:line-through;text-decoration-thickness:1px; }
-      .product-price-current { color:var(--text-1)!important;font-size:15px!important;font-weight:700!important;display:inline-flex;align-items:center;gap:4px; }
-      .discount-price-icon { display:inline-flex;align-items:center;justify-content:center;color:#ef4444;font-size:17px;line-height:1;vertical-align:middle; }
-      .discount-price-icon::before { font-weight:700; }
-
+      .product-price-meta {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        min-height: 20px;
+      }
+      .product-price-discount {
+        background: #ef4444;
+        color: #fff !important;
+        border-radius: 999px;
+        padding: 3px 7px;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        direction: ltr;
+      }
+      .product-price-old {
+        color: #9ca3af !important;
+        font-size: 11px !important;
+        font-weight: 400 !important;
+        text-decoration: line-through;
+        text-decoration-thickness: 1px;
+      }
+      .product-price-current {
+        color: var(--text-1) !important;
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .discount-price-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        color: #ef4444;
+        font-size: 17px;
+        line-height: 1;
+        vertical-align: middle;
+      }
+      .discount-price-icon::before {
+        font-weight: 700;
+      }
 
       /* ═══ PIXELLIFE AMAZING OFFERS (طراحی نو: پس‌زمینه، قیمت و دکمه آبیِ تم سایت و فقط درصد تخفیف قرمز، شمارندهٔ زنده، میزان صرفه‌جویی، کمبود موجودی، دکمهٔ خرید) ═══ */
-      .amazing-offers { margin: 28px 0 40px; border-radius: 24px; overflow: hidden; position: relative; color: #fff; background: linear-gradient(120deg, #1e40af 0%, #2563eb 50%, #3b82f6 100%); box-shadow: 0 18px 40px rgba(37, 99, 235, .32); }
-      .amazing-offers::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(circle at 12% 16%, rgba(255,255,255,.2), transparent 38%), radial-gradient(circle at 92% 92%, rgba(147,197,253,.35), transparent 42%); }
-      .amazing-offers-inner { position: relative; display: grid; grid-template-columns: 268px minmax(0, 1fr); direction: rtl; }
-      .amazing-offers-brand { padding: 26px 22px; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 10px; text-align: right; }
-      .amazing-bolt { width: 54px; height: 54px; border-radius: 16px; display: grid; place-items: center; font-size: 30px; color: #7c2d12; background: linear-gradient(145deg, #fde047, #f59e0b); box-shadow: 0 8px 20px rgba(0, 0, 0, .28); animation: amz-pulse 1.8s ease-in-out infinite; }
-      .amazing-offers-brand h2 { margin: 0; font-size: 24px; line-height: 1.5; font-weight: 800; color: #fff; }
-      .amazing-offers-brand p { margin: 0; font-size: 12.5px; line-height: 1.8; color: rgba(255, 255, 255, .92); }
-      .amazing-timer small { display: block; margin-bottom: 6px; font-size: 11.5px; opacity: .92; }
-      .amazing-timer-boxes { display: flex; gap: 6px; direction: ltr; }
-      .amazing-timer-boxes .t-box { min-width: 46px; padding: 6px 4px; border-radius: 10px; text-align: center; background: rgba(15, 23, 42, .42); }
-      .amazing-timer-boxes .t-box b { display: block; font-size: 19px; font-weight: 800; line-height: 1.25; font-variant-numeric: tabular-nums; }
-      .amazing-timer-boxes .t-box i { display: block; font-size: 11px; font-style: normal; opacity: .85; }
-      .amazing-all { display: inline-flex; align-items: center; gap: 6px; padding: 10px 18px; border-radius: 999px; background: #fff; color: #1d4ed8; font-size: 13px; font-weight: 800; box-shadow: 0 8px 18px rgba(0, 0, 0, .2); transition: transform .2s ease; }
-      .amazing-all:hover { transform: translateY(-2px); }
-      .amazing-offers-list { position: relative; min-width: 0; padding: 18px 18px 18px 22px; display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-      .amazing-offers-list::-webkit-scrollbar { display: none; }
-      .amazing-card { flex: 0 0 210px; scroll-snap-align: start; position: relative; display: flex; flex-direction: column; padding: 12px; border-radius: 18px; background: #fff; color: var(--text-1); box-shadow: 0 10px 24px rgba(0, 0, 0, .22); transition: transform .2s ease, box-shadow .2s ease; }
-      .amazing-card:hover { transform: translateY(-5px); box-shadow: 0 16px 30px rgba(0, 0, 0, .3); }
-      .amazing-card-off { position: absolute; top: 10px; right: 10px; z-index: 2; width: 54px; height: 54px; border-radius: 50%; display: grid; place-content: center; text-align: center; font-size: 17px; font-weight: 800; line-height: 1.1; color: #fff; background: linear-gradient(145deg, #ef4444, #be123c); box-shadow: 0 6px 14px rgba(190, 18, 60, .45); direction: ltr; }
-      .amazing-card-off small { display: block; font-size: 11px; font-weight: 600; }
-      .amazing-card-off.is-special { background: linear-gradient(145deg, #3b82f6, #1d4ed8); box-shadow: 0 6px 14px rgba(37, 99, 235, .4); }
-      .amazing-card-time { position: absolute; top: 12px; left: 10px; z-index: 2; padding: 3px 9px; border-radius: 999px; background: #0f172a; color: #fff; font-size: 11px; font-weight: 700; direction: ltr; font-variant-numeric: tabular-nums; }
-      .amazing-card img { width: 100%; height: 150px; object-fit: contain; display: block; margin: 20px 0 8px; mix-blend-mode: multiply; }
-      .amazing-card h3 { margin: 0 0 8px; height: 42px; overflow: hidden; font-size: 12.5px; line-height: 1.7; font-weight: 700; color: var(--text-1); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-      .amazing-card-save { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 6px; padding: 3px 9px; border-radius: 8px; background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 800; }
-      .amazing-card-old { display: block; font-size: 11.5px; color: #94a3b8; text-decoration: line-through; }
-      .amazing-card-now { display: block; font-size: 18px; font-weight: 800; line-height: 1.5; color: #1d4ed8; }
-      .amazing-card-now small { font-size: 11px; font-weight: 600; color: #64748b; }
-      .amazing-card-stock { margin: 8px 0 2px; font-size: 11px; font-weight: 700; color: #b45309; }
-      .amazing-card-stock span { display: block; height: 5px; margin-top: 4px; border-radius: 999px; background: #fde68a; overflow: hidden; }
-      .amazing-card-stock span i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #fbbf24, #f97316); }
-      .amazing-card-cta { margin-top: auto; padding: 10px; border-radius: 12px; text-align: center; font-size: 13px; font-weight: 800; color: #fff; background: linear-gradient(180deg, #3b82f6, #1d4ed8); box-shadow: 0 6px 14px rgba(37, 99, 235, .3); }
-      .amazing-card-body { display: flex; flex-direction: column; flex: 1; padding-top: 10px; }
-      .amazing-more { flex: 0 0 150px; scroll-snap-align: start; display: grid; place-content: center; justify-items: center; gap: 10px; padding: 12px; border-radius: 18px; text-align: center; font-size: 13px; font-weight: 800; line-height: 1.8; color: #fff; border: 2px dashed rgba(255, 255, 255, .65); background: rgba(255, 255, 255, .14); transition: background .2s ease; }
-      .amazing-more:hover { background: rgba(255, 255, 255, .24); }
-      .amazing-more-ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; color: #1d4ed8; background: #fff; }
-      @keyframes amz-pulse { 0%, 100% { transform: scale(1); box-shadow: 0 8px 20px rgba(0,0,0,.28); } 50% { transform: scale(1.07); box-shadow: 0 10px 26px rgba(253,224,71,.55); } }
-      @media (prefers-reduced-motion: reduce) { .amazing-bolt { animation: none; } .amazing-card, .amazing-all { transition: none; } }
+      .amazing-offers {
+        margin: 28px 0 40px;
+        border-radius: 24px;
+        overflow: hidden;
+        position: relative;
+        color: #fff;
+        background: linear-gradient(
+          120deg,
+          #1e40af 0%,
+          #2563eb 50%,
+          #3b82f6 100%
+        );
+        box-shadow: 0 18px 40px rgba(37, 99, 235, 0.32);
+      }
+      .amazing-offers::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(
+            circle at 12% 16%,
+            rgba(255, 255, 255, 0.2),
+            transparent 38%
+          ),
+          radial-gradient(
+            circle at 92% 92%,
+            rgba(147, 197, 253, 0.35),
+            transparent 42%
+          );
+      }
+      .amazing-offers-inner {
+        position: relative;
+        display: grid;
+        grid-template-columns: 268px minmax(0, 1fr);
+        direction: rtl;
+      }
+      .amazing-offers-brand {
+        padding: 26px 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 10px;
+        text-align: right;
+      }
+      .amazing-bolt {
+        width: 54px;
+        height: 54px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        font-size: 30px;
+        color: #7c2d12;
+        background: linear-gradient(145deg, #fde047, #f59e0b);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+        animation: amz-pulse 1.8s ease-in-out infinite;
+      }
+      .amazing-offers-brand h2 {
+        margin: 0;
+        font-size: 24px;
+        line-height: 1.5;
+        font-weight: 800;
+        color: #fff;
+      }
+      .amazing-offers-brand p {
+        margin: 0;
+        font-size: 12.5px;
+        line-height: 1.8;
+        color: rgba(255, 255, 255, 0.92);
+      }
+      .amazing-timer small {
+        display: block;
+        margin-bottom: 6px;
+        font-size: 11.5px;
+        opacity: 0.92;
+      }
+      .amazing-timer-boxes {
+        display: flex;
+        gap: 6px;
+        direction: ltr;
+      }
+      .amazing-timer-boxes .t-box {
+        min-width: 46px;
+        padding: 6px 4px;
+        border-radius: 10px;
+        text-align: center;
+        background: rgba(15, 23, 42, 0.42);
+      }
+      .amazing-timer-boxes .t-box b {
+        display: block;
+        font-size: 19px;
+        font-weight: 800;
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+      }
+      .amazing-timer-boxes .t-box i {
+        display: block;
+        font-size: 11px;
+        font-style: normal;
+        opacity: 0.85;
+      }
+      .amazing-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: #fff;
+        color: #1d4ed8;
+        font-size: 13px;
+        font-weight: 800;
+        box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+        transition: transform 0.2s ease;
+      }
+      .amazing-all:hover {
+        transform: translateY(-2px);
+      }
+      .amazing-offers-list {
+        position: relative;
+        min-width: 0;
+        padding: 18px 18px 18px 22px;
+        display: flex;
+        gap: 14px;
+        overflow-x: auto;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+      }
+      .amazing-offers-list::-webkit-scrollbar {
+        display: none;
+      }
+      .amazing-card {
+        flex: 0 0 210px;
+        scroll-snap-align: start;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 12px;
+        border-radius: 18px;
+        background: #fff;
+        color: var(--text-1);
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .amazing-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.3);
+      }
+      .amazing-card-off {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        z-index: 2;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        font-size: 17px;
+        font-weight: 800;
+        line-height: 1.1;
+        color: #fff;
+        background: linear-gradient(145deg, #ef4444, #be123c);
+        box-shadow: 0 6px 14px rgba(190, 18, 60, 0.45);
+        direction: ltr;
+      }
+      .amazing-card-off small {
+        display: block;
+        font-size: 11px;
+        font-weight: 600;
+      }
+      .amazing-card-off.is-special {
+        background: linear-gradient(145deg, #3b82f6, #1d4ed8);
+        box-shadow: 0 6px 14px rgba(37, 99, 235, 0.4);
+      }
+      .amazing-card-time {
+        position: absolute;
+        top: 12px;
+        left: 10px;
+        z-index: 2;
+        padding: 3px 9px;
+        border-radius: 999px;
+        background: #0f172a;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 700;
+        direction: ltr;
+        font-variant-numeric: tabular-nums;
+      }
+      .amazing-card img {
+        width: 100%;
+        height: 150px;
+        object-fit: contain;
+        display: block;
+        margin: 20px 0 8px;
+        mix-blend-mode: multiply;
+      }
+      .amazing-card h3 {
+        margin: 0 0 8px;
+        height: 42px;
+        overflow: hidden;
+        font-size: 12.5px;
+        line-height: 1.7;
+        font-weight: 700;
+        color: var(--text-1);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+      }
+      .amazing-card-save {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        margin-bottom: 6px;
+        padding: 3px 9px;
+        border-radius: 8px;
+        background: #dcfce7;
+        color: #15803d;
+        font-size: 11px;
+        font-weight: 800;
+      }
+      .amazing-card-old {
+        display: block;
+        font-size: 11.5px;
+        color: #94a3b8;
+        text-decoration: line-through;
+      }
+      .amazing-card-now {
+        display: block;
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1.5;
+        color: #1d4ed8;
+      }
+      .amazing-card-now small {
+        font-size: 11px;
+        font-weight: 600;
+        color: #64748b;
+      }
+      .amazing-card-stock {
+        margin: 8px 0 2px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #b45309;
+      }
+      .amazing-card-stock span {
+        display: block;
+        height: 5px;
+        margin-top: 4px;
+        border-radius: 999px;
+        background: #fde68a;
+        overflow: hidden;
+      }
+      .amazing-card-stock span i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, #fbbf24, #f97316);
+      }
+      .amazing-card-cta {
+        margin-top: auto;
+        padding: 10px;
+        border-radius: 12px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 800;
+        color: #fff;
+        background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+        box-shadow: 0 6px 14px rgba(37, 99, 235, 0.3);
+      }
+      .amazing-card-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        padding-top: 10px;
+      }
+      .amazing-more {
+        flex: 0 0 150px;
+        scroll-snap-align: start;
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 10px;
+        padding: 12px;
+        border-radius: 18px;
+        text-align: center;
+        font-size: 13px;
+        font-weight: 800;
+        line-height: 1.8;
+        color: #fff;
+        border: 2px dashed rgba(255, 255, 255, 0.65);
+        background: rgba(255, 255, 255, 0.14);
+        transition: background 0.2s ease;
+      }
+      .amazing-more:hover {
+        background: rgba(255, 255, 255, 0.24);
+      }
+      .amazing-more-ico {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 22px;
+        color: #1d4ed8;
+        background: #fff;
+      }
+      @keyframes amz-pulse {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+        }
+        50% {
+          transform: scale(1.07);
+          box-shadow: 0 10px 26px rgba(253, 224, 71, 0.55);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .amazing-bolt {
+          animation: none;
+        }
+        .amazing-card,
+        .amazing-all {
+          transition: none;
+        }
+      }
       @media (max-width: 768px) {
-        .amazing-offers { margin: 20px 0 30px; border-radius: 18px; }
-        .amazing-offers-inner { grid-template-columns: 1fr; }
-        .amazing-offers-brand { padding: 16px 16px 4px; gap: 8px; display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; }
-        .amazing-bolt { width: 42px; height: 42px; font-size: 24px; border-radius: 13px; grid-row: 1 / span 2; }
-        .amazing-offers-brand h2 { font-size: 18px; }
-        .amazing-offers-brand p { font-size: 11.5px; }
-        .amazing-timer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-        .amazing-timer small { margin: 0; }
-        .amazing-timer-boxes .t-box { min-width: 40px; padding: 4px 3px; }
-        .amazing-timer-boxes .t-box b { font-size: 16px; }
-        .amazing-all { grid-column: 1 / -1; justify-content: center; padding: 9px 16px; }
-        .amazing-offers-list { padding: 12px 14px 16px; gap: 10px; }
-        .amazing-card { flex-basis: 178px; padding: 10px; }
-        .amazing-card img { height: 128px; }
-        .amazing-card-off { width: 48px; height: 48px; font-size: 15px; }
-        .amazing-more { flex-basis: 130px; }
+        .amazing-offers {
+          margin: 20px 0 30px;
+          border-radius: 18px;
+        }
+        .amazing-offers-inner {
+          grid-template-columns: 1fr;
+        }
+        .amazing-offers-brand {
+          padding: 16px 16px 4px;
+          gap: 8px;
+          display: grid;
+          grid-template-columns: auto 1fr;
+          align-items: center;
+          column-gap: 12px;
+        }
+        .amazing-bolt {
+          width: 42px;
+          height: 42px;
+          font-size: 24px;
+          border-radius: 13px;
+          grid-row: 1 / span 2;
+        }
+        .amazing-offers-brand h2 {
+          font-size: 18px;
+        }
+        .amazing-offers-brand p {
+          font-size: 11.5px;
+        }
+        .amazing-timer {
+          grid-column: 1 / -1;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 10px;
+        }
+        .amazing-timer small {
+          margin: 0;
+        }
+        .amazing-timer-boxes .t-box {
+          min-width: 40px;
+          padding: 4px 3px;
+        }
+        .amazing-timer-boxes .t-box b {
+          font-size: 16px;
+        }
+        .amazing-all {
+          grid-column: 1 / -1;
+          justify-content: center;
+          padding: 9px 16px;
+        }
+        .amazing-offers-list {
+          padding: 12px 14px 16px;
+          gap: 10px;
+        }
+        .amazing-card {
+          flex-basis: 178px;
+          padding: 10px;
+        }
+        .amazing-card img {
+          height: 128px;
+        }
+        .amazing-card-off {
+          width: 48px;
+          height: 48px;
+          font-size: 15px;
+        }
+        .amazing-more {
+          flex-basis: 130px;
+        }
       }
 
       /* ═══ SIMPLE BANNER (بنر ساده) ═══ */
@@ -1811,7 +2216,9 @@
         background: var(--bg);
         color: var(--text-4);
         font-size: 14px;
-        transition: border-color 0.2s ease, background 0.2s ease;
+        transition:
+          border-color 0.2s ease,
+          background 0.2s ease;
       }
       .home-promo-placeholder:hover {
         border-color: var(--blue);
@@ -1843,7 +2250,9 @@
         border: 1px solid var(--border);
         border-radius: 18px;
         background: var(--white);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
       }
       .home-brand-card:hover {
         transform: translateY(-3px);
@@ -1875,7 +2284,11 @@
         position: absolute;
         inset: 0;
         z-index: 0;
-        background: linear-gradient(90deg, rgba(78, 22, 3, 0.12), rgba(78, 22, 3, 0.56));
+        background: linear-gradient(
+          90deg,
+          rgba(78, 22, 3, 0.12),
+          rgba(78, 22, 3, 0.56)
+        );
         pointer-events: none;
       }
       .iphone-17-promo__content {
@@ -2052,7 +2465,8 @@
           width: 100%;
           max-width: 100%;
           flex-direction: column;
-          max-height: calc(100vh - var(--header-height, 69px)); max-height: calc(100dvh - var(--header-height, 69px));
+          max-height: calc(100vh - var(--header-height, 69px));
+          max-height: calc(100dvh - var(--header-height, 69px));
           border-radius: 0;
         }
         .megamenu-cats {
@@ -2275,305 +2689,524 @@
           width: 100%;
           border-radius: var(--radius-lg) var(--radius-lg) 0 0;
           transform: translateY(100%);
-          max-height: 80vh; max-height: 80dvh;
+          max-height: 80vh;
+          max-height: 80dvh;
           overflow-y: auto;
         }
         .cart-wrap.open .cart-dropdown {
           transform: translateY(0);
         }
       }
-    
-    /* کنترل‌های بنر: پایینِ سمت راست و کنار هم */
-    .hero-nav-btn {
-      top: auto;
-      bottom: 22px;
-      transform: none;
-    }
-    .hero-nav-btn.prev {
-      right: 16px;
-      left: auto;
-    }
-    .hero-nav-btn.next {
-      right: 76px;
-      left: auto;
-    }
-    @media (max-width: 768px) {
+
+      /* کنترل‌های بنر: پایینِ سمت راست و کنار هم */
       .hero-nav-btn {
-        bottom: 14px;
-        width: 38px;
-        height: 38px;
+        top: auto;
+        bottom: 22px;
+        transform: none;
       }
-      .hero-nav-btn.prev { right: 12px; }
-      .hero-nav-btn.next { right: 66px; }
-    }
-
-    /* بنر روشن iPhone Duo — به‌عنوان اسلاید جدا حفظ می‌شود. */
-    .hero-slide.iphone-duo-hero {
-      position: relative;
-      display: block;
-      padding: 0;
-      overflow: hidden;
-      background: #edf1ff;
-    }
-    .iphone-duo-hero picture,
-    .iphone-duo-hero picture img {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .iphone-duo-hero picture img {
-      object-fit: cover;
-      object-position: center;
-    }
-    .iphone-duo-copy {
-      position: absolute;
-      z-index: 2;
-      top: 50%;
-      left: clamp(32px, 7vw, 128px);
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      direction: rtl;
-      color: #263654;
-      text-align: right;
-      text-shadow: 0 1px 14px rgba(255,255,255,.72);
-    }
-    .iphone-duo-copy strong {
-      direction: ltr;
-      font-size: clamp(36px, 4.25vw, 68px);
-      font-weight: 800;
-      letter-spacing: -.055em;
-      line-height: .95;
-      color: #263b63;
-    }
-    .iphone-duo-copy > span {
-      font-size: clamp(14px, 1.35vw, 21px);
-      font-weight: 700;
-      color: #536987;
-    }
-    .iphone-duo-copy b {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 7px;
-      padding: 10px 16px;
-      border: 1px solid rgba(79,111,172,.2);
-      border-radius: 999px;
-      background: rgba(255,255,255,.68);
-      box-shadow: 0 8px 24px rgba(80,107,157,.12);
-      color: #365d9d;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    @media (max-width: 768px) {
-      .iphone-duo-copy {
-        top: 47%;
-        left: 22px;
-        gap: 6px;
-      }
-      .iphone-duo-copy strong { font-size: clamp(27px, 9vw, 39px); }
-      .iphone-duo-copy > span { font-size: 12px; }
-      .iphone-duo-copy b {
-        margin-top: 4px;
-        padding: 7px 11px;
-        font-size: 11px;
-      }
-    }
-
-    /* بنر آبشار آیفون — تصویر اختصاصی برای دسکتاپ و موبایل */
-    .hero-slide.iphone-waterfall-hero {
-      position: relative;
-      display: block;
-      padding: 0;
-      overflow: hidden;
-      background: #edf1ff;
-    }
-    .iphone-waterfall-hero picture,
-    .iphone-waterfall-hero picture img {
-      display: block;
-      width: 100%;
-      height: 100%;
-    }
-    .iphone-waterfall-hero picture img {
-      object-fit: cover;
-      object-position: center;
-    }
-    .iphone-waterfall-copy {
-      position: absolute;
-      z-index: 2;
-      top: 50%;
-      right: clamp(32px, 7vw, 128px);
-      left: auto;
-      transform: translateY(-50%);
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 10px;
-      direction: rtl;
-      color: #fff;
-      text-align: right;
-      text-shadow: 0 2px 14px rgba(0,0,0,.45);
-    }
-    .iphone-waterfall-copy strong {
-      direction: ltr;
-      font-size: clamp(36px, 4.25vw, 68px);
-      font-weight: 800;
-      letter-spacing: -.055em;
-      line-height: .95;
-      color: #fff;
-    }
-    .iphone-waterfall-copy > span {
-      font-size: clamp(14px, 1.35vw, 21px);
-      font-weight: 700;
-      color: rgba(255,255,255,.88);
-    }
-    .iphone-waterfall-copy b {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 7px;
-      padding: 10px 16px;
-      border: 1px solid rgba(255,255,255,.35);
-      border-radius: 999px;
-      background: rgba(255,255,255,.16);
-      box-shadow: 0 8px 24px rgba(0,0,0,.2);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 800;
-    }
-    @media (max-width: 768px) {
-      .iphone-waterfall-copy {
-        top: 50%;
-        transform: translateY(-50%);
-        right: 12px;
+      .hero-nav-btn.prev {
+        right: 16px;
         left: auto;
-        max-width: 50%;
-        padding: 9px 10px;
-        border: 1px solid rgba(255,255,255,.2);
-        border-radius: 12px;
-        background: rgba(5, 20, 29, .35);
-        box-shadow: 0 6px 18px rgba(0,0,0,.18);
-        gap: 6px;
       }
-      .iphone-waterfall-copy strong { font-size: clamp(22px, 7vw, 31px); }
-      .iphone-waterfall-copy > span { font-size: 12px; }
-      .iphone-waterfall-copy b {
-        margin-top: 4px;
-        padding: 7px 11px;
-        font-size: 11px;
+      .hero-nav-btn.next {
+        right: 76px;
+        left: auto;
       }
-    }
-
-
-    /* بنر آیفون ۱۸: تصویر کامل (متن داخل خود طرح است) */
-    .hero-slide.iphone18-hero { position: relative; overflow: hidden; background: #140513; }
-    .iphone18-caption {
-      position: absolute;
-      z-index: 2;
-      left: clamp(14px, 2.4vw, 32px);
-      bottom: clamp(12px, 2vw, 24px);
-      direction: rtl;
-      padding: 7px 14px;
-      border: 1px solid rgba(255, 255, 255, .22);
-      border-radius: 999px;
-      background: rgba(20, 5, 19, .55);
-      -webkit-backdrop-filter: blur(6px);
-      backdrop-filter: blur(6px);
-      color: #fff;
-      font-size: 12.5px;
-      font-weight: 600;
-      line-height: 1.5;
-      pointer-events: none;
-    }
-    @media (max-width: 768px) {
-      .iphone18-caption { left: 8px; bottom: 8px; padding: 3px 9px; font-size: 11px; }
-    }
-    .iphone18-hero picture { display: block; height: 100%; }
-    .iphone18-hero picture img { display: block; width: 100%; height: 100% !important; object-fit: cover; }
-
-    /* تنها یک اسلاید در بنر اصلی باقی مانده است؛ کنترل‌های ناوبری نیاز نیستند. */
-    .hero-slider-container:has(.hero-slide:only-child) .hero-nav-btn,
-    .hero-slider-container:has(.hero-slide:only-child) .hero-dots {
-      display: none;
-    }
-
-
-</style>
-  <link rel="stylesheet" href="/css/site-edge-layout.css?v=1" />
-  <link rel="stylesheet" href="/css/wide-layout.css?v=5" />
-      <style id="home-polish">
-      /* ردیف دسته‌ها: آیکن‌های خطی یکدست، کاشی خاکستری روشن، بدون حرکت و سایه */
-      .categories-section { padding: 14px 20px; box-shadow: none; }
-      .category-item { gap: 8px; }
-      .category-circle { width: 60px; height: 60px; border-radius: 16px; background: #fff; box-shadow: none; animation: none; border: 1px solid #e5e9f0; }
-      .category-icon-image { width: 32px; height: 32px; flex-basis: 32px; }
-      .category-title { font-size: 12.5px; font-weight: 500; color: var(--text-2); }
-      .category-item:nth-child(n) .category-circle { background: #fff; box-shadow: none; }
-      .category-item:nth-child(n):hover .category-circle { background: var(--blue-light); border-color: var(--blue-mid, #bfdbfe); box-shadow: none; transform: none; }
-      .category-item:nth-child(n):hover .category-title { color: var(--blue); }
       @media (max-width: 768px) {
-        .category-circle { width: 52px; height: 52px; border-radius: 14px; }
-        .category-icon-image { width: 28px; height: 28px; flex-basis: 28px; }
-        .category-title { font-size: 11.5px; }
+        .hero-nav-btn {
+          bottom: 14px;
+          width: 38px;
+          height: 38px;
+        }
+        .hero-nav-btn.prev {
+          right: 12px;
+        }
+        .hero-nav-btn.next {
+          right: 66px;
+        }
+      }
+
+      /* بنر روشن iPhone Duo — به‌عنوان اسلاید جدا حفظ می‌شود. */
+      .hero-slide.iphone-duo-hero {
+        position: relative;
+        display: block;
+        padding: 0;
+        overflow: hidden;
+        background: #edf1ff;
+      }
+      .iphone-duo-hero picture,
+      .iphone-duo-hero picture img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .iphone-duo-hero picture img {
+        object-fit: cover;
+        object-position: center;
+      }
+      .iphone-duo-copy {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        left: clamp(32px, 7vw, 128px);
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        direction: rtl;
+        color: #263654;
+        text-align: right;
+        text-shadow: 0 1px 14px rgba(255, 255, 255, 0.72);
+      }
+      .iphone-duo-copy strong {
+        direction: ltr;
+        font-size: clamp(36px, 4.25vw, 68px);
+        font-weight: 800;
+        letter-spacing: -0.055em;
+        line-height: 0.95;
+        color: #263b63;
+      }
+      .iphone-duo-copy > span {
+        font-size: clamp(14px, 1.35vw, 21px);
+        font-weight: 700;
+        color: #536987;
+      }
+      .iphone-duo-copy b {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 7px;
+        padding: 10px 16px;
+        border: 1px solid rgba(79, 111, 172, 0.2);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.68);
+        box-shadow: 0 8px 24px rgba(80, 107, 157, 0.12);
+        color: #365d9d;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      @media (max-width: 768px) {
+        .iphone-duo-copy {
+          top: 47%;
+          left: 22px;
+          gap: 6px;
+        }
+        .iphone-duo-copy strong {
+          font-size: clamp(27px, 9vw, 39px);
+        }
+        .iphone-duo-copy > span {
+          font-size: 12px;
+        }
+        .iphone-duo-copy b {
+          margin-top: 4px;
+          padding: 7px 11px;
+          font-size: 11px;
+        }
+      }
+
+      /* بنر آبشار آیفون — تصویر اختصاصی برای دسکتاپ و موبایل */
+      .hero-slide.iphone-waterfall-hero {
+        position: relative;
+        display: block;
+        padding: 0;
+        overflow: hidden;
+        background: #edf1ff;
+      }
+      .iphone-waterfall-hero picture,
+      .iphone-waterfall-hero picture img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .iphone-waterfall-hero picture img {
+        object-fit: cover;
+        object-position: center;
+      }
+      .iphone-waterfall-copy {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        right: clamp(32px, 7vw, 128px);
+        left: auto;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        direction: rtl;
+        color: #fff;
+        text-align: right;
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+      }
+      .iphone-waterfall-copy strong {
+        direction: ltr;
+        font-size: clamp(36px, 4.25vw, 68px);
+        font-weight: 800;
+        letter-spacing: -0.055em;
+        line-height: 0.95;
+        color: #fff;
+      }
+      .iphone-waterfall-copy > span {
+        font-size: clamp(14px, 1.35vw, 21px);
+        font-weight: 700;
+        color: rgba(255, 255, 255, 0.88);
+      }
+      .iphone-waterfall-copy b {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        margin-top: 7px;
+        padding: 10px 16px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.16);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
+      }
+      @media (max-width: 768px) {
+        .iphone-waterfall-copy {
+          top: 50%;
+          transform: translateY(-50%);
+          right: 12px;
+          left: auto;
+          max-width: 50%;
+          padding: 9px 10px;
+          border: 1px solid rgba(255, 255, 255, 0.2);
+          border-radius: 12px;
+          background: rgba(5, 20, 29, 0.35);
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+          gap: 6px;
+        }
+        .iphone-waterfall-copy strong {
+          font-size: clamp(22px, 7vw, 31px);
+        }
+        .iphone-waterfall-copy > span {
+          font-size: 12px;
+        }
+        .iphone-waterfall-copy b {
+          margin-top: 4px;
+          padding: 7px 11px;
+          font-size: 11px;
+        }
+      }
+
+      /* بنر آیفون ۱۸: تصویر کامل (متن داخل خود طرح است) */
+      .hero-slide.iphone18-hero {
+        position: relative;
+        overflow: hidden;
+        background: #140513;
+      }
+      .iphone18-caption {
+        position: absolute;
+        z-index: 2;
+        left: clamp(14px, 2.4vw, 32px);
+        bottom: clamp(12px, 2vw, 24px);
+        direction: rtl;
+        padding: 7px 14px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 999px;
+        background: rgba(20, 5, 19, 0.55);
+        -webkit-backdrop-filter: blur(6px);
+        backdrop-filter: blur(6px);
+        color: #fff;
+        font-size: 12.5px;
+        font-weight: 600;
+        line-height: 1.5;
+        pointer-events: none;
+      }
+      @media (max-width: 768px) {
+        .iphone18-caption {
+          left: 8px;
+          bottom: 8px;
+          padding: 3px 9px;
+          font-size: 11px;
+        }
+      }
+      .iphone18-hero picture {
+        display: block;
+        height: 100%;
+      }
+      .iphone18-hero picture img {
+        display: block;
+        width: 100%;
+        height: 100% !important;
+        object-fit: cover;
+      }
+
+      /* تنها یک اسلاید در بنر اصلی باقی مانده است؛ کنترل‌های ناوبری نیاز نیستند. */
+      .hero-slider-container:has(.hero-slide:only-child) .hero-nav-btn,
+      .hero-slider-container:has(.hero-slide:only-child) .hero-dots {
+        display: none;
+      }
+    </style>
+    <link rel="stylesheet" href="/css/site-edge-layout.css?v=1" />
+    <link rel="stylesheet" href="/css/wide-layout.css?v=5" />
+    <style id="home-polish">
+      /* ردیف دسته‌ها: آیکن‌های خطی یکدست، کاشی خاکستری روشن، بدون حرکت و سایه */
+      .categories-section {
+        padding: 14px 20px;
+        box-shadow: none;
+      }
+      .category-item {
+        gap: 8px;
+      }
+      .category-circle {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+        background: #fff;
+        box-shadow: none;
+        animation: none;
+        border: 1px solid #e5e9f0;
+      }
+      .category-icon-image {
+        width: 32px;
+        height: 32px;
+        flex-basis: 32px;
+      }
+      .category-title {
+        font-size: 12.5px;
+        font-weight: 500;
+        color: var(--text-2);
+      }
+      .category-item:nth-child(n) .category-circle {
+        background: #fff;
+        box-shadow: none;
+      }
+      .category-item:nth-child(n):hover .category-circle {
+        background: var(--blue-light);
+        border-color: var(--blue-mid, #bfdbfe);
+        box-shadow: none;
+        transform: none;
+      }
+      .category-item:nth-child(n):hover .category-title {
+        color: var(--blue);
+      }
+      @media (max-width: 768px) {
+        .category-circle {
+          width: 52px;
+          height: 52px;
+          border-radius: 14px;
+        }
+        .category-icon-image {
+          width: 28px;
+          height: 28px;
+          flex-basis: 28px;
+        }
+        .category-title {
+          font-size: 11.5px;
+        }
       }
 
       /* ریتم یکدست فاصله‌ها: ۳۲px بین بخش‌ها در دسکتاپ و ۲۴px در موبایل */
-      .page-body { padding-top: 20px; padding-bottom: 8px; }
-      .hero-section { margin-bottom: 24px; }
-      .categories-section { margin-bottom: 20px; }
-      .amazing-offers { margin: 0 0 32px; }
-      .product-section { margin-bottom: 32px; }
-      .home-brands-section { margin: 0 0 32px; }
-      .home-brand-card { min-height: 112px; }
+      .page-body {
+        padding-top: 20px;
+        padding-bottom: 8px;
+      }
+      .hero-section {
+        margin-bottom: 24px;
+      }
+      .categories-section {
+        margin-bottom: 20px;
+      }
+      .amazing-offers {
+        margin: 0 0 32px;
+      }
+      .product-section {
+        margin-bottom: 32px;
+      }
+      .home-brands-section {
+        margin: 0 0 32px;
+      }
+      .home-brand-card {
+        min-height: 112px;
+      }
 
       /* نوار اعتماد */
-      .home-trust-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; margin-bottom: 32px; background: var(--white); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
-      .home-trust-item { display: flex; align-items: center; gap: 12px; padding: 16px 18px; }
-      .home-trust-item + .home-trust-item { border-right: 1px solid var(--border); }
-      .home-trust-ico { flex: 0 0 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--blue-light); color: var(--blue); font-size: 22px; }
-      .home-trust-item strong { display: block; font-size: 13px; font-weight: 800; color: var(--text-1); line-height: 1.6; }
-      .home-trust-item small { display: block; font-size: 11.5px; color: var(--text-3); line-height: 1.6; }
+      .home-trust-strip {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 0;
+        margin-bottom: 32px;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+      }
+      .home-trust-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 18px;
+      }
+      .home-trust-item + .home-trust-item {
+        border-right: 1px solid var(--border);
+      }
+      .home-trust-ico {
+        flex: 0 0 42px;
+        height: 42px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: var(--blue-light);
+        color: var(--blue);
+        font-size: 22px;
+      }
+      .home-trust-item strong {
+        display: block;
+        font-size: 13px;
+        font-weight: 800;
+        color: var(--text-1);
+        line-height: 1.6;
+      }
+      .home-trust-item small {
+        display: block;
+        font-size: 11.5px;
+        color: var(--text-3);
+        line-height: 1.6;
+      }
 
       /* اسکلت کارت‌ها هنگام بارگذاری */
-      .home-skeleton-grid { display: contents; }
-      .home-skeleton-card { background: var(--white); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
-      .home-skeleton-card span { display: block; border-radius: 8px; background: linear-gradient(90deg, #eef1f5 25%, #f8fafc 50%, #eef1f5 75%); background-size: 200% 100%; animation: home-sk 1.3s linear infinite; }
-      .sk-img { aspect-ratio: 1 / 1; border-radius: 12px !important; }
-      .sk-line { height: 12px; }
-      .sk-short { width: 60%; }
-      .sk-price { height: 16px; width: 45%; margin-top: 4px; }
-      @keyframes home-sk { to { background-position: -200% 0; } }
-      @media (prefers-reduced-motion: reduce) { .home-skeleton-card span { animation: none; } }
+      .home-skeleton-grid {
+        display: contents;
+      }
+      .home-skeleton-card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .home-skeleton-card span {
+        display: block;
+        border-radius: 8px;
+        background: linear-gradient(
+          90deg,
+          #eef1f5 25%,
+          #f8fafc 50%,
+          #eef1f5 75%
+        );
+        background-size: 200% 100%;
+        animation: home-sk 1.3s linear infinite;
+      }
+      .sk-img {
+        aspect-ratio: 1 / 1;
+        border-radius: 12px !important;
+      }
+      .sk-line {
+        height: 12px;
+      }
+      .sk-short {
+        width: 60%;
+      }
+      .sk-price {
+        height: 16px;
+        width: 45%;
+        margin-top: 4px;
+      }
+      @keyframes home-sk {
+        to {
+          background-position: -200% 0;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .home-skeleton-card span {
+          animation: none;
+        }
+      }
 
       @media (max-width: 768px) {
-        .page-body { padding-top: 14px; }
-        .hero-section { margin-bottom: 18px; }
-        .categories-section { margin-bottom: 16px; }
-        .amazing-offers { margin-bottom: 24px; }
-        .product-section { margin-bottom: 24px; }
-        .home-brands-section { margin-bottom: 24px; }
-        .home-trust-strip { grid-template-columns: 1fr 1fr; margin-bottom: 24px; }
-        .home-trust-item { padding: 12px 12px; gap: 10px; }
-        .home-trust-item + .home-trust-item { border-right: 0; }
-        .home-trust-item:nth-child(even) { border-right: 1px solid var(--border); }
-        .home-trust-item:nth-child(n+3) { border-top: 1px solid var(--border); }
-        .home-trust-ico { flex-basis: 36px; height: 36px; font-size: 19px; }
-        .home-trust-item strong { font-size: 12px; }
-        .home-trust-item small { font-size: 11px; }
+        .page-body {
+          padding-top: 14px;
+        }
+        .hero-section {
+          margin-bottom: 18px;
+        }
+        .categories-section {
+          margin-bottom: 16px;
+        }
+        .amazing-offers {
+          margin-bottom: 24px;
+        }
+        .product-section {
+          margin-bottom: 24px;
+        }
+        .home-brands-section {
+          margin-bottom: 24px;
+        }
+        .home-trust-strip {
+          grid-template-columns: 1fr 1fr;
+          margin-bottom: 24px;
+        }
+        .home-trust-item {
+          padding: 12px 12px;
+          gap: 10px;
+        }
+        .home-trust-item + .home-trust-item {
+          border-right: 0;
+        }
+        .home-trust-item:nth-child(even) {
+          border-right: 1px solid var(--border);
+        }
+        .home-trust-item:nth-child(n + 3) {
+          border-top: 1px solid var(--border);
+        }
+        .home-trust-ico {
+          flex-basis: 36px;
+          height: 36px;
+          font-size: 19px;
+        }
+        .home-trust-item strong {
+          font-size: 12px;
+        }
+        .home-trust-item small {
+          font-size: 11px;
+        }
       }
 
       /* اخیراً دیده‌اید + فیلتر سریع */
-      .home-clear-btn { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--text-3); cursor: pointer; padding: 6px 10px; border-radius: 8px; }
-      .home-clear-btn:hover { color: var(--blue-dark, #2563eb); background: var(--blue-light, #eff6ff); }
-      .home-chips[hidden] { display: none; }
+      .home-clear-btn {
+        border: 0;
+        background: none;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-3);
+        cursor: pointer;
+        padding: 6px 10px;
+        border-radius: 8px;
+      }
+      .home-clear-btn:hover {
+        color: var(--blue-dark, #2563eb);
+        background: var(--blue-light, #eff6ff);
+      }
+      .home-chips[hidden] {
+        display: none;
+      }
       /* ردیف فیلتر سریع از ابتدا جایش رزرو است (فقط نادیدنی)، تا با رسیدن محصولات ردیف پایین نپرد */
-      #featuredChips[hidden] { display: flex; visibility: hidden; }
-      .home-chips button[aria-pressed="true"] { background: var(--blue, #2563eb); border-color: var(--blue, #2563eb); color: #fff; }
-      .home-chip-empty { flex: 1 0 100%; padding: 28px 12px; text-align: center; font-size: 13px; color: var(--text-3); }
+      #featuredChips[hidden] {
+        display: flex;
+        visibility: hidden;
+      }
+      .home-chips button[aria-pressed="true"] {
+        background: var(--blue, #2563eb);
+        border-color: var(--blue, #2563eb);
+        color: #fff;
+      }
+      .home-chip-empty {
+        flex: 1 0 100%;
+        padding: 28px 12px;
+        text-align: center;
+        font-size: 13px;
+        color: var(--text-3);
+      }
     </style>
-</head>
+  </head>
   <body>
     <!-- ══════════ AUTH MODAL (Digikala Style) ══════════ -->
     <div class="modal-overlay" id="loginModal">
@@ -2745,15 +3378,31 @@
     <header class="header">
       <div class="header-inner">
         <a href="/" class="logo">
-          <div class="logo-mark brand-logo-mark" style="background:transparent!important;box-shadow:none!important"><img src="/images/brand/logo-mark-192.png" alt="" width="38" height="38" decoding="async" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+          <div
+            class="logo-mark brand-logo-mark"
+            style="
+              background: transparent !important;
+              box-shadow: none !important;
+            "
+          >
+            <img
+              src="/images/brand/logo-mark-192.png"
+              alt=""
+              width="38"
+              height="38"
+              decoding="async"
+              style="
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+                display: block;
+              "
+            />
+          </div>
           <div class="logo-text">پیکسل<span>لایف</span></div>
         </a>
         <div class="search-bar">
-          <input
-            type="text"
-            placeholder="جستجو"
-            id="searchInput"
-          />
+          <input type="text" placeholder="جستجو" id="searchInput" />
           <button class="search-btn"><i class="ti ti-search"></i> جستجو</button>
         </div>
 
@@ -2787,13 +3436,43 @@
               role="button"
               tabindex="0"
             >
-              <div class="profile-avatar" id="profileAvatar"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
+              <div class="profile-avatar" id="profileAvatar">
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="8" r="4" />
+                  <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+                </svg>
+              </div>
               <span class="profile-trigger-name" id="profileName">کاربر</span>
               <i class="ti ti-chevron-down profile-chevron"></i>
             </div>
             <div class="profile-dropdown" id="profileDropdown">
               <div class="pdrop-header">
-                <div class="pdrop-avatar" id="pdropAvatar"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg></div>
+                <div class="pdrop-avatar" id="pdropAvatar">
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="22"
+                    height="22"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <circle cx="12" cy="8" r="4" />
+                    <path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" />
+                  </svg>
+                </div>
                 <div>
                   <div class="pdrop-info-name" id="pdropName">کاربر</div>
                   <div class="pdrop-info-mobile" id="pdropMobile"></div>
@@ -2839,7 +3518,17 @@
 
           <div class="cart-wrap" id="cartWrap">
             <a href="/cart" class="h-btn" id="cartBtn" aria-label="سبد خرید">
-              <img src="/images/cart-icon.png?v=1" alt="" aria-hidden="true" style="width:22px;height:22px;object-fit:contain;display:block" />
+              <img
+                src="/images/cart-icon.png?v=1"
+                alt=""
+                aria-hidden="true"
+                style="
+                  width: 22px;
+                  height: 22px;
+                  object-fit: contain;
+                  display: block;
+                "
+              />
             </a>
             <span class="cart-badge" id="cartCount" style="display: none"
               >0</span
@@ -2874,7 +3563,21 @@
       <div class="navbar-inner">
         <div class="nav-cats-wrap">
           <button class="nav-cats" id="catsToggle">
-            <svg class="nav-cats-icon-image nav-cats-hamburger" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg> همه دسته‌بندی‌ها
+            <svg
+              class="nav-cats-icon-image nav-cats-hamburger"
+              viewBox="0 0 24 24"
+              width="22"
+              height="22"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="round"
+              aria-hidden="true"
+              focusable="false"
+            >
+              <path d="M4 6.5h16M4 12h16M4 17.5h16" />
+            </svg>
+            همه دسته‌بندی‌ها
             <i class="ti ti-chevron-down"></i>
           </button>
 
@@ -2895,17 +3598,42 @@
     <!-- PAGE BODY -->
     <main class="page-body">
       <!-- عنوان اصلی صفحه برای سئو و صفحه‌خوان‌ها؛ از نظر ظاهری مخفی است و چیدمان را تغییر نمی‌دهد. -->
-      <h1 style="position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0">پیکسل لایف؛ فروشگاه اینترنتی محصولات دیجیتال</h1>
-        <!-- ═══ HERO SECTION (اسلایدر ریسپانسیو با دو عکس) ═══ -->
+      <h1
+        style="
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          padding: 0;
+          overflow: hidden;
+          clip: rect(0, 0, 0, 0);
+          white-space: nowrap;
+          border: 0;
+        "
+      >
+        پیکسل لایف؛ فروشگاه اینترنتی محصولات دیجیتال
+      </h1>
+      <!-- ═══ HERO SECTION (اسلایدر ریسپانسیو با دو عکس) ═══ -->
       <section class="hero-section">
         <div class="hero-slider-container" id="heroSlider">
           <div class="hero-slider-track" id="heroTrack">
-            
             <!-- اسلاید اول: آیفون Duo -->
-            <a class="hero-slide iphone-duo-hero" href="/mobiles" aria-label="مشاهده محصولات آیفون Duo">
+            <a
+              class="hero-slide iphone-duo-hero"
+              href="/mobiles"
+              aria-label="مشاهده محصولات آیفون Duo"
+            >
               <picture>
-                <source media="(max-width: 768px)" srcset="/images/iphone-duo-hero-mobile.webp" />
-                <img src="/images/iphone-duo-hero-desktop.webp" alt="آیفون Duo؛ نسل تازه‌ای از تجربهٔ اپل" fetchpriority="high" decoding="async">
+                <source
+                  media="(max-width: 768px)"
+                  srcset="/images/iphone-duo-hero-mobile.webp"
+                />
+                <img
+                  src="/images/iphone-duo-hero-desktop.webp"
+                  alt="آیفون Duo؛ نسل تازه‌ای از تجربهٔ اپل"
+                  fetchpriority="high"
+                  decoding="async"
+                />
               </picture>
               <span class="iphone-duo-copy">
                 <strong>iPhone Duo</strong>
@@ -2915,10 +3643,22 @@
             </a>
 
             <!-- اسلاید اول: آیفون نارنجی در آبشار؛ تصویر اختصاصی برای هر اندازهٔ نمایش -->
-            <a class="hero-slide iphone-waterfall-hero" href="/mobiles" aria-label="مشاهده محصولات آیفون">
+            <a
+              class="hero-slide iphone-waterfall-hero"
+              href="/mobiles"
+              aria-label="مشاهده محصولات آیفون"
+            >
               <picture>
-                <source media="(max-width: 768px)" srcset="/images/iphone-waterfall-hero-mobile-wide.webp" />
-                <img src="/images/iphone-waterfall-hero-desktop.webp" alt="آیفون نارنجی در کنار آبشار" loading="lazy" decoding="async">
+                <source
+                  media="(max-width: 768px)"
+                  srcset="/images/iphone-waterfall-hero-mobile-wide.webp"
+                />
+                <img
+                  src="/images/iphone-waterfall-hero-desktop.webp"
+                  alt="آیفون نارنجی در کنار آبشار"
+                  loading="lazy"
+                  decoding="async"
+                />
               </picture>
               <span class="iphone-waterfall-copy">
                 <strong>iPhone 17 Pro Max</strong>
@@ -2928,26 +3668,15 @@
             </a>
 
             <!-- اسلاید دوم: آیفون ۱۸ پرومکس -->
-            <a class="hero-slide iphone18-hero" href="/product/6a9fd2e3cbf04d0184d19221" aria-label="آیفون ۱۸ پرو مکس" style="min-width: 100%; display: block; padding: 0;">
-              <picture>
-                <source media="(max-width: 768px)" srcset="/images/iphone18-hero-mobile-v7.webp" />
-                <img src="/images/iphone18-hero-v7.webp" alt="آیفون ۱۸ پرو مکس" loading="lazy" decoding="async" style="width: 100%; height: 100%; display: block; object-fit: cover; object-position: center 40%;">
-              </picture>
-              <span class="iphone18-caption">جدیدترین آیفون اپل در پیکسل‌لایف</span>
-            </a>
-
-            <!-- بنر فروشگاه پیکسل‌لایف؛ تصویر افقی دسکتاپ و نسخهٔ موبایل -->
-            <a class="hero-slide pixel-life-hero" href="#featuredProductsGrid" aria-label="بنر فروشگاه پیکسل لایف">
-              <picture>
-                <source media="(max-width: 768px)" srcset="/images/pixel2.png" />
-                <img src="/images/pixel1.png" alt="فروشگاه اینترنتی پیکسل لایف؛ فروش محصولات دیجیتال" loading="lazy" decoding="async">
-              </picture>
-            </a>
           </div>
 
           <!-- Navigation Buttons -->
-          <button class="hero-nav-btn prev" id="heroPrev"><i class="ti ti-chevron-right"></i></button>
-          <button class="hero-nav-btn next" id="heroNext"><i class="ti ti-chevron-left"></i></button>
+          <button class="hero-nav-btn prev" id="heroPrev">
+            <i class="ti ti-chevron-right"></i>
+          </button>
+          <button class="hero-nav-btn next" id="heroNext">
+            <i class="ti ti-chevron-left"></i>
+          </button>
 
           <!-- Dots -->
           <div class="hero-dots" id="heroDots"></div>
@@ -2957,44 +3686,100 @@
       <!-- ═══ CATEGORY ICONS ═══ -->
       <section class="categories-section">
         <a href="/mobiles" class="category-item">
-          <div class="category-circle"><img class="category-icon-image" src="/images/categories/menu-mobile.png" width="50" height="50" alt="آیکون موبایل"></div>
+          <div class="category-circle">
+            <img
+              class="category-icon-image"
+              src="/images/categories/menu-mobile.png"
+              width="50"
+              height="50"
+              alt="آیکون موبایل"
+            />
+          </div>
           <span class="category-title">موبایل</span>
         </a>
         <a href="/tablets" class="category-item">
-          <div class="category-circle"><img class="category-icon-image" src="/images/categories/menu-tablet.png" width="50" height="50" alt="آیکون تبلت"></div>
+          <div class="category-circle">
+            <img
+              class="category-icon-image"
+              src="/images/categories/menu-tablet.png"
+              width="50"
+              height="50"
+              alt="آیکون تبلت"
+            />
+          </div>
           <span class="category-title">تبلت</span>
         </a>
         <a href="/headphones" class="category-item">
-          <div class="category-circle"><img class="category-icon-image" src="/images/categories/menu-headphone.png" width="50" height="50" alt="آیکون هدفون"></div>
+          <div class="category-circle">
+            <img
+              class="category-icon-image"
+              src="/images/categories/menu-headphone.png"
+              width="50"
+              height="50"
+              alt="آیکون هدفون"
+            />
+          </div>
           <span class="category-title">هدفون</span>
         </a>
         <a href="/console" class="category-item">
-          <div class="category-circle"><img class="category-icon-image" src="/images/categories/menu-console.png" width="50" height="50" alt="آیکون کنسول بازی"></div>
+          <div class="category-circle">
+            <img
+              class="category-icon-image"
+              src="/images/categories/menu-console.png"
+              width="50"
+              height="50"
+              alt="آیکون کنسول بازی"
+            />
+          </div>
           <span class="category-title">کنسول بازی</span>
         </a>
         <a href="/smartwatches" class="category-item">
-          <div class="category-circle"><img class="category-icon-image" src="/images/categories/menu-watch.png" width="50" height="50" alt="آیکون ساعت هوشمند"></div>
+          <div class="category-circle">
+            <img
+              class="category-icon-image"
+              src="/images/categories/menu-watch.png"
+              width="50"
+              height="50"
+              alt="آیکون ساعت هوشمند"
+            />
+          </div>
           <span class="category-title">ساعت هوشمند</span>
         </a>
       </section>
 
-
       <!-- ═══ کدهای جدید را دقیقاً اینجا کپی کنید ═══ -->
 
       <!-- ═══ PIXELLIFE AMAZING OFFERS ═══ -->
-      <section class="amazing-offers" id="amazingOffers" aria-labelledby="amazingTitle" hidden>
+      <section
+        class="amazing-offers"
+        id="amazingOffers"
+        aria-labelledby="amazingTitle"
+        hidden
+      >
         <div class="amazing-offers-inner">
           <div class="amazing-offers-brand">
-            <span class="amazing-bolt" aria-hidden="true"><i class="ti ti-bolt"></i></span>
+            <span class="amazing-bolt" aria-hidden="true"
+              ><i class="ti ti-bolt"></i
+            ></span>
             <h2 id="amazingTitle">شگفت‌انگیزهای پیکسل‌لایف</h2>
             <p>فرصت‌های محدود با تخفیف ویژه؛ تا تمام نشده بخرید!</p>
-            <div class="amazing-timer" role="timer" aria-label="زمان باقی‌مانده تا پایان نزدیک‌ترین پیشنهاد">
+            <div
+              class="amazing-timer"
+              role="timer"
+              aria-label="زمان باقی‌مانده تا پایان نزدیک‌ترین پیشنهاد"
+            >
               <small>پایان نزدیک‌ترین پیشنهاد</small>
               <div class="amazing-timer-boxes">
-                <span class="t-box"><b id="amzD">۰۰</b><i>روز</i></span><span class="t-box"><b id="amzH">۰۰</b><i>ساعت</i></span><span class="t-box"><b id="amzM">۰۰</b><i>دقیقه</i></span><span class="t-box"><b id="amzS">۰۰</b><i>ثانیه</i></span>
+                <span class="t-box"><b id="amzD">۰۰</b><i>روز</i></span
+                ><span class="t-box"><b id="amzH">۰۰</b><i>ساعت</i></span
+                ><span class="t-box"><b id="amzM">۰۰</b><i>دقیقه</i></span
+                ><span class="t-box"><b id="amzS">۰۰</b><i>ثانیه</i></span>
               </div>
             </div>
-            <a class="amazing-all" href="/amazing">مشاهده همهٔ پیشنهادها <i class="ti ti-arrow-left" aria-hidden="true"></i></a>
+            <a class="amazing-all" href="/amazing"
+              >مشاهده همهٔ پیشنهادها
+              <i class="ti ti-arrow-left" aria-hidden="true"></i
+            ></a>
           </div>
           <div class="amazing-offers-list" id="amazingOffersList"></div>
         </div>
@@ -3005,20 +3790,54 @@
         <div class="section-header">
           <h2>محصولات منتخب</h2>
         </div>
-        <div class="home-chips" id="featuredChips" role="group" aria-label="فیلتر سریع محصولات" hidden></div>
+        <div
+          class="home-chips"
+          id="featuredChips"
+          role="group"
+          aria-label="فیلتر سریع محصولات"
+          hidden
+        ></div>
 
-        <div class="product-grid home-rail" id="featuredProductsGrid" aria-busy="true">
-          <div class="home-skeleton-grid" aria-hidden="true"><div class="home-skeleton-card"><span class="sk-img"></span><span class="sk-line"></span><span class="sk-line sk-short"></span><span class="sk-price"></span></div><div class="home-skeleton-card"><span class="sk-img"></span><span class="sk-line"></span><span class="sk-line sk-short"></span><span class="sk-price"></span></div><div class="home-skeleton-card"><span class="sk-img"></span><span class="sk-line"></span><span class="sk-line sk-short"></span><span class="sk-price"></span></div><div class="home-skeleton-card"><span class="sk-img"></span><span class="sk-line"></span><span class="sk-line sk-short"></span><span class="sk-price"></span></div></div>
+        <div
+          class="product-grid home-rail"
+          id="featuredProductsGrid"
+          aria-busy="true"
+        >
+          <div class="home-skeleton-grid" aria-hidden="true">
+            <div class="home-skeleton-card">
+              <span class="sk-img"></span><span class="sk-line"></span
+              ><span class="sk-line sk-short"></span
+              ><span class="sk-price"></span>
+            </div>
+            <div class="home-skeleton-card">
+              <span class="sk-img"></span><span class="sk-line"></span
+              ><span class="sk-line sk-short"></span
+              ><span class="sk-price"></span>
+            </div>
+            <div class="home-skeleton-card">
+              <span class="sk-img"></span><span class="sk-line"></span
+              ><span class="sk-line sk-short"></span
+              ><span class="sk-price"></span>
+            </div>
+            <div class="home-skeleton-card">
+              <span class="sk-img"></span><span class="sk-line"></span
+              ><span class="sk-line sk-short"></span
+              ><span class="sk-price"></span>
+            </div>
+          </div>
         </div>
       </section>
-
-
 
       <!-- ═══ محصولات صفحهٔ اصلی: برای هر بخش (موبایل، تبلت، ساعت هوشمند، …) ردیفی که ادمین در فرم محصول برایش تیک زده؛ با JS ساخته می‌شود ═══ -->
       <div id="homeSections"></div>
 
       <!-- ═══ خرید بر اساس بودجه ═══ -->
-      <section class="product-section home-rail-section" id="budgetSection" aria-labelledby="budgetTitle" hidden>
+      <section
+        class="product-section home-rail-section"
+        id="budgetSection"
+        aria-labelledby="budgetTitle"
+        hidden
+      >
         <div class="section-header">
           <h2 id="budgetTitle">خرید گوشی بر اساس بودجه</h2>
         </div>
@@ -3027,7 +3846,12 @@
       </section>
 
       <!-- ═══ پرفروش‌ترین‌ها ═══ -->
-      <section class="product-section home-rail-section" id="bestsellersSection" aria-labelledby="bestsellersTitle" hidden>
+      <section
+        class="product-section home-rail-section"
+        id="bestsellersSection"
+        aria-labelledby="bestsellersTitle"
+        hidden
+      >
         <div class="section-header">
           <h2 id="bestsellersTitle">پرفروش‌ترین‌ها</h2>
         </div>
@@ -3035,7 +3859,12 @@
       </section>
 
       <!-- ═══ تازه‌ها ═══ -->
-      <section class="product-section home-rail-section" id="newSection" aria-labelledby="newTitle" hidden>
+      <section
+        class="product-section home-rail-section"
+        id="newSection"
+        aria-labelledby="newTitle"
+        hidden
+      >
         <div class="section-header">
           <h2 id="newTitle">تازه‌ها</h2>
         </div>
@@ -3043,7 +3872,10 @@
       </section>
 
       <!-- جایگاه خالی بنر لوازم جانبی موبایل؛ فعلاً بدون تصویر و لینک -->
-      <section class="accessories-banner-slot" aria-label="جایگاه بنر لوازم جانبی موبایل"></section>
+      <section
+        class="accessories-banner-slot"
+        aria-label="جایگاه بنر لوازم جانبی موبایل"
+      ></section>
 
       <!-- ═══ PRODUCT GRID (لوازم جانبی موبایل) ═══ -->
       <section class="product-section" aria-labelledby="mobileAccessoriesTitle">
@@ -3051,11 +3883,35 @@
           <h2 id="mobileAccessoriesTitle">لوازم جانبی موبایل</h2>
         </div>
 
-        <div class="product-grid home-rail" id="mobileAccessoriesGrid" aria-busy="true">
-          <div class="home-skeleton-grid" aria-hidden="true"><div class="home-skeleton-card"><span class="sk-img"></span><span class="sk-line"></span><span class="sk-line sk-short"></span><span class="sk-price"></span></div><div class="home-skeleton-card"><span class="sk-img"></span><span class="sk-line"></span><span class="sk-line sk-short"></span><span class="sk-price"></span></div><div class="home-skeleton-card"><span class="sk-img"></span><span class="sk-line"></span><span class="sk-line sk-short"></span><span class="sk-price"></span></div><div class="home-skeleton-card"><span class="sk-img"></span><span class="sk-line"></span><span class="sk-line sk-short"></span><span class="sk-price"></span></div></div>
+        <div
+          class="product-grid home-rail"
+          id="mobileAccessoriesGrid"
+          aria-busy="true"
+        >
+          <div class="home-skeleton-grid" aria-hidden="true">
+            <div class="home-skeleton-card">
+              <span class="sk-img"></span><span class="sk-line"></span
+              ><span class="sk-line sk-short"></span
+              ><span class="sk-price"></span>
+            </div>
+            <div class="home-skeleton-card">
+              <span class="sk-img"></span><span class="sk-line"></span
+              ><span class="sk-line sk-short"></span
+              ><span class="sk-price"></span>
+            </div>
+            <div class="home-skeleton-card">
+              <span class="sk-img"></span><span class="sk-line"></span
+              ><span class="sk-line sk-short"></span
+              ><span class="sk-price"></span>
+            </div>
+            <div class="home-skeleton-card">
+              <span class="sk-img"></span><span class="sk-line"></span
+              ><span class="sk-line sk-short"></span
+              ><span class="sk-price"></span>
+            </div>
+          </div>
         </div>
       </section>
-
 
       <section class="home-brands-section" aria-label="Popular brands">
         <div class="section-header">
@@ -3063,25 +3919,52 @@
         </div>
         <div class="home-brands-grid">
           <a class="home-brand-card" href="/xiaomi">
-            <img src="/images/brand-xiaomi.png" alt="Xiaomi" loading="lazy" decoding="async" />
+            <img
+              src="/images/brand-xiaomi.png"
+              alt="Xiaomi"
+              loading="lazy"
+              decoding="async"
+            />
           </a>
           <a class="home-brand-card" href="/iphone">
-            <img src="/images/brand-apple.png" alt="Apple" loading="lazy" decoding="async" />
+            <img
+              src="/images/brand-apple.png"
+              alt="Apple"
+              loading="lazy"
+              decoding="async"
+            />
           </a>
           <a class="home-brand-card" href="/samsung">
-            <img src="/images/brand-samsung.png?v=2" alt="Samsung" loading="lazy" decoding="async" />
+            <img
+              src="/images/brand-samsung.png?v=2"
+              alt="Samsung"
+              loading="lazy"
+              decoding="async"
+            />
           </a>
           <a class="home-brand-card" href="#">
-            <img src="/images/brand-nokia.webp" alt="Nokia" loading="lazy" decoding="async" />
+            <img
+              src="/images/brand-nokia.webp"
+              alt="Nokia"
+              loading="lazy"
+              decoding="async"
+            />
           </a>
         </div>
       </section>
 
       <!-- ═══ اخیراً دیده‌اید: از تاریخچهٔ همین مرورگر؛ همیشه آخرین ردیف صفحه (پایین‌تر از هر بخشی که ادمین اضافه کند)؛ اگر چیزی دیده نشده باشد نمایش داده نمی‌شود ═══ -->
-      <section class="product-section home-rail-section" id="recentHomeSection" aria-labelledby="recentHomeTitle" hidden>
+      <section
+        class="product-section home-rail-section"
+        id="recentHomeSection"
+        aria-labelledby="recentHomeTitle"
+        hidden
+      >
         <div class="section-header">
           <h2 id="recentHomeTitle">اخیراً دیده‌اید</h2>
-          <button type="button" class="home-clear-btn" id="recentHomeClear">پاک کردن</button>
+          <button type="button" class="home-clear-btn" id="recentHomeClear">
+            پاک کردن
+          </button>
         </div>
         <div class="product-grid home-rail" id="recentHomeGrid"></div>
       </section>
@@ -3090,18 +3973,35 @@
     </main>
     <!-- <- تگ main اینجا بسته می‌شود -->
 
-
     <!-- FOOTER -->
     <footer class="footer">
       <div class="footer-inner">
         <div class="footer-brand">
           <a href="/" class="logo"
-            ><div class="logo-mark brand-logo-mark" style="background:transparent!important;box-shadow:none!important"><img src="/images/brand/logo-mark-white-192.png" alt="" width="38" height="38" decoding="async" style="width:100%;height:100%;object-fit:contain;display:block"></div>
+            ><div
+              class="logo-mark brand-logo-mark"
+              style="
+                background: transparent !important;
+                box-shadow: none !important;
+              "
+            >
+              <img
+                src="/images/brand/logo-mark-white-192.png"
+                alt=""
+                width="38"
+                height="38"
+                decoding="async"
+                style="
+                  width: 100%;
+                  height: 100%;
+                  object-fit: contain;
+                  display: block;
+                "
+              />
+            </div>
             <div class="logo-text">پیکسل <span>لایف</span></div></a
           >
-          <p>
-            پیکسل لایف، فروشگاه اینترنتی محصولات دیجیتال
-          </p>
+          <p>پیکسل لایف، فروشگاه اینترنتی محصولات دیجیتال</p>
           <div class="footer-social">
             <div class="social-btn"><i class="ti ti-brand-instagram"></i></div>
             <div class="social-btn"><i class="ti ti-brand-telegram"></i></div>
@@ -3172,7 +4072,12 @@
               decoding="async"
               width="120"
               height="50"
-              style="cursor: pointer; display: block; max-height: 48px; width: auto;"
+              style="
+                cursor: pointer;
+                display: block;
+                max-height: 48px;
+                width: auto;
+              "
               code="0B0VgW3sROcQLgvl70GMahis42xHXryh"
             />
           </a>
@@ -3273,7 +4178,10 @@
       }
 
       function getDisplayName(user) {
-        const fullName = [user.firstName, user.lastName].filter(Boolean).join(" ").trim();
+        const fullName = [user.firstName, user.lastName]
+          .filter(Boolean)
+          .join(" ")
+          .trim();
         if (fullName) return fullName;
         if (user.mobile) return user.mobile;
         if (user.email) return user.email;
@@ -3285,8 +4193,13 @@
         const disp = getDisplayName(user);
         document.getElementById("profileName").textContent = disp;
         document.getElementById("pdropName").textContent = disp;
-        const mobileText = user.mobile ? String(user.mobile).replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3") : "";
-        document.getElementById("pdropMobile").textContent = disp === user.mobile ? (user.email || "") : (mobileText || user.email || "");
+        const mobileText = user.mobile
+          ? String(user.mobile).replace(/(\d{4})(\d{3})(\d{4})/, "$1 $2 $3")
+          : "";
+        document.getElementById("pdropMobile").textContent =
+          disp === user.mobile
+            ? user.email || ""
+            : mobileText || user.email || "";
         if (token) localStorage.setItem("authToken", "1");
         localStorage.setItem("user", JSON.stringify(user));
       }
@@ -3687,7 +4600,8 @@
           id: "mobile",
           name: "موبایل",
           icon: "ti-device-mobile",
-          menuIconImage: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAABK0lEQVR4nO2aTU4DMQxGcw9gYbflpBSB0x6kGrGiXKits2IkflZdgcLMrCoqW5OMivie5F30WS9xdg7hPzN/2F+zaENRPzimrxKVs0j0iR/3iwklUltK4KQktYv17qq6SH6Jrqk+l2yYs1h028noJtRmGKcatzZbHW76S3oLtRlG4OwZSfcU0/H0H6QjS1qOzS+CpRGJfp771GPzp3yR5a8vEvVubH4RajdiiDiBiBGGiBOIGGGIOIGIEYaIE4gYYYg4gYgRhogTiBhhiDiBiBGGiBOIGGGIOIGIEYaIE4gYYYg4gYgRhogTiFyaCIm+50Z5leNPLwxQXnzp1iy2JWVyFkV96bObUBtaHW4pptdhBIqXpHa23s3DFPQLMJthzErUT5ZoM5nEpfINWh8NHhxFgNwAAAAASUVORK5CYII=",
+          menuIconImage:
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAABK0lEQVR4nO2aTU4DMQxGcw9gYbflpBSB0x6kGrGiXKits2IkflZdgcLMrCoqW5OMivie5F30WS9xdg7hPzN/2F+zaENRPzimrxKVs0j0iR/3iwklUltK4KQktYv17qq6SH6Jrqk+l2yYs1h028noJtRmGKcatzZbHW76S3oLtRlG4OwZSfcU0/H0H6QjS1qOzS+CpRGJfp771GPzp3yR5a8vEvVubH4RajdiiDiBiBGGiBOIGGGIOIGIEYaIE4gYYYg4gYgRhogTiBhhiDiBiBGGiBOIGGGIOIGIEYaIE4gYYYg4gYgRhogTiFyaCIm+50Z5leNPLwxQXnzp1iy2JWVyFkV96bObUBtaHW4pptdhBIqXpHa23s3DFPQLMJthzErUT5ZoM5nEpfINWh8NHhxFgNwAAAAASUVORK5CYII=",
           links: [
             { label: "خرید آیفون", href: "/iphone" },
             { label: "خرید گوشی سامسونگ", href: "/samsung" },
@@ -3704,13 +4618,15 @@
             { label: "لوازم جانبی سامسونگ", href: "/accessories/samsung" },
             { label: "لوازم جانبی شیائومی", href: "/accessories/xiaomi" },
           ],
-          seeAllHref: "/mobiles?category=%D9%84%D9%88%D8%A7%D8%B2%D9%85%20%D8%AC%D8%A7%D9%86%D8%A8%DB%8C%20%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84",
+          seeAllHref:
+            "/mobiles?category=%D9%84%D9%88%D8%A7%D8%B2%D9%85%20%D8%AC%D8%A7%D9%86%D8%A8%DB%8C%20%D9%85%D9%88%D8%A8%D8%A7%DB%8C%D9%84",
         },
         {
           id: "tablet",
           name: "تبلت",
           icon: "ti-device-tablet",
-          menuIconImage: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAADNklEQVR4nO2aTWgTQRTHtwURVNSDWivWZl5iDwVBqODBj5soKHgQEax6ED/xol4UEYuI0ry3rUZ6KXjwIIIIgnrxIIIVRQQFoadSkWLeS1Pq50GwoCtvmw1xsdhN0t0K84eBnc28x/vNzE7my3H+oUxuaC4gnzQkrwHlO5B4cSSDPGGIh4G4x1wbbXJqUSsWlxuUN3EFD1NBEY+lqLC+KoiOfm8OIL/ynaF8NCj7mqgw34lJzV08D1zeCMhPA5iqWgZIjpUgPq/uHQUnKXV5jQEMILuR7Q3JCzVOIR+ekQCjxJLlTZOtIkPRjYm/qXHr1feL/TzK89i/D5Rn5W5WGgAigwTOwvm4kzNFPDWDODEJLEhIFuR/BDHZwg6D0m3cfJufd7kTiPuA+IyONJVlV/WONQPKFYOSS7vSUflbGnmn+nE8ryF2EENyXYdDfZdG2eaXQb4LyHcMyQ9AuVHprxXzawHlAZCM6J9sAArdnxYZknHft5cAiM59jMtbKkHKZVHuA8nb0vNRoML2cgVg4QQg/wIqLJvM80VDPJgYiAqysu6vICRvtXX0WYM0KLdL78/rvA1ILmg+c1mW+vM4klOzDiSdze8B4p+AvEHzbS4vKc8OXD7kgxEPZ3LjCwG5F1BupUj2q59MbnzhrABJkbRq/zfIl6b0W7bhnZPrjT+m608SBylN+18a5K8my+cMymktY5BvAvJZLWtQdhmUfm2xDEl72s236MwaUI6rn5bsyIpkQHpG1xjkdymSzbpW0OdyIh70QUju6dCaduWIv6YgGTLZ/MFKPymXt6qNk9Q3MpMCCxKSBamTwIKEZEHqJLAgIVmQOgksSEgWpE4CCxKSBamTwIKEZEHqJLAgIVmQOgksyDQdxZ2cKeKZtsKGup2ZAMhAHUD4ixoGG9BVqctr1BsTmip3EaOqucbj6QHf2OXOagNQgKAma/KTreHCQBrlgB8EsqyigkkMpMtrDCoViCm6A89rAJRHJQdfdHc90/1hZVQf/rki8t6oXas5uFQT9AzkYnDKFVntfcUFQPwwqRELgtZELlZ9zaksrVUs7DYoj4P7KTEFP6HfhHYnPaL7V5y/AX2hPG42cWlbAAAAAElFTkSuQmCC",
+          menuIconImage:
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAADNklEQVR4nO2aTWgTQRTHtwURVNSDWivWZl5iDwVBqODBj5soKHgQEax6ED/xol4UEYuI0ry3rUZ6KXjwIIIIgnrxIIIVRQQFoadSkWLeS1Pq50GwoCtvmw1xsdhN0t0K84eBnc28x/vNzE7my3H+oUxuaC4gnzQkrwHlO5B4cSSDPGGIh4G4x1wbbXJqUSsWlxuUN3EFD1NBEY+lqLC+KoiOfm8OIL/ynaF8NCj7mqgw34lJzV08D1zeCMhPA5iqWgZIjpUgPq/uHQUnKXV5jQEMILuR7Q3JCzVOIR+ekQCjxJLlTZOtIkPRjYm/qXHr1feL/TzK89i/D5Rn5W5WGgAigwTOwvm4kzNFPDWDODEJLEhIFuR/BDHZwg6D0m3cfJufd7kTiPuA+IyONJVlV/WONQPKFYOSS7vSUflbGnmn+nE8ryF2EENyXYdDfZdG2eaXQb4LyHcMyQ9AuVHprxXzawHlAZCM6J9sAArdnxYZknHft5cAiM59jMtbKkHKZVHuA8nb0vNRoML2cgVg4QQg/wIqLJvM80VDPJgYiAqysu6vICRvtXX0WYM0KLdL78/rvA1ILmg+c1mW+vM4klOzDiSdze8B4p+AvEHzbS4vKc8OXD7kgxEPZ3LjCwG5F1BupUj2q59MbnzhrABJkbRq/zfIl6b0W7bhnZPrjT+m608SBylN+18a5K8my+cMymktY5BvAvJZLWtQdhmUfm2xDEl72s236MwaUI6rn5bsyIpkQHpG1xjkdymSzbpW0OdyIh70QUju6dCaduWIv6YgGTLZ/MFKPymXt6qNk9Q3MpMCCxKSBamTwIKEZEHqJLAgIVmQOgksSEgWpE4CCxKSBamTwIKEZEHqJLAgIVmQOgksyDQdxZ2cKeKZtsKGup2ZAMhAHUD4ixoGG9BVqctr1BsTmip3EaOqucbj6QHf2OXOagNQgKAma/KTreHCQBrlgB8EsqyigkkMpMtrDCoViCm6A89rAJRHJQdfdHc90/1hZVQf/rki8t6oXas5uFQT9AzkYnDKFVntfcUFQPwwqRELgtZELlZ9zaksrVUs7DYoj4P7KTEFP6HfhHYnPaL7V5y/AX2hPG42cWlbAAAAAElFTkSuQmCC",
           links: [
             { label: "خرید تبلت اپل", href: "/ipad" },
             { label: "خرید تبلت سامسونگ", href: "/samsungtab" },
@@ -3722,10 +4638,17 @@
           id: "headphone",
           name: "هدفون و هندزفری",
           icon: "ti-headphones",
-          menuIconImage: "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAAGs0lEQVR4nO2ZeYwURRSHe/E+8VYUdqZqZkEQEw+I8UhQURNF8Ug0nhyKEYlXPKIxJqMxstOvejk8EjFGE/8RicQDFVETQSEcBg8EFQys7PZ7vSuHumoAUdq86qrZOXp2Z8nuMCgvmRCqq6vfr+rVe1/VOs7/1dKKhgnApwXQEgHkC8C/BGC7VPSNBHxBunSFE4Z1Tq1aUlFCKnxTKgq7+wnAb1NucJFTaybc4EqhsMM4uk0ofFF4eGkC2k9yMmG/xPTmo1IuniU9vF8q+kr3A/xbAD3o1IpJCCZIhf8Y594b5G48uVzfYZnVB0rlT8yJBtwlgG519rQJ5V/FMxuFC80sF/ujMuH+ScA7BVBLTKhtHezhcc4e3RNAv0TOYFO5flIFF0uF35UIAPxDAq3Vk+Di49X1Ps8k0DvGqY95H8T2UdQYI4CSQA/zvhHgX2LaljnVNKmCEwRQVgCu6XQOF0rAa+P6C8Df8zLVb1LhowMyeKh9fupU/9hICG2pngjPHy0Ube4ipX4gs1v7F7yjqFELAHytftrPA4rHHPZ8++H6XUU7qiPCpRFS0Z/RR/H9FPjnJjLNB6ezrQN5E0tFaEOE2yset6ntdJMo/L5V4EQp04aSAJoVl5kamlpOEYrWmdmdXunYUtF4u5pOX5vw8BYTx2vTM9cdVK5fAvwzhMKdjCSpppZ0JWNLwEU8dgrw3l51Os64yJl9MNnpxoTCV83KzeiurwQ8nwsip2He9E5fm4iAL0xlg9O4agtFz0rAB05UwWHFfZMqOMdksqArMOR3BdCPZs89WfAwE/aTKhijARNwFX8/Ak8GUFrCQJrI0tDdEELb+YMDm1oOkUB3d9YD+rxkY4dhncWPNLSn4sbj8LSrLBStPHtWeEBhZsTVlYCnVDhHZrG+YiEScIN+MYv17LgEvLlzNmlKTP+l/Czp0qiSZ9mt/TnrmQ3ennT9IfYZF0nLbALoS6nwvrTnn8mFk1eJ03cS8DIGUgbTztoUjKlMiMJ50Qz4EwtBUQuZHSNkhe7v0oiCds8fLRU2WxFSBcM7v0Hj9X6JQq2Dv5W/UvFZEvWEGNYb362QpApuMKH0va3KvDoS6Guh8I78vgObWo7h4sa/9MzNRzpzwv34ICUVLchDlGX5WS39DB3fyWz5BZZauEYxcMY6FoZ1Eug5I35ntyvDMyMUfmFemK8djDN2GvANu9kF4FybKPLiel6xY1LREza9a5AsJYY1DJ7l/JOA0yxFpzx/UJdihOcPZtiz0CcUPcSZg4slV3ep/BtzIVX6+8GGlAS6K8YR/R4DZH3jxqOlCh7hiSiFTZoa61wm7CeAPjGh/rbTndWrQAhFi7s8wuol1mJXpYDG2TSpwZJTuOefVyqEtvCz/FrCISwBH4s2c27sjtgVUXSdLax2BRlsGXDLqwnDupSH17DyKL/TdpPBFgiF9yQ9f6wRsij/NQG4ntsTjUGyeEjeT/wsri5x3WLgjMCzcEVklAHnl4dY2tRVSHZp7KgR8lORsxE1F9GxdsiELBfcir+T0WXAhCT5wsNJHOJc63jVcxmNQbcoe1Zk7KjZ1L8WtBtyjmM1O6tJRbdV+h0BNMMmiNg7As5oil4yIbm6q1QebxovokuFAiGmRsRhi7lZ4dj+tJJPSLe1QSOLwp0MquX68aRZIuci3jMh0ezrGO2uzRpfPOgVA9wVlwyKTTDrRavxcgV9p9i03+dC9AcBnzLpc13+UTi+CGKb6Tuy+DEnDAZavtFhpGF6MCvSVhUhHMO5izuF88qde1JNLWnLWMVhygmgqDxM1qAbJYTtVRGiHcnSUEsCnHXiCCKlggvNDC8tF0Z6X3h4EwuLrnG18PVVExL1C4bnsAZwQ/H9sFA00qza8hghs6P3ggm5Nte/3eynd6sqJBc+gMvyKjqn58s1y2W5CNIODhUG1AIhHk7i8LS8pfeLxiNekeD6qgthY7DsPD7k0INPinMthwmg11lc3PsclhLoQ7OyK3peR/Kc5pnVp0G3taGnQsw4k00YNduZlaWnxOUMrFzVGWB5n+kDmgVcvqZyWxuc3TE+vsYDJa3skRAPLzDOLrR/QEoBjWMgLQDUsgBLixl0nd01fXoDesXM5Db+l//P7T0aZ1qbjMs4UtFnGmk8fyxfI0mgjxhc9d0CYJsAeisFeHXN/FUsOpvomd2c3y4VbTRslnD2BtOEawg2v12YW5oh7qYjnL3CIoLtEYDWrPVGKq8J2yek1myfkFqzfUJqzXLs5LY2MICmzAlxrxPSWwC6x623ANT5L9m/j63LQe3PJrYAAAAASUVORK5CYII=",
+          menuIconImage:
+            "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAYAAAAeP4ixAAAACXBIWXMAAAsTAAALEwEAmpwYAAAGs0lEQVR4nO2ZeYwURRSHe/E+8VYUdqZqZkEQEw+I8UhQURNF8Ug0nhyKEYlXPKIxJqMxstOvejk8EjFGE/8RicQDFVETQSEcBg8EFQys7PZ7vSuHumoAUdq86qrZOXp2Z8nuMCgvmRCqq6vfr+rVe1/VOs7/1dKKhgnApwXQEgHkC8C/BGC7VPSNBHxBunSFE4Z1Tq1aUlFCKnxTKgq7+wnAb1NucJFTaybc4EqhsMM4uk0ofFF4eGkC2k9yMmG/xPTmo1IuniU9vF8q+kr3A/xbAD3o1IpJCCZIhf8Y594b5G48uVzfYZnVB0rlT8yJBtwlgG519rQJ5V/FMxuFC80sF/ujMuH+ScA7BVBLTKhtHezhcc4e3RNAv0TOYFO5flIFF0uF35UIAPxDAq3Vk+Di49X1Ps8k0DvGqY95H8T2UdQYI4CSQA/zvhHgX2LaljnVNKmCEwRQVgCu6XQOF0rAa+P6C8Df8zLVb1LhowMyeKh9fupU/9hICG2pngjPHy0Ube4ipX4gs1v7F7yjqFELAHytftrPA4rHHPZ8++H6XUU7qiPCpRFS0Z/RR/H9FPjnJjLNB6ezrQN5E0tFaEOE2yset6ntdJMo/L5V4EQp04aSAJoVl5kamlpOEYrWmdmdXunYUtF4u5pOX5vw8BYTx2vTM9cdVK5fAvwzhMKdjCSpppZ0JWNLwEU8dgrw3l51Os64yJl9MNnpxoTCV83KzeiurwQ8nwsip2He9E5fm4iAL0xlg9O4agtFz0rAB05UwWHFfZMqOMdksqArMOR3BdCPZs89WfAwE/aTKhijARNwFX8/Ak8GUFrCQJrI0tDdEELb+YMDm1oOkUB3d9YD+rxkY4dhncWPNLSn4sbj8LSrLBStPHtWeEBhZsTVlYCnVDhHZrG+YiEScIN+MYv17LgEvLlzNmlKTP+l/Czp0qiSZ9mt/TnrmQ3ennT9IfYZF0nLbALoS6nwvrTnn8mFk1eJ03cS8DIGUgbTztoUjKlMiMJ50Qz4EwtBUQuZHSNkhe7v0oiCds8fLRU2WxFSBcM7v0Hj9X6JQq2Dv5W/UvFZEvWEGNYb362QpApuMKH0va3KvDoS6Guh8I78vgObWo7h4sa/9MzNRzpzwv34ICUVLchDlGX5WS39DB3fyWz5BZZauEYxcMY6FoZ1Eug5I35ntyvDMyMUfmFemK8djDN2GvANu9kF4FybKPLiel6xY1LREza9a5AsJYY1DJ7l/JOA0yxFpzx/UJdihOcPZtiz0CcUPcSZg4slV3ep/BtzIVX6+8GGlAS6K8YR/R4DZH3jxqOlCh7hiSiFTZoa61wm7CeAPjGh/rbTndWrQAhFi7s8wuol1mJXpYDG2TSpwZJTuOefVyqEtvCz/FrCISwBH4s2c27sjtgVUXSdLax2BRlsGXDLqwnDupSH17DyKL/TdpPBFgiF9yQ9f6wRsij/NQG4ntsTjUGyeEjeT/wsri5x3WLgjMCzcEVklAHnl4dY2tRVSHZp7KgR8lORsxE1F9GxdsiELBfcir+T0WXAhCT5wsNJHOJc63jVcxmNQbcoe1Zk7KjZ1L8WtBtyjmM1O6tJRbdV+h0BNMMmiNg7As5oil4yIbm6q1QebxovokuFAiGmRsRhi7lZ4dj+tJJPSLe1QSOLwp0MquX68aRZIuci3jMh0ezrGO2uzRpfPOgVA9wVlwyKTTDrRavxcgV9p9i03+dC9AcBnzLpc13+UTi+CGKb6Tuy+DEnDAZavtFhpGF6MCvSVhUhHMO5izuF88qde1JNLWnLWMVhygmgqDxM1qAbJYTtVRGiHcnSUEsCnHXiCCKlggvNDC8tF0Z6X3h4EwuLrnG18PVVExL1C4bnsAZwQ/H9sFA00qza8hghs6P3ggm5Nte/3eynd6sqJBc+gMvyKjqn58s1y2W5CNIODhUG1AIhHk7i8LS8pfeLxiNekeD6qgthY7DsPD7k0INPinMthwmg11lc3PsclhLoQ7OyK3peR/Kc5pnVp0G3taGnQsw4k00YNduZlaWnxOUMrFzVGWB5n+kDmgVcvqZyWxuc3TE+vsYDJa3skRAPLzDOLrR/QEoBjWMgLQDUsgBLixl0nd01fXoDesXM5Db+l//P7T0aZ1qbjMs4UtFnGmk8fyxfI0mgjxhc9d0CYJsAeisFeHXN/FUsOpvomd2c3y4VbTRslnD2BtOEawg2v12YW5oh7qYjnL3CIoLtEYDWrPVGKq8J2yek1myfkFqzfUJqzXLs5LY2MICmzAlxrxPSWwC6x623ANT5L9m/j63LQe3PJrYAAAAASUVORK5CYII=",
           links: [
-            { label: "خرید هدفون اپل", href: "/headphones?brand=%D8%A7%D9%BE%D9%84" },
-            { label: "خرید هدفون سامسونگ", href: "/headphones?brand=%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%DA%AF" },
+            {
+              label: "خرید هدفون اپل",
+              href: "/headphones?brand=%D8%A7%D9%BE%D9%84",
+            },
+            {
+              label: "خرید هدفون سامسونگ",
+              href: "/headphones?brand=%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%DA%AF",
+            },
           ],
           seeAllHref: "/headphones",
         },
@@ -3734,8 +4657,14 @@
           name: "ساعت هوشمند",
           icon: "ti-device-watch",
           links: [
-            { label: "خرید ساعت اپل", href: "/smartwatches?brand=%D8%A7%D9%BE%D9%84" },
-            { label: "خرید ساعت سامسونگ", href: "/smartwatches?brand=%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%DA%AF" },
+            {
+              label: "خرید ساعت اپل",
+              href: "/smartwatches?brand=%D8%A7%D9%BE%D9%84",
+            },
+            {
+              label: "خرید ساعت سامسونگ",
+              href: "/smartwatches?brand=%D8%B3%D8%A7%D9%85%D8%B3%D9%88%D9%86%DA%AF",
+            },
           ],
           seeAllHref: "/smartwatches",
         },
@@ -3750,8 +4679,13 @@
 
       const megamenuCats = document.getElementById("megamenuCats");
       const megamenuContent = document.getElementById("megamenuContent");
-      const hoverMedia = window.matchMedia("(hover: hover) and (pointer: fine)");
-      document.documentElement.classList.toggle("desktop-hover", hoverMedia.matches);
+      const hoverMedia = window.matchMedia(
+        "(hover: hover) and (pointer: fine)",
+      );
+      document.documentElement.classList.toggle(
+        "desktop-hover",
+        hoverMedia.matches,
+      );
 
       categoriesData.forEach((cat, idx) => {
         const catBtn = document.createElement("button");
@@ -3843,7 +4777,10 @@
           const height = `${Math.ceil(header.getBoundingClientRect().height)}px`;
           if (height !== lastHeaderHeight) {
             lastHeaderHeight = height;
-            document.documentElement.style.setProperty("--header-height", height);
+            document.documentElement.style.setProperty(
+              "--header-height",
+              height,
+            );
           }
         }
       }
@@ -3913,11 +4850,14 @@
         slide.querySelectorAll("img").forEach((img) => {
           img.loading = "eager";
           const picture = img.closest("picture");
-          const mobileSource = picture?.querySelector('source[media="(max-width: 768px)"]');
+          const mobileSource = picture?.querySelector(
+            'source[media="(max-width: 768px)"]',
+          );
           const preload = new Image();
-          preload.src = window.matchMedia("(max-width: 768px)").matches && mobileSource
-            ? mobileSource.srcset
-            : (img.currentSrc || img.src);
+          preload.src =
+            window.matchMedia("(max-width: 768px)").matches && mobileSource
+              ? mobileSource.srcset
+              : img.currentSrc || img.src;
         });
       });
 
@@ -3936,7 +4876,8 @@
       const heroItems = Array.from(heroTrack.children);
       const heroItemCount = heroItems.length;
       const HERO_BASE = "translateX(var(--hero-base, 0px))";
-      const HERO_STEP = "translateX(calc(var(--hero-base, 0px) - var(--hero-step, 100%)))";
+      const HERO_STEP =
+        "translateX(calc(var(--hero-base, 0px) - var(--hero-step, 100%)))";
 
       let currentSlide = 0;
       let autoSlideInterval;
@@ -3947,12 +4888,17 @@
       function layoutHero() {
         if (heroItemCount < 2) return;
         heroItems.forEach((item, i) => {
-          let rel = (((i - currentSlide) % heroItemCount) + heroItemCount) % heroItemCount;
+          let rel =
+            (((i - currentSlide) % heroItemCount) + heroItemCount) %
+            heroItemCount;
           if (rel > heroItemCount - 3) rel -= heroItemCount;
           // جای هر اسلاید فقط با transform عوض می‌شود (نه با order): تغییر order چیدمان را جابه‌جا می‌کرد و مرورگر
           // هر بار اسلاید خودکار را «جابه‌جایی چیدمان» (CLS) حساب می‌کرد. اسلات دیداری = rel + 2، اسلات واقعی در DOM = i.
           item.style.order = "0";
-          item.style.transform = "translateX(calc((100% + var(--hero-gap, 0px)) * " + (rel + 2 - i) + "))";
+          item.style.transform =
+            "translateX(calc((100% + var(--hero-gap, 0px)) * " +
+            (rel + 2 - i) +
+            "))";
         });
       }
       function heroJump(transform) {
@@ -3969,7 +4915,8 @@
       void heroTrack.offsetWidth;
       heroTrack.style.transition = "";
 
-      const dotIndex = (index = currentSlide) => ((index % heroSlideCount) + heroSlideCount) % heroSlideCount;
+      const dotIndex = (index = currentSlide) =>
+        ((index % heroSlideCount) + heroSlideCount) % heroSlideCount;
       function updateDots(activeIndex = currentSlide) {
         const active = dotIndex(activeIndex);
         document.querySelectorAll(".hero-dot").forEach((dot, i) => {
@@ -4014,7 +4961,12 @@
       }
 
       heroTrack.addEventListener("transitionend", (event) => {
-        if (event.target !== heroTrack || event.propertyName !== "transform" || !isHeroAnimating) return;
+        if (
+          event.target !== heroTrack ||
+          event.propertyName !== "transform" ||
+          !isHeroAnimating
+        )
+          return;
 
         if (pendingHeroMove === "next") {
           currentSlide = (currentSlide + 1) % heroItemCount;
@@ -4088,17 +5040,29 @@
 
       function productPriceInfo(product) {
         const original = Math.max(0, Number(product.price) || 0);
-        const discount = Math.min(99, Math.max(0, Number(product.discountPercent ?? product.discount) || 0));
-        const final = discount > 0 ? Math.round(original * (100 - discount) / 100) : original;
+        const discount = Math.min(
+          99,
+          Math.max(0, Number(product.discountPercent ?? product.discount) || 0),
+        );
+        const final =
+          discount > 0
+            ? Math.round((original * (100 - discount)) / 100)
+            : original;
         return { original, discount, final };
       }
 
       // کالای ناموجود (وضعیت «ناموجود» در ادمین یا موجودی صفر) هیچ قیمتی نشان نمی‌دهد.
       function isProductOut(product) {
-        if (String(product.availability || "").toLowerCase() === "out") return true;
-        const variants = Array.isArray(product.variants) ? product.variants : [];
+        if (String(product.availability || "").toLowerCase() === "out")
+          return true;
+        const variants = Array.isArray(product.variants)
+          ? product.variants
+          : [];
         const stock = variants.length
-          ? variants.reduce((sum, v) => sum + Math.max(0, Number(v.stock) || 0), 0)
+          ? variants.reduce(
+              (sum, v) => sum + Math.max(0, Number(v.stock) || 0),
+              0,
+            )
           : Number(product.stock) || 0;
         return stock <= 0;
       }
@@ -4108,17 +5072,19 @@
           return `<div class="${className}"><span class="product-price-out"><i class="ti ti-circle-x"></i> ناموجود</span></div>`;
         }
         const info = productPriceInfo(product);
-        const meta = info.discount > 0
-          ? `<span class="product-price-meta"><span class="product-price-discount">${info.discount.toLocaleString("fa-IR")}٪</span><span class="product-price-old">${info.original.toLocaleString("fa-IR")}</span></span>`
-          : "";
+        const meta =
+          info.discount > 0
+            ? `<span class="product-price-meta"><span class="product-price-discount">${info.discount.toLocaleString("fa-IR")}٪</span><span class="product-price-old">${info.original.toLocaleString("fa-IR")}</span></span>`
+            : "";
         return `<div class="${className}">${meta}<span class="product-price-current">${info.final.toLocaleString("fa-IR")} <small>تومان</small>${info.discount > 0 ? '<i class="ti ti-discount-2 discount-price-icon" aria-label="تخفیف فعال" title="تخفیف فعال"></i>' : ""}</span></div>`;
       }
-
 
       let homeProductsPromise;
       function getHomeProducts() {
         if (!homeProductsPromise) {
-          homeProductsPromise = fetch("/api/products?limit=40", { cache: "default" })
+          homeProductsPromise = fetch("/api/products?limit=40", {
+            cache: "default",
+          })
             .then((res) => res.json())
             .then((json) => {
               if (!json.success) throw new Error("Products unavailable");
@@ -4143,61 +5109,127 @@
         return out;
       }
       let homeRowsChain = Promise.resolve();
-      const enqueueHomeRow = (loader) => { homeRowsChain = homeRowsChain.then(loader, loader); };
-      const hideSectionOf = (el) => { const section = el && el.closest("section"); if (section) section.hidden = true; };
+      const enqueueHomeRow = (loader) => {
+        homeRowsChain = homeRowsChain.then(loader, loader);
+      };
+      const hideSectionOf = (el) => {
+        const section = el && el.closest("section");
+        if (section) section.hidden = true;
+      };
       const MIN_RAIL_ITEMS = 3; // ردیفی که بعد از حذف تکراری‌ها کمتر از این بماند، نمایش داده نمی‌شود
 
       /* ══ شگفت‌انگیزهای PixelLife (حداکثر ۸ محصول فعال) ══
          هر کارت: درصد تخفیف، شمارندهٔ زندهٔ پایان همان پیشنهاد، مبلغ صرفه‌جویی، کمبود موجودی (۵ عدد یا کمتر) و دکمهٔ خرید.
          شمارندهٔ بالای بخش تا پایان نزدیک‌ترین پیشنهاد می‌شمارد؛ کارتِ تمام‌شده خودکار برداشته می‌شود و اگر هیچ کارتی نماند بخش پنهان می‌شود. */
-      const faTwo = (n) => Math.max(0, n).toLocaleString("fa-IR", { minimumIntegerDigits: 2, useGrouping: false });
+      const faTwo = (n) =>
+        Math.max(0, n).toLocaleString("fa-IR", {
+          minimumIntegerDigits: 2,
+          useGrouping: false,
+        });
       function amazingLeftText(ms) {
         const total = Math.max(0, Math.floor(ms / 1000));
         const days = Math.floor(total / 86400);
         if (days > 0) return days.toLocaleString("fa-IR") + " روز";
-        return faTwo(Math.floor(total / 3600)) + ":" + faTwo(Math.floor((total % 3600) / 60)) + ":" + faTwo(total % 60);
+        return (
+          faTwo(Math.floor(total / 3600)) +
+          ":" +
+          faTwo(Math.floor((total % 3600) / 60)) +
+          ":" +
+          faTwo(total % 60)
+        );
       }
       function amazingCardMarkup(p) {
         const info = productPriceInfo(p);
         const saved = Math.max(0, info.original - info.final);
         const stock = cardStock(p);
         const rawImg = p.mainImage || (p.images && p.images[0]) || "";
-        const image = escapeHtml(sizedImage(rawImg, 320) || "/images/product-placeholder.svg");
+        const image = escapeHtml(
+          sizedImage(rawImg, 320) || "/images/product-placeholder.svg",
+        );
         const name = escapeHtml(p.name);
         const ends = new Date(p.amazingOfferEndsAt).getTime();
-        const badge = info.discount > 0
-          ? '<span class="amazing-card-off">' + info.discount.toLocaleString("fa-IR") + '٪<small>تخفیف</small></span>'
-          : '<span class="amazing-card-off is-special"><i class="ti ti-bolt" aria-hidden="true"></i><small>ویژه</small></span>';
-        const stockBar = stock > 0 && stock <= 5
-          ? '<div class="amazing-card-stock">فقط ' + stock.toLocaleString("fa-IR") + ' عدد باقی مانده<span><i style="width:' + Math.max(12, stock * 20) + '%"></i></span></div>'
-          : "";
-        return '<a class="amazing-card" data-end="' + ends + '" href="/product/' + escapeHtml(p.slug) + '">' + badge +
+        const badge =
+          info.discount > 0
+            ? '<span class="amazing-card-off">' +
+              info.discount.toLocaleString("fa-IR") +
+              "٪<small>تخفیف</small></span>"
+            : '<span class="amazing-card-off is-special"><i class="ti ti-bolt" aria-hidden="true"></i><small>ویژه</small></span>';
+        const stockBar =
+          stock > 0 && stock <= 5
+            ? '<div class="amazing-card-stock">فقط ' +
+              stock.toLocaleString("fa-IR") +
+              ' عدد باقی مانده<span><i style="width:' +
+              Math.max(12, stock * 20) +
+              '%"></i></span></div>'
+            : "";
+        return (
+          '<a class="amazing-card" data-end="' +
+          ends +
+          '" href="/product/' +
+          escapeHtml(p.slug) +
+          '">' +
+          badge +
           '<span class="amazing-card-time" aria-hidden="true"></span>' +
-          '<img src="' + image + '" alt="' + name + '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/images/product-placeholder.svg\';">' +
-          '<span class="amazing-card-body"><h3>' + name + '</h3>' +
-          (saved > 0 ? '<span class="amazing-card-save"><i class="ti ti-gift" aria-hidden="true"></i> ' + saved.toLocaleString("fa-IR") + ' تومان صرفه‌جویی</span>' : "") +
-          (info.discount > 0 ? '<span class="amazing-card-old">' + info.original.toLocaleString("fa-IR") + '</span>' : "") +
-          '<span class="amazing-card-now">' + info.final.toLocaleString("fa-IR") + ' <small>تومان</small></span>' +
-          stockBar + '<span class="amazing-card-cta">مشاهده و خرید</span></span></a>';
+          '<img src="' +
+          image +
+          '" alt="' +
+          name +
+          '" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'/images/product-placeholder.svg\';">' +
+          '<span class="amazing-card-body"><h3>' +
+          name +
+          "</h3>" +
+          (saved > 0
+            ? '<span class="amazing-card-save"><i class="ti ti-gift" aria-hidden="true"></i> ' +
+              saved.toLocaleString("fa-IR") +
+              " تومان صرفه‌جویی</span>"
+            : "") +
+          (info.discount > 0
+            ? '<span class="amazing-card-old">' +
+              info.original.toLocaleString("fa-IR") +
+              "</span>"
+            : "") +
+          '<span class="amazing-card-now">' +
+          info.final.toLocaleString("fa-IR") +
+          " <small>تومان</small></span>" +
+          stockBar +
+          '<span class="amazing-card-cta">مشاهده و خرید</span></span></a>'
+        );
       }
       function startAmazingTimers(section, list) {
-        const boxes = { d: document.getElementById("amzD"), h: document.getElementById("amzH"), m: document.getElementById("amzM"), s: document.getElementById("amzS") };
+        const boxes = {
+          d: document.getElementById("amzD"),
+          h: document.getElementById("amzH"),
+          m: document.getElementById("amzM"),
+          s: document.getElementById("amzS"),
+        };
         let timerId = null;
         const tick = () => {
           const now = Date.now();
           let nearest = Infinity;
           list.querySelectorAll(".amazing-card").forEach((card) => {
             const left = Number(card.dataset.end) - now;
-            if (!(left > 0)) { card.remove(); return; }
+            if (!(left > 0)) {
+              card.remove();
+              return;
+            }
             nearest = Math.min(nearest, left);
             const chip = card.querySelector(".amazing-card-time");
-            if (chip) { chip.textContent = amazingLeftText(left); chip.style.direction = left >= 86400000 ? "rtl" : "ltr"; }
+            if (chip) {
+              chip.textContent = amazingLeftText(left);
+              chip.style.direction = left >= 86400000 ? "rtl" : "ltr";
+            }
           });
-          if (!list.querySelector(".amazing-card")) { clearInterval(timerId); section.hidden = true; return; }
+          if (!list.querySelector(".amazing-card")) {
+            clearInterval(timerId);
+            section.hidden = true;
+            return;
+          }
           const total = Math.floor(nearest / 1000);
           if (boxes.d) boxes.d.textContent = faTwo(Math.floor(total / 86400));
-          if (boxes.h) boxes.h.textContent = faTwo(Math.floor((total % 86400) / 3600));
-          if (boxes.m) boxes.m.textContent = faTwo(Math.floor((total % 3600) / 60));
+          if (boxes.h)
+            boxes.h.textContent = faTwo(Math.floor((total % 86400) / 3600));
+          if (boxes.m)
+            boxes.m.textContent = faTwo(Math.floor((total % 3600) / 60));
           if (boxes.s) boxes.s.textContent = faTwo(total % 60);
         };
         tick();
@@ -4210,14 +5242,23 @@
         try {
           const products = await getHomeProducts();
           const now = Date.now();
-          const amazingAll = products.filter((p) => p.amazingOffer && !isProductOut(p) && p.amazingOfferEndsAt && new Date(p.amazingOfferEndsAt).getTime() > now);
+          const amazingAll = products.filter(
+            (p) =>
+              p.amazingOffer &&
+              !isProductOut(p) &&
+              p.amazingOfferEndsAt &&
+              new Date(p.amazingOfferEndsAt).getTime() > now,
+          );
           const offers = takeUnique(amazingAll, 8);
           if (!offers.length) return;
-          list.innerHTML = offers.map(amazingCardMarkup).join("") +
+          list.innerHTML =
+            offers.map(amazingCardMarkup).join("") +
             '<a class="amazing-more" href="/amazing"><span class="amazing-more-ico"><i class="ti ti-arrow-left" aria-hidden="true"></i></span><span>مشاهدهٔ همهٔ پیشنهادها</span></a>';
           section.hidden = false;
           startAmazingTimers(section, list);
-        } catch (err) { section.hidden = true; }
+        } catch (err) {
+          section.hidden = true;
+        }
       }
 
       /* ══ محصولات منتخب (از دیتابیس واقعی) ══ */
@@ -4235,7 +5276,10 @@
             products = takeUnique(allProducts, max);
           }
 
-          if (products.length === 0 && allProducts.length) { hideSectionOf(grid); return; }
+          if (products.length === 0 && allProducts.length) {
+            hideSectionOf(grid);
+            return;
+          }
           if (products.length === 0) {
             grid.innerHTML =
               '<p style="color: var(--text-3); font-size: 13px;">هنوز محصولی ثبت نشده است.</p>';
@@ -4251,14 +5295,29 @@
 
       /* ══ ردیف‌های صفحهٔ اصلی: بودجه، پرفروش‌ترین‌ها، تازه‌ها ══
          بودجه و تازه‌ها از همان فهرستی ساخته می‌شوند که صفحه پیش‌تر گرفته (بدون درخواست اضافه). */
-      const sizedImage = (src, w) => (/^\/api\/products\/image\/[a-f0-9]{24}$/i.test(String(src || "")) ? src + "?w=" + w : src);
+      const sizedImage = (src, w) =>
+        /^\/api\/products\/image\/[a-f0-9]{24}$/i.test(String(src || ""))
+          ? src + "?w=" + w
+          : src;
       const homeCardProducts = new Map();
-      const cardStock = (p) => (Array.isArray(p.variants) && p.variants.length ? p.variants.reduce((sum, v) => sum + Math.max(0, Number(v.stock) || 0), 0) : Math.max(0, Number(p.stock) || 0));
-      const cardHasOptions = (p) => (Array.isArray(p.colors) && p.colors.length > 0) || (Array.isArray(p.storages) && p.storages.length > 0) || (Array.isArray(p.variants) && p.variants.length > 0);
+      const cardStock = (p) =>
+        Array.isArray(p.variants) && p.variants.length
+          ? p.variants.reduce(
+              (sum, v) => sum + Math.max(0, Number(v.stock) || 0),
+              0,
+            )
+          : Math.max(0, Number(p.stock) || 0);
+      const cardHasOptions = (p) =>
+        (Array.isArray(p.colors) && p.colors.length > 0) ||
+        (Array.isArray(p.storages) && p.storages.length > 0) ||
+        (Array.isArray(p.variants) && p.variants.length > 0);
       function homeCardMarkup(p) {
         const rawImg = p.mainImage || (p.images && p.images[0]) || "";
-        const rawFallback = (p.images || []).find((image) => image && image !== rawImg) || "";
-        const img = escapeHtml(sizedImage(rawImg, 480) || "/images/product-placeholder.svg");
+        const rawFallback =
+          (p.images || []).find((image) => image && image !== rawImg) || "";
+        const img = escapeHtml(
+          sizedImage(rawImg, 480) || "/images/product-placeholder.svg",
+        );
         const fallbackImg = escapeHtml(rawFallback);
         const name = escapeHtml(p.name);
         const slug = escapeHtml(p.slug);
@@ -4279,16 +5338,29 @@
       function cardCombos(p) {
         const variants = Array.isArray(p.variants) ? p.variants : [];
         if (variants.length) {
-          return variants.filter((v) => Number(v.stock) > 0).map((v) => ({
-            color: (v.color && (v.color.name || v.color)) || "", storage: v.storage || "", stock: Math.floor(Number(v.stock)), price: Number(v.price) > 0 ? Number(v.price) : null,
-          }));
+          return variants
+            .filter((v) => Number(v.stock) > 0)
+            .map((v) => ({
+              color: (v.color && (v.color.name || v.color)) || "",
+              storage: v.storage || "",
+              stock: Math.floor(Number(v.stock)),
+              price: Number(v.price) > 0 ? Number(v.price) : null,
+            }));
         }
-        const colors = (Array.isArray(p.colors) ? p.colors : []).map((c) => (c && c.name) || c).filter(Boolean);
-        const storages = (Array.isArray(p.storages) ? p.storages : []).filter(Boolean);
+        const colors = (Array.isArray(p.colors) ? p.colors : [])
+          .map((c) => (c && c.name) || c)
+          .filter(Boolean);
+        const storages = (Array.isArray(p.storages) ? p.storages : []).filter(
+          Boolean,
+        );
         const stock = cardStock(p);
         if (stock <= 0) return [];
         const list = [];
-        (colors.length ? colors : [""]).forEach((color) => (storages.length ? storages : [""]).forEach((storage) => list.push({ color, storage, stock, price: null })));
+        (colors.length ? colors : [""]).forEach((color) =>
+          (storages.length ? storages : [""]).forEach((storage) =>
+            list.push({ color, storage, stock, price: null }),
+          ),
+        );
         return list;
       }
       function addComboToCart(p, combo) {
@@ -4298,55 +5370,125 @@
         const colorValue = combo.color || "";
         const storageValue = combo.storage || "";
         let cart = [];
-        try { cart = JSON.parse(localStorage.getItem("digishop_cart") || "[]"); } catch (_) {}
+        try {
+          cart = JSON.parse(localStorage.getItem("digishop_cart") || "[]");
+        } catch (_) {}
         if (!Array.isArray(cart)) cart = [];
-        const same = (item) => String(item.id) === id && String(item.color || "").replace("—", "") === colorValue && String(item.variant || item.storage || "").replace("—", "") === storageValue;
+        const same = (item) =>
+          String(item.id) === id &&
+          String(item.color || "").replace("—", "") === colorValue &&
+          String(item.variant || item.storage || "").replace("—", "") ===
+            storageValue;
         const existing = cart.find(same);
         if (existing) {
-          const current = Math.max(1, Number(existing.quantity ?? existing.qty) || 1);
-          if (current >= combo.stock) { showToast("به سقف موجودی این کالا رسیده‌اید"); return false; }
-          existing.quantity = current + 1; existing.qty = existing.quantity; existing.stock = combo.stock; existing.available = true;
+          const current = Math.max(
+            1,
+            Number(existing.quantity ?? existing.qty) || 1,
+          );
+          if (current >= combo.stock) {
+            showToast("به سقف موجودی این کالا رسیده‌اید");
+            return false;
+          }
+          existing.quantity = current + 1;
+          existing.qty = existing.quantity;
+          existing.stock = combo.stock;
+          existing.available = true;
         } else {
-          cart.push({ id, name: p.name, brand: p.brand || "", color: colorValue || "—", variant: storageValue || "—", storage: storageValue, warranty: "—", stock: combo.stock, available: true, price: info.final, originalPrice: info.original, discount: info.discount, quantity: 1, qty: 1, image: p.mainImage || (p.images && p.images[0]) || "" });
+          cart.push({
+            id,
+            name: p.name,
+            brand: p.brand || "",
+            color: colorValue || "—",
+            variant: storageValue || "—",
+            storage: storageValue,
+            warranty: "—",
+            stock: combo.stock,
+            available: true,
+            price: info.final,
+            originalPrice: info.original,
+            discount: info.discount,
+            quantity: 1,
+            qty: 1,
+            image: p.mainImage || (p.images && p.images[0]) || "",
+          });
         }
         localStorage.setItem("digishop_cart", JSON.stringify(cart));
         window.dispatchEvent(new Event("cartUpdated"));
         showToast("به سبد خرید اضافه شد");
         return true;
       }
-      function closeComboChooser() { document.getElementById("comboChooser")?.remove(); }
+      function closeComboChooser() {
+        document.getElementById("comboChooser")?.remove();
+      }
       function openComboChooser(p, combos) {
         closeComboChooser();
-        const label = (c) => [c.color, c.storage].filter(Boolean).join(" · ") || "پیش‌فرض";
+        const label = (c) =>
+          [c.color, c.storage].filter(Boolean).join(" · ") || "پیش‌فرض";
         const wrap = document.createElement("div");
         wrap.id = "comboChooser";
         wrap.className = "combo-chooser";
-        wrap.innerHTML = '<div class="combo-backdrop" data-close></div><div class="combo-sheet" role="dialog" aria-modal="true" aria-label="انتخاب گزینه"><div class="combo-head"><b>' + escapeHtml(p.name) + '</b><button type="button" class="combo-close" data-close aria-label="بستن">×</button></div><div class="combo-note">گزینهٔ موردنظر را انتخاب کنید</div><div class="combo-list">' +
-          combos.map((c, i) => '<button type="button" class="combo-item" data-i="' + i + '"><span>' + escapeHtml(label(c)) + '</span><small>' + (c.stock <= 5 ? "تنها " + c.stock.toLocaleString("fa-IR") + " عدد" : "موجود") + "</small></button>").join("") + "</div></div>";
+        wrap.innerHTML =
+          '<div class="combo-backdrop" data-close></div><div class="combo-sheet" role="dialog" aria-modal="true" aria-label="انتخاب گزینه"><div class="combo-head"><b>' +
+          escapeHtml(p.name) +
+          '</b><button type="button" class="combo-close" data-close aria-label="بستن">×</button></div><div class="combo-note">گزینهٔ موردنظر را انتخاب کنید</div><div class="combo-list">' +
+          combos
+            .map(
+              (c, i) =>
+                '<button type="button" class="combo-item" data-i="' +
+                i +
+                '"><span>' +
+                escapeHtml(label(c)) +
+                "</span><small>" +
+                (c.stock <= 5
+                  ? "تنها " + c.stock.toLocaleString("fa-IR") + " عدد"
+                  : "موجود") +
+                "</small></button>",
+            )
+            .join("") +
+          "</div></div>";
         wrap.addEventListener("click", (event) => {
-          if (event.target.closest("[data-close]")) { closeComboChooser(); return; }
+          if (event.target.closest("[data-close]")) {
+            closeComboChooser();
+            return;
+          }
           const item = event.target.closest(".combo-item");
-          if (item && addComboToCart(p, combos[Number(item.dataset.i)])) closeComboChooser();
+          if (item && addComboToCart(p, combos[Number(item.dataset.i)]))
+            closeComboChooser();
         });
         document.body.appendChild(wrap);
       }
       function quickAddFromCard(p) {
         const combos = cardCombos(p);
-        if (!combos.length) { showToast("این کالا موجود نیست"); return; }
+        if (!combos.length) {
+          showToast("این کالا موجود نیست");
+          return;
+        }
         if (combos.length === 1) addComboToCart(p, combos[0]);
         else openComboChooser(p, combos);
       }
-      document.addEventListener("keydown", (event) => { if (event.key === "Escape") closeComboChooser(); });
-      document.addEventListener("click", (event) => {
-        const button = event.target.closest(".pc-cart");
-        if (!button) return;
-        event.preventDefault();
-        event.stopPropagation();
-        const p = homeCardProducts.get(button.dataset.id);
-        if (p) quickAddFromCard(p);
-      }, true);
       document.addEventListener("keydown", (event) => {
-        if ((event.key === "Enter" || event.key === " ") && event.target.classList?.contains("pc-cart")) { event.preventDefault(); event.target.click(); }
+        if (event.key === "Escape") closeComboChooser();
+      });
+      document.addEventListener(
+        "click",
+        (event) => {
+          const button = event.target.closest(".pc-cart");
+          if (!button) return;
+          event.preventDefault();
+          event.stopPropagation();
+          const p = homeCardProducts.get(button.dataset.id);
+          if (p) quickAddFromCard(p);
+        },
+        true,
+      );
+      document.addEventListener("keydown", (event) => {
+        if (
+          (event.key === "Enter" || event.key === " ") &&
+          event.target.classList?.contains("pc-cart")
+        ) {
+          event.preventDefault();
+          event.target.click();
+        }
       });
       function fillRail(sectionId, gridId, products, min = 1) {
         const section = document.getElementById(sectionId);
@@ -4358,7 +5500,10 @@
       }
       const isPhoneProduct = (p) => {
         const category = String(p.category || "");
-        return /موبایل|mobile|گوشی/i.test(category) && !/لوازم|accessor/i.test(category);
+        return (
+          /موبایل|mobile|گوشی/i.test(category) &&
+          !/لوازم|accessor/i.test(category)
+        );
       };
       const finalPrice = (p) => productPriceInfo(p).final;
       // ردیف‌های بودجه و تازه‌ها فقط کالای موجود را نشان می‌دهند (هم‌قاعده با inventory.js سمت سرور).
@@ -4366,43 +5511,88 @@
 
       async function loadBudgetRail() {
         try {
-          const phones = (await getHomeProducts()).filter((p) => isPhoneProduct(p) && !p.comingSoon && isInStock(p) && finalPrice(p) > 0)
+          const phones = (await getHomeProducts())
+            .filter(
+              (p) =>
+                isPhoneProduct(p) &&
+                !p.comingSoon &&
+                isInStock(p) &&
+                finalPrice(p) > 0,
+            )
             .sort((a, b) => finalPrice(a) - finalPrice(b));
           const MILLION = 1000000;
           const ranges = [
             { label: "زیر ۱۵ میلیون", test: (v) => v < 15 * MILLION },
-            { label: "۱۵ تا ۳۰ میلیون", test: (v) => v >= 15 * MILLION && v < 30 * MILLION },
+            {
+              label: "۱۵ تا ۳۰ میلیون",
+              test: (v) => v >= 15 * MILLION && v < 30 * MILLION,
+            },
             { label: "بالای ۳۰ میلیون", test: (v) => v >= 30 * MILLION },
-          ].map((range) => ({ ...range, items: phones.filter((p) => range.test(finalPrice(p)) && !homeShown.has(homeKey(p))).slice(0, 8) }))
+          ]
+            .map((range) => ({
+              ...range,
+              items: phones
+                .filter(
+                  (p) =>
+                    range.test(finalPrice(p)) && !homeShown.has(homeKey(p)),
+                )
+                .slice(0, 8),
+            }))
             .filter((range) => range.items.length);
-          if (ranges.reduce((sum, range) => sum + range.items.length, 0) < MIN_RAIL_ITEMS) return;
+          if (
+            ranges.reduce((sum, range) => sum + range.items.length, 0) <
+            MIN_RAIL_ITEMS
+          )
+            return;
           // فقط محصولات دکمهٔ اول جزو «دیده‌شده‌ها» حساب می‌شوند؛ بقیه با انتخاب کاربر نمایش داده می‌شوند.
           ranges[0].items.forEach((p) => homeShown.add(homeKey(p)));
           const chips = document.getElementById("budgetChips");
           const show = (index) => {
             chips.querySelectorAll("button").forEach((button, i) => {
               button.classList.toggle("active", i === index);
-              button.setAttribute("aria-selected", i === index ? "true" : "false");
+              button.setAttribute(
+                "aria-selected",
+                i === index ? "true" : "false",
+              );
             });
             fillRail("budgetSection", "budgetGrid", ranges[index].items);
             document.getElementById("budgetGrid").scrollLeft = 0;
           };
-          chips.innerHTML = ranges.map((range, i) => '<button type="button" role="tab" data-i="' + i + '">' + range.label + "</button>").join("");
+          chips.innerHTML = ranges
+            .map(
+              (range, i) =>
+                '<button type="button" role="tab" data-i="' +
+                i +
+                '">' +
+                range.label +
+                "</button>",
+            )
+            .join("");
           chips.addEventListener("click", (event) => {
             const button = event.target.closest("button[data-i]");
             if (button) show(Number(button.dataset.i));
           });
           show(0);
-        } catch (err) { /* بخش اختیاری است؛ خطا صفحه را خراب نمی‌کند */ }
+        } catch (err) {
+          /* بخش اختیاری است؛ خطا صفحه را خراب نمی‌کند */
+        }
       }
 
       async function loadNewRail() {
         try {
-          const items = (await getHomeProducts()).filter((p) => !p.comingSoon && isInStock(p))
-            .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
-          const fresh = items.filter((p) => !homeShown.has(homeKey(p))).slice(0, 8);
-          if (fillRail("newSection", "newGrid", fresh, MIN_RAIL_ITEMS)) fresh.forEach((p) => homeShown.add(homeKey(p)));
-        } catch (err) { /* اختیاری */ }
+          const items = (await getHomeProducts())
+            .filter((p) => !p.comingSoon && isInStock(p))
+            .sort(
+              (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0),
+            );
+          const fresh = items
+            .filter((p) => !homeShown.has(homeKey(p)))
+            .slice(0, 8);
+          if (fillRail("newSection", "newGrid", fresh, MIN_RAIL_ITEMS))
+            fresh.forEach((p) => homeShown.add(homeKey(p)));
+        } catch (err) {
+          /* اختیاری */
+        }
       }
 
       async function loadBestsellersRail() {
@@ -4410,10 +5600,24 @@
           const res = await fetch("/api/products/bestsellers");
           const json = await res.json();
           if (!json.success) return;
-          if (json.basis === "popular") document.getElementById("bestsellersTitle").textContent = "محبوب‌ترین‌ها";
-          const fresh = (json.products || []).filter((p) => !homeShown.has(homeKey(p))).slice(0, 8);
-          if (fillRail("bestsellersSection", "bestsellersGrid", fresh, MIN_RAIL_ITEMS)) fresh.forEach((p) => homeShown.add(homeKey(p)));
-        } catch (err) { /* اختیاری */ }
+          if (json.basis === "popular")
+            document.getElementById("bestsellersTitle").textContent =
+              "محبوب‌ترین‌ها";
+          const fresh = (json.products || [])
+            .filter((p) => !homeShown.has(homeKey(p)))
+            .slice(0, 8);
+          if (
+            fillRail(
+              "bestsellersSection",
+              "bestsellersGrid",
+              fresh,
+              MIN_RAIL_ITEMS,
+            )
+          )
+            fresh.forEach((p) => homeShown.add(homeKey(p)));
+        } catch (err) {
+          /* اختیاری */
+        }
       }
 
       /* ══ لوازم جانبی موبایل (از دیتابیس واقعی) ══ */
@@ -4421,7 +5625,9 @@
         const grid = document.getElementById("mobileAccessoriesGrid");
         try {
           const res = await fetch(
-            "/api/products?category=" + encodeURIComponent("لوازم جانبی موبایل") + "&limit=8",
+            "/api/products?category=" +
+              encodeURIComponent("لوازم جانبی موبایل") +
+              "&limit=8",
           );
           const json = await res.json();
           if (!json.success)
@@ -4429,7 +5635,10 @@
 
           const accessoriesAll = json.products || [];
           const products = takeUnique(accessoriesAll, 8);
-          if (products.length === 0 && accessoriesAll.length) { hideSectionOf(grid); return; }
+          if (products.length === 0 && accessoriesAll.length) {
+            hideSectionOf(grid);
+            return;
+          }
           if (products.length === 0) {
             grid.innerHTML =
               '<p style="color: var(--text-3); font-size: 13px;">هنوز لوازم جانبی موبایل ثبت نشده است.</p>';
@@ -4468,12 +5677,14 @@
             const grid = document.createElement("div");
             grid.className = "product-grid home-rail";
             grid.innerHTML = items.map(homeCardMarkup).join("");
-            wrap.appendChild(head); wrap.appendChild(grid);
+            wrap.appendChild(head);
+            wrap.appendChild(grid);
             host.appendChild(wrap);
           });
-        } catch (err) { /* اختیاری */ }
+        } catch (err) {
+          /* اختیاری */
+        }
       }
-
 
       /* ══ اخیراً دیده‌اید ══
          شناسهٔ کالاهای دیده‌شده را صفحهٔ محصول در localStorage نگه می‌دارد (digishop_recently_viewed).
@@ -4483,34 +5694,67 @@
         if (!section) return;
         let ids = [];
         try {
-          const saved = JSON.parse(localStorage.getItem("digishop_recently_viewed") || "[]");
-          ids = Array.isArray(saved) ? [...new Set(saved.map((v) => String(v || "").trim()).filter(Boolean))].slice(0, 12) : [];
+          const saved = JSON.parse(
+            localStorage.getItem("digishop_recently_viewed") || "[]",
+          );
+          ids = Array.isArray(saved)
+            ? [
+                ...new Set(
+                  saved.map((v) => String(v || "").trim()).filter(Boolean),
+                ),
+              ].slice(0, 12)
+            : [];
         } catch (_) {}
         if (!ids.length) return;
         try {
           const all = await getHomeProducts().catch(() => []);
-          const resolved = await Promise.all(ids.map(async (id) => {
-            const hit = all.find((p) => String(p._id) === id || String(p.slug) === id);
-            if (hit) return hit;
-            try {
-              const res = await fetch(/^[a-f0-9]{24}$/i.test(id) ? "/api/products/id/" + id : "/api/products/" + encodeURIComponent(id), { cache: "no-store" });
-              if (!res.ok) return null;
-              const data = await res.json();
-              return data.success && data.product ? data.product : null;
-            } catch (_) { return null; }
-          }));
+          const resolved = await Promise.all(
+            ids.map(async (id) => {
+              const hit = all.find(
+                (p) => String(p._id) === id || String(p.slug) === id,
+              );
+              if (hit) return hit;
+              try {
+                const res = await fetch(
+                  /^[a-f0-9]{24}$/i.test(id)
+                    ? "/api/products/id/" + id
+                    : "/api/products/" + encodeURIComponent(id),
+                  { cache: "no-store" },
+                );
+                if (!res.ok) return null;
+                const data = await res.json();
+                return data.success && data.product ? data.product : null;
+              } catch (_) {
+                return null;
+              }
+            }),
+          );
           const seen = new Set();
-          const items = resolved.filter(Boolean).filter((p) => { const k = String(p._id); if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 10);
+          const items = resolved
+            .filter(Boolean)
+            .filter((p) => {
+              const k = String(p._id);
+              if (seen.has(k)) return false;
+              seen.add(k);
+              return true;
+            })
+            .slice(0, 10);
           if (!items.length) return;
           fillRail("recentHomeSection", "recentHomeGrid", items);
           section.parentElement.appendChild(section); // بخش‌هایی که بعداً اضافه شوند هم نباید بعد از این ردیف بیایند
-        } catch (_) { /* بخش اختیاری است */ }
+        } catch (_) {
+          /* بخش اختیاری است */
+        }
       }
-      document.getElementById("recentHomeClear")?.addEventListener("click", () => {
-        try { localStorage.removeItem("digishop_recently_viewed"); } catch (_) {}
-        document.getElementById("recentHomeGrid").innerHTML = "";
-        document.getElementById("recentHomeSection").hidden = true;
-      });
+      document
+        .getElementById("recentHomeClear")
+        ?.addEventListener("click", () => {
+          try {
+            localStorage.removeItem("digishop_recently_viewed");
+          } catch (_) {}
+          document.getElementById("recentHomeGrid").innerHTML = "";
+          document.getElementById("recentHomeSection").hidden = true;
+        });
       loadRecentHome();
 
       /* ══ فیلتر سریع «محصولات منتخب» ══
@@ -4521,37 +5765,96 @@
         const grid = document.getElementById("featuredProductsGrid");
         if (!chips || !grid) return;
         const defs = [
-          { key: "stock", label: "فقط موجود", test: (p) => !p.comingSoon && isInStock(p) },
-          { key: "sale", label: "تخفیف‌دار", test: (p) => !p.comingSoon && isInStock(p) && productPriceInfo(p).discount > 0 },
-          { key: "u5", label: "زیر ۵ میلیون", test: (p) => !p.comingSoon && isInStock(p) && finalPrice(p) > 0 && finalPrice(p) < 5000000 },
+          {
+            key: "stock",
+            label: "فقط موجود",
+            test: (p) => !p.comingSoon && isInStock(p),
+          },
+          {
+            key: "sale",
+            label: "تخفیف‌دار",
+            test: (p) =>
+              !p.comingSoon && isInStock(p) && productPriceInfo(p).discount > 0,
+          },
+          {
+            key: "u5",
+            label: "زیر ۵ میلیون",
+            test: (p) =>
+              !p.comingSoon &&
+              isInStock(p) &&
+              finalPrice(p) > 0 &&
+              finalPrice(p) < 5000000,
+          },
         ];
         const active = new Set();
         let original = null;
-        chips.innerHTML = defs.map((d) => '<button type="button" data-k="' + d.key + '" aria-pressed="false">' + d.label + "</button>").join("");
+        chips.innerHTML = defs
+          .map(
+            (d) =>
+              '<button type="button" data-k="' +
+              d.key +
+              '" aria-pressed="false">' +
+              d.label +
+              "</button>",
+          )
+          .join("");
         const apply = async () => {
-          chips.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", active.has(b.dataset.k) ? "true" : "false"));
+          chips
+            .querySelectorAll("button")
+            .forEach((b) =>
+              b.setAttribute(
+                "aria-pressed",
+                active.has(b.dataset.k) ? "true" : "false",
+              ),
+            );
           if (original === null) original = grid.innerHTML;
-          if (!active.size) { grid.innerHTML = original; grid.scrollLeft = 0; return; }
+          if (!active.size) {
+            grid.innerHTML = original;
+            grid.scrollLeft = 0;
+            return;
+          }
           const tests = defs.filter((d) => active.has(d.key));
           let list = [];
-          try { list = (await getHomeProducts()).filter((p) => tests.every((d) => d.test(p))); } catch (_) {}
+          try {
+            list = (await getHomeProducts()).filter((p) =>
+              tests.every((d) => d.test(p)),
+            );
+          } catch (_) {}
           if (!active.size) return; // کاربر در همین فاصله چیپ‌ها را خاموش کرده
-          grid.innerHTML = list.length ? list.slice(0, 12).map(homeCardMarkup).join("") : '<p class="home-chip-empty">محصولی با این فیلتر پیدا نشد.</p>';
+          grid.innerHTML = list.length
+            ? list.slice(0, 12).map(homeCardMarkup).join("")
+            : '<p class="home-chip-empty">محصولی با این فیلتر پیدا نشد.</p>';
           grid.scrollLeft = 0;
         };
         chips.addEventListener("click", (event) => {
           const button = event.target.closest("button[data-k]");
           if (!button) return;
-          if (active.has(button.dataset.k)) active.delete(button.dataset.k); else active.add(button.dataset.k);
+          if (active.has(button.dataset.k)) active.delete(button.dataset.k);
+          else active.add(button.dataset.k);
           apply();
         });
         // چیپ‌ها وقتی نشان داده می‌شوند که ردیف منتخب‌ها آمده باشد (تا روی اسکلت بارگذاری فیلتر نشود)
-        const reveal = () => { if (original === null && !grid.querySelector(".home-skeleton-grid") && grid.querySelector(".product-card")) chips.hidden = false; };
+        const reveal = () => {
+          if (
+            original === null &&
+            !grid.querySelector(".home-skeleton-grid") &&
+            grid.querySelector(".product-card")
+          )
+            chips.hidden = false;
+        };
         new MutationObserver(reveal).observe(grid, { childList: true });
         reveal();
       })();
 
-      [loadAmazingOffers, loadHomeSections, loadFeaturedProducts, loadBestsellersRail, loadBudgetRail, loadNewRail, loadMobileAccessories].forEach(enqueueHomeRow);
+      [
+        loadAmazingOffers,
+        loadHomeSections,
+        loadFeaturedProducts,
+        loadBestsellersRail,
+        loadBudgetRail,
+        loadNewRail,
+        loadMobileAccessories,
+      ].forEach(enqueueHomeRow);
 
       /* ══ MINI CART (سبد خرید کوچک هدر) ══
          این بخش سبد را از localStorage می‌خواند (کلید digishop_cart، آرایه‌ای از
@@ -4578,7 +5881,9 @@
 
       function getItemQty(item) {
         const quantity = Number(item && (item.quantity ?? item.qty));
-        return Number.isFinite(quantity) ? Math.max(1, Math.floor(quantity)) : 1;
+        return Number.isFinite(quantity)
+          ? Math.max(1, Math.floor(quantity))
+          : 1;
       }
 
       function getItemStock(item) {
@@ -4591,7 +5896,9 @@
         const available = item.available !== false && stock > 0;
         item.stock = stock;
         item.available = available;
-        item.quantity = available ? Math.min(getItemQty(item), stock) : getItemQty(item);
+        item.quantity = available
+          ? Math.min(getItemQty(item), stock)
+          : getItemQty(item);
         item.qty = item.quantity;
         return item;
       }
@@ -4608,7 +5915,9 @@
         const totalPriceEl = document.getElementById("miniCartTotalPrice");
 
         cart.forEach(normalizeMiniCartItem);
-        const totalQty = cart.filter((it) => it.available).reduce((sum, it) => sum + getItemQty(it), 0);
+        const totalQty = cart
+          .filter((it) => it.available)
+          .reduce((sum, it) => sum + getItemQty(it), 0);
         if (totalQty > 0) {
           countBadge.textContent = totalQty > 99 ? "99+" : totalQty;
           countBadge.style.display = "flex";
@@ -4625,7 +5934,8 @@
 
         footer.style.display = "block";
         const totalPrice = cart.reduce(
-          (s, it) => s + (Number(it.price) || 0) * (it.available ? getItemQty(it) : 0),
+          (s, it) =>
+            s + (Number(it.price) || 0) * (it.available ? getItemQty(it) : 0),
           0,
         );
         totalPriceEl.textContent = formatToman(totalPrice);
@@ -4638,7 +5948,8 @@
               it.image || "https://placehold.co/50x50/f1f5f9/94a3b8?text=%20",
             );
             const qty = escapeHtml(getItemQty(it));
-            const canIncrease = it.available && getItemQty(it) < getItemStock(it);
+            const canIncrease =
+              it.available && getItemQty(it) < getItemStock(it);
             return `
             <div class="mini-cart-item" data-id="${id}">
               <img class="mini-cart-img" src="${image}" alt="${name}" loading="lazy" decoding="async">
@@ -4669,7 +5980,10 @@
         const nextQty = getItemQty(item) + delta;
         if (nextQty < 1) {
           cart.splice(idx, 1);
-        } else if (delta > 0 && (!item.available || nextQty > getItemStock(item))) {
+        } else if (
+          delta > 0 &&
+          (!item.available || nextQty > getItemStock(item))
+        ) {
           return;
         } else {
           item.qty = nextQty;
@@ -4720,6 +6034,5 @@
 
     <script src="/auth-modal.js"></script>
     <script src="/js/visit-analytics.js?v=1" defer></script>
-</body>
+  </body>
 </html>
-
