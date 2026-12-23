@@ -2122,10 +2122,9 @@
       }
       @media (min-width: 769px) {
         .product-layout {
-          grid-template-columns: minmax(280px, 1fr) minmax(
-              340px,
-              1.28fr
-            ) minmax(250px, 0.82fr);
+          grid-template-columns:
+            minmax(280px, 1fr) minmax(340px, 1.28fr)
+            minmax(250px, 0.82fr);
           gap: 28px;
         }
         /* ستون واقعی کنار محتوا: کارت هرگز روی مشخصات و بررسی‌ها قرار نمی‌گیرد. */
@@ -2966,7 +2965,8 @@
       .faq-question {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: flex-start;
+        gap: 12px;
         padding: 16px 18px;
         font-size: 13.5px;
         font-weight: 700;
