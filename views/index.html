@@ -3206,6 +3206,13 @@
         color: var(--text-3);
       }
     </style>
+    <!-- استایل اسلاید بنر یلدا — تصویر تمام‌عرض داخل اسلایدر (مثل بنر فروشگاه) -->
+    <style id="yalda-hero-style">
+      .hero-slide.yalda-hero { display: block; padding: 0; overflow: hidden; }
+      .yalda-hero picture,
+      .yalda-hero picture img { display: block; width: 100%; height: 100%; }
+      .yalda-hero picture img { object-fit: cover; object-position: center; }
+    </style>
   </head>
   <body>
     <!-- ══════════ AUTH MODAL (Digikala Style) ══════════ -->
@@ -3617,6 +3624,14 @@
       <section class="hero-section">
         <div class="hero-slider-container" id="heroSlider">
           <div class="hero-slider-track" id="heroTrack">
+            <!-- اسلاید اول: بنر یلدا؛ تصویر اختصاصی برای موبایل و دسکتاپ -->
+            <a class="hero-slide yalda-hero" href="#featuredProductsGrid" aria-label="پیشنهادهای یلدا در پیکسل لایف">
+              <picture>
+                <source media="(max-width: 768px)" srcset="/images/pixellife-yalda-mobile-1080x654.webp" />
+                <img src="/images/pixellife-yalda-desktop-1920x768.webp" alt="بنر یلدا؛ فروشگاه اینترنتی پیکسل لایف" fetchpriority="high" decoding="async">
+              </picture>
+            </a>
+
             <!-- اسلاید اول: آیفون Duo -->
             <a
               class="hero-slide iphone-duo-hero"
