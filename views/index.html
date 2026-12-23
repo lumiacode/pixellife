@@ -3208,10 +3208,21 @@
     </style>
     <!-- استایل اسلاید بنر یلدا — تصویر تمام‌عرض داخل اسلایدر (مثل بنر فروشگاه) -->
     <style id="yalda-hero-style">
-      .hero-slide.yalda-hero { display: block; padding: 0; overflow: hidden; }
+      .hero-slide.yalda-hero {
+        display: block;
+        padding: 0;
+        overflow: hidden;
+      }
       .yalda-hero picture,
-      .yalda-hero picture img { display: block; width: 100%; height: 100%; }
-      .yalda-hero picture img { object-fit: cover; object-position: center; }
+      .yalda-hero picture img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .yalda-hero picture img {
+        object-fit: cover;
+        object-position: center;
+      }
     </style>
   </head>
   <body>
@@ -3625,10 +3636,22 @@
         <div class="hero-slider-container" id="heroSlider">
           <div class="hero-slider-track" id="heroTrack">
             <!-- اسلاید اول: بنر یلدا؛ تصویر اختصاصی برای موبایل و دسکتاپ -->
-            <a class="hero-slide yalda-hero" href="#featuredProductsGrid" aria-label="پیشنهادهای یلدا در پیکسل لایف">
+            <a
+              class="hero-slide yalda-hero"
+              href="#featuredProductsGrid"
+              aria-label="پیشنهادهای یلدا در پیکسل لایف"
+            >
               <picture>
-                <source media="(max-width: 768px)" srcset="/images/pixellife-yalda-mobile-1080x654.webp" />
-                <img src="/images/pixellife-yalda-desktop-1920x768.webp" alt="بنر یلدا؛ فروشگاه اینترنتی پیکسل لایف" fetchpriority="high" decoding="async">
+                <source
+                  media="(max-width: 768px)"
+                  srcset="/images/pixellife-yalda-mobile-1080x654.webp"
+                />
+                <img
+                  src="/images/pixellife-yalda-desktop-1920x768.webp"
+                  alt="بنر یلدا؛ فروشگاه اینترنتی پیکسل لایف"
+                  fetchpriority="high"
+                  decoding="async"
+                />
               </picture>
             </a>
 
@@ -3680,6 +3703,22 @@
                 <span>قدرتی تازه، در رنگی متفاوت</span>
                 <b>مشاهده محصولات <i class="ti ti-arrow-left"></i></b>
               </span>
+            </a>
+            <!-- اسلاید جدید: بنر روز پدر -->
+            <a
+              class="hero-slide father-day-hero"
+              href="#featuredProductsGrid"
+              aria-label="ویژه روز پدر در پیکسل لایف"
+            >
+              <picture>
+                <source media="(max-width: 768px)" srcset="/images/b2.png" />
+                <img
+                  src="/images/b1.png"
+                  alt="بنر روز پدر؛ پیکسل لایف"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
             </a>
 
             <!-- بنر فروشگاه پیکسل‌لایف؛ تصویر افقی دسکتاپ و نسخهٔ موبایل -->
