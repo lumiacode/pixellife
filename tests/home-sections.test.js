@@ -105,8 +105,17 @@ const service = require(src("services", "homeSections.js"));
   assert.ok(/"\/admin\/api\/home-sections",\s*adminSession,[\s\S]*isAdmin/.test(app), "API ادمین پشت نشست ادمین");
   const home = read("views", "index.html");
   assert.ok(/id="homeSections"/.test(home) && /api\/products\/home-sections/.test(home));
-  const chain = home.match(/\[loadAmazingOffers,([^\]]*)\]\.forEach\(enqueueHomeRow\)/)[1];
-  assert.ok(chain.indexOf("loadHomeSections") !== -1 && chain.indexOf("loadHomeSections") < chain.indexOf("loadFeaturedProducts"), "ردیف‌های انتخاب‌شدهٔ ادمین قبل از منتخب‌ها");
+  const chains = [...home.matchAll(/\[\s*([A-Za-z_$][\w$]*(?:\s*,\s*[A-Za-z_$][\w$]*)*\s*,?)\s*\]\s*\.forEach\s*\(\s*enqueueHomeRow\s*\)/g)]
+    .map((match) => match[1].split(",").map((name) => name.trim()).filter(Boolean))
+    .filter((names) => names.includes("loadAmazingOffers"));
+  assert.strictEqual(chains.length, 1, "زنجیرهٔ اجرای ردیف‌های صفحهٔ اصلی باید مشخص باشد");
+  const chain = chains[0];
+  const expected = ["loadAmazingOffers", "loadHomeSections", "loadFeaturedProducts"];
+  for (const name of expected) {
+    assert.strictEqual(chain.filter((item) => item === name).length, 1, name);
+  }
+  assert.ok(chain.indexOf(expected[0]) < chain.indexOf(expected[1]) &&
+    chain.indexOf(expected[1]) < chain.indexOf(expected[2]), "ترتیب اجرای پیشنهادها، بخش‌های منتخب ادمین و محصولات منتخب");
   ["backend/models/Product.js", "backend/routes/adminApi.js", "views/admin-products.html"].forEach((file) => {
     assert.ok(!/homeSections|homeMobile/.test(read(...file.split("/"))), `${file} باید از این قابلیت دست‌نخورده بماند`);
   });
