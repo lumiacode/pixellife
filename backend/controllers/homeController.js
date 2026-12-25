@@ -1,5 +1,7 @@
 const path = require("path");
 const fs = require("fs");
+const { createHeroImageVersioner } = require("../utils/heroImageVersion");
+const versionHeroImages = createHeroImageVersioner(path.join(__dirname, "../../public"));
 const ContactMessage = require("../models/ContactMessage");
 
 // محدودیت ساده و درون‌حافظه‌ای فرم تماس: هر IP حداکثر ۵ پیام در ۱۰ دقیقه (برای جلوگیری از اسپم).
@@ -1066,7 +1068,7 @@ const homeController = {
     try {
       res.set("Cache-Control", "no-cache, max-age=0, must-revalidate");
       if (IS_PRODUCTION && viewCache.has("rendered:index")) {
-        return res.type("html").send(viewCache.get("rendered:index"));
+        return res.type("html").send(versionHeroImages(viewCache.get("rendered:index")));
       }
       let html = readView(indexPath);
 
@@ -1085,7 +1087,7 @@ const homeController = {
 
       html = injectAssetRevision(injectPageLoader(injectBehaviorTracker(injectShoppingAssistant(injectHideSeeAll(injectHistorySafeAnchors(injectMobileBottomNav(injectDesignTokens(injectEnamad(injectSharedFooter(html, "index.html"))))))))));
       if (IS_PRODUCTION) viewCache.set("rendered:index", html);
-      res.type("html").send(html);
+      res.type("html").send(versionHeroImages(html));
     } catch (error) {
       console.error("Homepage render error:", error);
       res.status(500).send("خطا در بارگذاری صفحه اصلی");
