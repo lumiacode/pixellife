@@ -824,7 +824,8 @@ router.post("/products", upload.fields([{ name: "images", maxCount: 5 }, { name:
       reviewPros: parseLines(reviewPros) || [],
       reviewCons: parseLines(reviewCons) || [],
       reviewVerdict: String(reviewVerdict || "").trim(),
-      reviewVerdictScore: Number.isFinite(Number(reviewVerdictScore)) ? Math.min(10, Math.max(0, Number(reviewVerdictScore))) : null,
+      // کادر خالی یا نامعتبر یعنی بدون نمره؛ Number("") صفر می‌شد و دایرهٔ آبی با ۰ نمایش داده می‌شد.
+      reviewVerdictScore: (reviewVerdictScore === "" || reviewVerdictScore === null || reviewVerdictScore === undefined) ? null : (Number.isFinite(Number(reviewVerdictScore)) ? Math.min(10, Math.max(0, Number(reviewVerdictScore))) : null),
       warranties: warrantyEnabled ? parseList(warranties) || [] : [],
       hasWarranty: warrantyEnabled,
     }, variantInventory, availability));
@@ -975,7 +976,8 @@ router.put("/products/:id", upload.fields([{ name: "images", maxCount: 5 }, { na
     if (reviewCons !== undefined) product.reviewCons = parseLines(reviewCons) || [];
     if (reviewVerdict !== undefined) product.reviewVerdict = String(reviewVerdict || "").trim();
     if (reviewVerdictScore !== undefined) {
-      const score = Number(reviewVerdictScore);
+      // کادر خالی یعنی بدون نمره؛ Number("") صفر می‌شد و دایرهٔ آبی با ۰ نمایش داده می‌شد.
+      const score = (reviewVerdictScore === "" || reviewVerdictScore === null) ? NaN : Number(reviewVerdictScore);
       product.reviewVerdictScore = Number.isFinite(score) ? Math.min(10, Math.max(0, score)) : null;
     }
     product.images = [...remainingImages, ...newImages];
@@ -1257,7 +1259,9 @@ router.patch("/orders/:id/tracking", async (req, res) => {
     }
     await order.save();
     res.json({ success: true, order: { ...(order.toObject ? order.toObject() : order), tracking: trackingView(order) } });
-  } catch (error) { res.status(error.statusCode || 500).json({ success: false, message: error.message }); }
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
 });
 
 router.patch("/reviews/:id/status", async (req, res) => {
