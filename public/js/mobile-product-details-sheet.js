@@ -1,6 +1,8 @@
 (() => {
+  const mobileViewport = window.matchMedia("(max-width: 768px)");
   const run = () => {
-    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    const isMobile = mobileViewport.matches;
+    if (!isMobile) return true;
     if (document.getElementById("mobileProductDetailsSheet")) return true;
     const page = document.getElementById("pageBody");
     const productInfo = page?.querySelector(".product-info-col");
@@ -125,7 +127,7 @@
     // این شنونده آن ناوبری را هم به پنل مستقل هدایت می‌کند تا هیچ لمسِ «بررسی تخصصی»
     // کاربر را به دیدگاه‌ها، مزایای خرید یا فوتر نبرد.
     document.addEventListener("click", (event) => {
-      if (!isMobile) return;
+      if (!mobileViewport.matches) return;
       const legacyReviewTab = event.target.closest(
         '.mobile-product-section-tab[data-section-target="productReviewSection"]',
       );
@@ -137,7 +139,7 @@
     // هر کنترل «مشخصات بیشتر/نمایش کامل مشخصات» در هر بخش از صفحه باید
     // به‌جای باز کردن ردیف‌ها در همان صفحه، پنل کشویی را روی جدول کامل باز کند.
     document.addEventListener("click", (event) => {
-      if (!isMobile && !event.target.closest("#specsToggleBtn")) return;
+      if (!mobileViewport.matches) return;
       const moreSpecsButton = event.target.closest(
         "#btnMoreSpecs, #specsToggleBtn, .btn-more-specs, .specs-toggle-btn, [data-product-details-sheet='specs']",
       );
@@ -151,6 +153,7 @@
     }, true);
     // «بررسی کامل محصول» نیز ادامهٔ همان بررسی را در پنل کشویی نمایش می‌دهد.
     document.addEventListener("click", (event) => {
+      if (!mobileViewport.matches) return;
       const fullReviewButton = event.target.closest(
         "#reviewArticleToggle, [data-product-details-sheet='review']",
       );
@@ -183,6 +186,7 @@
       event.stopImmediatePropagation();
       target.scrollIntoView({ behavior: "smooth", block: "start" });
     }, true);
+    mobileViewport.addEventListener("change", (event) => { if (!event.matches) close(); });
     sheet.querySelector(".mobile-product-details-sheet__close").addEventListener("click", close);
     backdrop.addEventListener("click", close);
     document.addEventListener("keydown", (event) => { if (event.key === "Escape") close(); });
@@ -196,6 +200,7 @@
       if (run() || attempts >= 80) window.clearInterval(waitForProduct);
     }, 125);
   };
+  mobileViewport.addEventListener("change", (event) => { if (event.matches) start(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
   else start();
 })();
