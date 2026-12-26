@@ -2509,6 +2509,19 @@
         color: var(--blue);
         font-size: 18px;
       }
+      html body #productReviewSection:not(.review-expanded) .review-section--more,
+      html body #productReviewSection:not(.review-expanded) .review-extra {
+        display: none !important;
+      }
+      #productReviewSection:not(.review-expanded) .review-section-body--preview {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        overflow: hidden;
+      }
+      html body #productReviewSection .review-article-toggle[hidden] {
+        display: none !important;
+      }
       .review-section-body {
         font-size: 13.5px;
         color: var(--text-2);
@@ -5979,7 +5992,7 @@
                 .filter(Boolean)
             : [],
           reviewVerdict: String(doc.reviewVerdict || "").trim(),
-          reviewVerdictScore: Number.isFinite(Number(doc.reviewVerdictScore))
+          reviewVerdictScore: doc.reviewVerdictScore != null && String(doc.reviewVerdictScore).trim() !== "" && Number.isFinite(Number(doc.reviewVerdictScore))
             ? Number(doc.reviewVerdictScore)
             : null,
           isTablet: isTablet,
@@ -7069,11 +7082,11 @@
             reviewPros.length ||
             reviewCons.length ||
             reviewVerdict;
-          const reviewCollapsible =
+          const reviewHasAdditionalContent =
             reviewArticle.length > 1 ||
-            Boolean(reviewVerdict) ||
-            reviewPros.length > 0 ||
-            reviewCons.length > 0;
+            (reviewArticle.length > 0 && Boolean(reviewVerdict)) ||
+            ((reviewArticle.length > 0 || Boolean(reviewVerdict)) && (reviewPros.length > 0 || reviewCons.length > 0));
+          const reviewCollapsible = reviewHasAdditionalContent || Boolean(reviewArticle[0]?.body) || Boolean(reviewVerdict);
           let demoReviews = [];
           // تابع دریافت نظرات از سرور واقعی
           async function fetchReviews() {
@@ -7360,7 +7373,7 @@
                         : ""
                     }
 
-          <div class="section-block${reviewCollapsible ? " collapsible-fade is-collapsed" : ""}" id="productReviewSection" style="display:${product.showReview && hasReviewContent ? "" : "none"}">
+          <div class="section-block${reviewCollapsible ? " is-collapsed" : ""}" id="productReviewSection" style="display:${product.showReview && hasReviewContent ? "" : "none"}">
             <div class="section-heading"><i class="ti ti-article"></i> ${escapeCartText(product.reviewTitle || "بررسی تخصصی")}</div>
             <div class="review-article-nav review-article-nav--collapsed" id="reviewArticleNav">
               ${reviewArticle.map((s, i) => `<a class="review-nav-chip" href="#rev-sec-${i}">${s.title}</a>`).join("")}
@@ -7370,7 +7383,7 @@
                             (s, i) => `
               <div class="review-section${i > 0 ? " review-section--more" : ""}" id="rev-sec-${i}">
                 <div class="review-section-title"><i class="ti ${s.icon}"></i> ${s.title}</div>
-                <div class="review-section-body">${s.body}</div>
+                <div class="review-section-body${i === 0 ? " review-section-body--preview" : ""}">${s.body}</div>
                 ${
                   s.images
                     ?.map(
@@ -7387,16 +7400,15 @@
               </div>`,
                           )
                           .join("")}
-            ${reviewCollapsible ? `<button type="button" class="review-article-toggle" id="reviewArticleToggle" aria-expanded="false"><i class="ti ti-chevron-down"></i> بررسی کامل محصول</button>` : ""}
 
             ${
               reviewVerdict
                 ? `
-            <div class="review-section" id="rev-sec-verdict">
+            <div class="review-section${reviewArticle.length ? " review-extra" : ""}" id="rev-sec-verdict">
               <div class="review-section-title"><i class="ti ti-award"></i> جمع‌بندی نهایی</div>
               <div class="verdict-box">
                 ${reviewVerdictScore !== null ? `<div class="verdict-score">${reviewVerdictScore.toLocaleString("fa-IR")}</div>` : ""}
-                <div class="verdict-text">${escapeCartText(reviewVerdict).replace(/\n/g, "<br>")}</div>
+                <div class="verdict-text${reviewArticle.length ? "" : " review-section-body--preview"}">${escapeCartText(reviewVerdict).replace(/\n/g, "<br>")}</div>
               </div>
             </div>`
                 : ""
@@ -7405,7 +7417,7 @@
             ${
               reviewPros.length || reviewCons.length
                 ? `
-            <div class="review-section" id="rev-sec-pros-cons">
+            <div class="review-section${reviewArticle.length || reviewVerdict ? " review-extra" : ""}" id="rev-sec-pros-cons">
               <div class="review-section-title"><i class="ti ti-thumb-up"></i> نقاط قوت و ضعف</div>
               <div class="pros-cons-grid">
                 ${
@@ -7428,6 +7440,7 @@
             </div>`
                 : ""
             }
+            ${reviewCollapsible ? `<button type="button" class="review-article-toggle" id="reviewArticleToggle" data-has-additional="${reviewHasAdditionalContent}" aria-expanded="false"><i class="ti ti-chevron-down"></i> بررسی کامل محصول</button>` : ""}
           </div>
 
           <!-- بخش مزایای خرید حذف شد؛ این عنصر خالی فقط نقطهٔ توقف چیدمان کارت خرید دسکتاپ است (به #storeAdvantagesSection ارجاع دارد). -->
@@ -8223,6 +8236,25 @@
                 expanded,
               ),
           );
+
+          const reviewToggle = document.getElementById("reviewArticleToggle");
+          const reviewPreview = productReviewSection?.querySelector(".review-section-body--preview");
+          const updateReviewToggle = () => {
+            if (!reviewToggle || !productReviewSection) return;
+            if (productReviewSection.classList.contains("review-expanded")) return;
+            reviewToggle.hidden = reviewToggle.dataset.hasAdditional !== "true" &&
+              (!reviewPreview || reviewPreview.scrollHeight <= reviewPreview.clientHeight + 1);
+          };
+          if (reviewToggle && reviewPreview) {
+            requestAnimationFrame(updateReviewToggle);
+            if (typeof ResizeObserver !== "undefined") {
+              const reviewPreviewObserver = new ResizeObserver(updateReviewToggle);
+              reviewPreviewObserver.observe(reviewPreview);
+            } else {
+              window.addEventListener("resize", updateReviewToggle);
+            }
+            document.fonts?.ready.then(updateReviewToggle);
+          }
 
           const amazingTimers = Array.from(
             document.querySelectorAll(".amazing-timer"),
