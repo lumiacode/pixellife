@@ -2362,8 +2362,15 @@
       .specs-row:nth-child(even) {
         background: var(--bg);
       }
-      .specs-row.hidden-spec {
+      .specs-row.hidden-spec,
+      .specs-group.hidden-spec-group {
         display: none;
+      }
+      #fullSpecsSection:not(.is-collapsed) .specs-row.hidden-spec {
+        display: grid;
+      }
+      #fullSpecsSection:not(.is-collapsed) .specs-group.hidden-spec-group {
+        display: block;
       }
       .specs-label {
         padding: 14px 18px;
@@ -7339,20 +7346,20 @@
 
                     ${
                       technicalSpecGroups.length
-                        ? `<div class="section-block${technicalSpecItemCount > 8 ? " collapsible-fade is-collapsed" : ""}" id="fullSpecsSection">
+                        ? `<div class="section-block${technicalSpecItemCount > 4 ? " is-collapsed" : ""}" id="fullSpecsSection">
             <div class="section-heading"><i class="ti ti-list-details"></i> مشخصات فنی</div>
             ${(() => {
               let rowIndex = 0;
               return technicalSpecGroups
                 .map(
-                  (group) => `<section class="specs-group">
+                  (group) => `<section class="specs-group${rowIndex >= 4 ? " hidden-spec-group" : ""}">
                 <h3 class="specs-group-title">${escapeSpecHtml(group.title)}</h3>
                 ${group.subtitle ? `<h4 class="specs-subgroup-title">${escapeSpecHtml(group.subtitle)}</h4>` : ""}
                 <div class="specs-table-wrap">
                   ${group.items
                     .map((item) => {
                       rowIndex++;
-                      const hidden = false; // ردیف‌ها همه هستند؛ بخش با محو‌شدگی کوتاه می‌شود
+                      const hidden = rowIndex > 4;
                       return `<div class="specs-row${hidden ? " hidden-spec" : ""}">
                       <div class="specs-label"><i class="ti ${specIcon(item.label)}"></i>${escapeSpecHtml(item.label)}</div>
                       <div class="specs-value">${escapeSpecHtml(item.value)}</div>
@@ -7365,8 +7372,8 @@
                 .join("");
             })()}
             ${
-              technicalSpecItemCount > 8
-                ? `<button class="specs-toggle-btn" id="specsToggleBtn"><i class="ti ti-chevron-down"></i> نمایش کامل مشخصات</button>`
+              technicalSpecItemCount > 4
+                ? `<button class="specs-toggle-btn" id="specsToggleBtn"><i class="ti ti-chevron-down"></i> نمایش بیشتر مشخصات</button>`
                 : ""
             }
           </div>`
