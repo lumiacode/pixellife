@@ -144,7 +144,7 @@
     // «بررسی کامل محصول» نیز ادامهٔ همان بررسی را در پنل کشویی نمایش می‌دهد.
     document.addEventListener("click", (event) => {
       const fullReviewButton = event.target.closest(
-        "#reviewArticleToggle, .review-article-toggle, [data-product-details-sheet='review']",
+        "[data-product-details-sheet='review']",
       );
       const isReviewAction = /بررسی[^]*?(?:کامل|بیشتر)|(?:نمایش)[^]*?بررسی/.test(
         fullReviewButton?.textContent || "",
