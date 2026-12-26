@@ -235,12 +235,7 @@ router.get("/", async (req, res) => {
       } else if (normalizedCategory === "موبایل") {
         // نام دسته در محصولات قدیمی همیشه یکسان نیست. گوشی‌های واقعی را از
         // روی عنوان مدل هم پیدا می‌کنیم، بدون اینکه لوازم جانبی وارد این لیست شوند.
-        const mobileProducts = {
-          $or: [
-            { category: categoryPattern(category) },
-            { name: { $regex: "^(?!.*(?:ipad|آیپد|ایپد|tablet|تبلت|galaxy\\s*tab|xiaomi\\s*pad|redmi\\s*pad))(?:گوشی\\s*موبایل|iphone|آیفون|ایفون|سامسونگ\\s*galaxy|samsung\\s*galaxy|شیائومی\\s*(?:mi|redmi|poco)?|xiaomi\\s*(?:mi|redmi|poco)?|redmi|poco)", $options: "i" } },
-          ],
-        };
+        const mobileProducts = require("../config/mobileCatalog").mobileCatalogFilter();
         filter.$and = Array.isArray(filter.$and) ? [...filter.$and, mobileProducts] : [mobileProducts];
       } else {
         filter.category = categoryPattern(category);

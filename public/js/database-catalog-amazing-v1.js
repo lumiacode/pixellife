@@ -552,7 +552,6 @@
   const requestedParams = new URLSearchParams(window.location.search);
   const requestedCategory = requestedParams.get("category");
   const requestedBrand = requestedParams.get("brand");
-  const isApplePhoneCatalog = path === "/iphone" || path === "/mobile/apple";
   const isConsoleCatalog = path === "/console";
   const params = new URLSearchParams({
     // فیلتر و مرتب‌سازی در مرورگر انجام می‌شود؛ بنابراین باید کل موجودی این
@@ -563,14 +562,11 @@
   // در داده‌های قدیمی بعضی آیفون‌ها با دستهٔ «آیفون» یا «عمومی» ثبت شده‌اند.
   // صفحهٔ اپل ابتدا همهٔ محصولات برند اپل را می‌گیرد و پایین‌تر فقط آیفون‌ها
   // را نگه می‌دارد تا محصول معتبر به‌خاطر دسته‌بندی قدیمی گم نشود.
-  if (categoryForRequest && !(isApplePhoneCatalog && !requestedCategory) && !(isConsoleCatalog && !requestedCategory)) {
+  if (categoryForRequest && !(isConsoleCatalog && !requestedCategory)) {
     params.set("category", categoryForRequest);
   }
-  if ((requestedBrand || config.brand) && !(isApplePhoneCatalog && !requestedBrand)) {
+  if (requestedBrand || config.brand) {
     params.set("brand", requestedBrand || config.brand);
-  }
-  if (isApplePhoneCatalog && !requestedCategory && !requestedBrand) {
-    params.set("search", "iphone");
   }
   if (isConsoleCatalog && !requestedCategory && !requestedBrand) {
     params.set("search", "console");
@@ -613,19 +609,7 @@
 
       // فقط همین مسیر اجازهٔ بازنویسی گرید را دارد؛ هیچ observer یا اسکریپت
       // موازی نباید دادهٔ قدیمی را دوباره برگرداند.
-      const catalogProducts = isApplePhoneCatalog && !requestedCategory
-        ? data.products.filter((product) => {
-            const name = String(product.name || "").trim();
-            const brand = String(product.brand || "").trim();
-            const category = String(product.category || "").trim();
-            // نام کامل فروشگاهی معمولاً با «گوشی موبایل اپل مدل» شروع می‌شود؛
-            // وجود iPhone/آیفون در هر بخش نام برای شناسایی محصول کافی است.
-            const isIphoneName = /iphone|آیفون|ایفون/i.test(name);
-            const isAppleBrand = /(?:^|\s)(?:اپل|apple)(?:\s|$)/i.test(brand);
-            const isMobileCategory = /^(?:موبایل|mobile|گوشی موبایل|گوشی|phone|آیفون|ایفون|iphone)$/i.test(category);
-            return isIphoneName || (isAppleBrand && isMobileCategory);
-          })
-        : data.products;
+      const catalogProducts = data.products;
       catalogFilters.setProducts(catalogProducts);
       grid.dataset.databaseCatalog = "ready";
       const updateAmazingTimers = () => {

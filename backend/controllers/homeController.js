@@ -921,9 +921,7 @@ function renderServerCatalogCard(product) {
 
 async function loadMobileCatalogFallback() {
   try {
-    const category = /^\s*(?:موبایل|mobile|گوشی موبایل|گوشی|phone|آیفون|ایفون|iphone|گوشی اپل|apple phone)\s*$/i;
-    const name = /^(?!.*(?:ipad|آیپد|ایپد|tablet|تبلت|galaxy\s*tab|xiaomi\s*pad|redmi\s*pad))(?:گوشی\s*موبایل|iphone|آیفون|ایفون|سامسونگ\s*galaxy|samsung\s*galaxy|شیائومی\s*(?:mi|redmi|poco)?|xiaomi\s*(?:mi|redmi|poco)?|redmi|poco)/i;
-    const products = await Product.find({ $or: [{ category }, { name }] })
+    const products = await Product.find(require("../config/mobileCatalog").mobileCatalogFilter())
       .select("name slug brand price discount availability images mainImage stock createdAt")
       .sort({ createdAt: -1 })
       .limit(100)
