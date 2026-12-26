@@ -1,6 +1,7 @@
 (() => {
   const run = () => {
-    if (!window.matchMedia("(max-width: 768px)").matches || document.getElementById("mobileProductDetailsSheet")) return true;
+    const isMobile = window.matchMedia("(max-width: 768px)").matches;
+    if (document.getElementById("mobileProductDetailsSheet")) return true;
     const page = document.getElementById("pageBody");
     const productInfo = page?.querySelector(".product-info-col");
     const specs = document.getElementById("fullSpecsSection");
@@ -19,8 +20,10 @@
     triggerNav.className = "mobile-product-section-nav mobile-product-details-trigger-nav";
     triggerNav.setAttribute("aria-label", "جزئیات محصول");
     triggerNav.innerHTML = sources.map((item, index) => '<button type="button" class="mobile-product-section-tab' + (index === 0 ? " is-active" : "") + '" data-product-sheet-tab="' + item.id + '">' + item.label + "</button>").join("");
-    (oldNav || productInfo).after(triggerNav);
-    oldNav?.remove();
+    if (isMobile) {
+      (oldNav || productInfo).after(triggerNav);
+      oldNav?.remove();
+    }
 
     const backdrop = document.createElement("div");
     backdrop.className = "mobile-product-details-backdrop";
@@ -40,7 +43,9 @@
     const cleanClone = (node) => {
       const copy = node.cloneNode(true);
       copy.removeAttribute("id");
-      copy.classList.remove("collapsible-fade", "is-collapsed"); // در پنل کشویی محتوا کامل است
+      copy.classList.remove("collapsible-fade", "is-collapsed");
+      copy.classList.add("review-expanded");
+      copy.querySelectorAll(".review-section-body--preview").forEach((item) => item.classList.remove("review-section-body--preview")); // در پنل کشویی محتوا کامل است
       // Keep page-only expansion controls out of the full-details panel.
       // Remove them before IDs are renamed for the cloned content.
       copy.querySelectorAll("#btnMoreSpecs, #specsToggleBtn, .btn-more-specs, .specs-toggle-btn, [data-product-details-sheet='specs']").forEach((item) => item.remove());
@@ -119,6 +124,7 @@
     // این شنونده آن ناوبری را هم به پنل مستقل هدایت می‌کند تا هیچ لمسِ «بررسی تخصصی»
     // کاربر را به دیدگاه‌ها، مزایای خرید یا فوتر نبرد.
     document.addEventListener("click", (event) => {
+      if (!isMobile) return;
       const legacyReviewTab = event.target.closest(
         '.mobile-product-section-tab[data-section-target="productReviewSection"]',
       );
@@ -130,6 +136,7 @@
     // هر کنترل «مشخصات بیشتر/نمایش کامل مشخصات» در هر بخش از صفحه باید
     // به‌جای باز کردن ردیف‌ها در همان صفحه، پنل کشویی را روی جدول کامل باز کند.
     document.addEventListener("click", (event) => {
+      if (!isMobile) return;
       const moreSpecsButton = event.target.closest(
         "#btnMoreSpecs, #specsToggleBtn, .btn-more-specs, .specs-toggle-btn, [data-product-details-sheet='specs']",
       );
@@ -144,12 +151,9 @@
     // «بررسی کامل محصول» نیز ادامهٔ همان بررسی را در پنل کشویی نمایش می‌دهد.
     document.addEventListener("click", (event) => {
       const fullReviewButton = event.target.closest(
-        "[data-product-details-sheet='review']",
+        "#reviewArticleToggle, [data-product-details-sheet='review']",
       );
-      const isReviewAction = /بررسی[^]*?(?:کامل|بیشتر)|(?:نمایش)[^]*?بررسی/.test(
-        fullReviewButton?.textContent || "",
-      );
-      if (!fullReviewButton || !isReviewAction || !review) return;
+      if (!fullReviewButton || !review) return;
       event.preventDefault();
       event.stopImmediatePropagation();
       open("review");
