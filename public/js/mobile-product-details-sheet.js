@@ -61,6 +61,7 @@
         if (sectionIds.has(oldId)) link.setAttribute("href", "#" + sectionIds.get(oldId));
       });
       copy.querySelectorAll(".hidden-spec").forEach((item) => item.classList.remove("hidden-spec"));
+      copy.querySelectorAll(".hidden-spec-group").forEach((item) => item.classList.remove("hidden-spec-group"));
       copy.querySelectorAll(".review-section--more").forEach((item) => item.classList.remove("review-section--more"));
       copy.querySelectorAll(".review-section-img--collapsed").forEach((item) => item.classList.remove("review-section-img--collapsed"));
       copy.querySelectorAll(".review-article-nav--collapsed").forEach((item) => item.classList.remove("review-article-nav--collapsed"));
@@ -136,7 +137,7 @@
     // هر کنترل «مشخصات بیشتر/نمایش کامل مشخصات» در هر بخش از صفحه باید
     // به‌جای باز کردن ردیف‌ها در همان صفحه، پنل کشویی را روی جدول کامل باز کند.
     document.addEventListener("click", (event) => {
-      if (!isMobile) return;
+      if (!isMobile && !event.target.closest("#specsToggleBtn")) return;
       const moreSpecsButton = event.target.closest(
         "#btnMoreSpecs, #specsToggleBtn, .btn-more-specs, .specs-toggle-btn, [data-product-details-sheet='specs']",
       );
