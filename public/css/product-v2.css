@@ -197,3 +197,15 @@ html body #storeAdvantagesSection .advantage-card { flex: 0 0 auto !important; w
 
 /* تا رسیدن اطلاعات محصول، بدنهٔ صفحه دست‌کم به ارتفاع صفحه است تا فوتر و بخش «درباره» بعد از بارگذاری به پایین نپرند (CLS) */
 html body main#pageBody.page-body { min-height: 100vh; }
+
+/* ───────── یکدست‌سازی نمایش: مشخصات فنی و بررسی تخصصی همیشه کامل و باز دیده می‌شوند ─────────
+   قبلاً بخش‌ها فقط وقتی محتوایشان طولانی بود (مشخصات بیش از ۸ ردیف یا بررسی چندبخشی)
+   به‌صورت جمع‌شده با دکمهٔ «ادامه» نمایش داده می‌شدند و محصول کوتاه کامل باز بود؛
+   همین رفتارِ متفاوت باعث ناهماهنگی بین محصولات می‌شد. اکنون همهٔ محصولات یکسان رفتار می‌کنند. */
+html body .collapsible-fade.is-collapsed { max-height: none !important; overflow: visible !important; }
+html body .collapsible-fade.is-collapsed::after { content: none !important; }
+html body #fullSpecsSection .specs-toggle-btn,
+html body #productReviewSection .review-article-toggle { display: none !important; }
+html body #productReviewSection .review-section--more { display: block !important; }
+html body #productReviewSection .review-section-img--collapsed { display: block !important; }
+html body #productReviewSection .review-article-nav--collapsed { display: flex !important; }
