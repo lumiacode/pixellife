@@ -24,16 +24,6 @@ function rememberCatalog(key, payload) {
 }
 
 // پیشنهاد شگفت‌انگیز پس از زمان پایان، در خود دیتابیس هم غیرفعال شود.
-async function moveCableAndChargerProductsToAccessories() {
-  const mobileCategories = /^(?:موبایل|mobile|گوشی موبایل|گوشی|phone|لوازم جانبی موبایل|mobile accessories|accessories)$/i;
-  const accessoryNames = /(کابل|شارژر|آداپتور|تبدیل|charger|adapter|cable)/i;
-  await Product.updateMany(
-    { category: mobileCategories, name: accessoryNames },
-    { $set: { category: "کابل، شارژر و آداپتور" } },
-    { maxTimeMS: 5000 },
-  );
-}
-
 async function expireAmazingOffers() {
   await Product.updateMany(
     { amazingOffer: true, amazingOfferEndsAt: { $type: "date", $lte: new Date() } },
@@ -50,7 +40,6 @@ router.runMaintenance = () => {
   maintenancePromise = (async () => {
     try {
       await expireAmazingOffers();
-      await moveCableAndChargerProductsToAccessories();
     } finally {
       maintenancePromise = null;
     }
@@ -88,57 +77,7 @@ function normalizeText(value) {
   return String(value || "").trim().replace(/[يى]/g, "ی").replace(/[ك]/g, "ک").replace(/\s+/g, " ");
 }
 
-function categoryPattern(category) {
-  const normalized = normalizeText(category);
-  const aliases = {
-    "موبایل": [
-      "موبایل",
-      "mobile",
-      "گوشی موبایل",
-      "گوشی",
-      "phone",
-      "آیفون",
-      "ایفون",
-      "iphone",
-      "گوشی اپل",
-      "apple phone",
-    ],
-    "تبلت": ["تبلت", "tablet", "آیپد", "ایپد", "ipad", "ipad pro", "galaxy tab", "xiaomi pad", "redmi pad"],
-    "لوازم جانبی موبایل": ["لوازم جانبی موبایل", "mobile accessories", "accessories", "کابل، شارژر و آداپتور", "کابل شارژ و آداپتور", "کابل و شارژر", "chargers", "cables", "chargers and adapters", "قاب و کاور", "قاب", "کاور", "قاب موبایل", "قاب گوشی", "case", "cases", "cover", "گلس و محافظ صفحه", "گلس", "محافظ صفحه", "screen protector", "کیف و جلد", "کیف", "جلد", "کیف موبایل", "کیف گوشی"],
-    // زیرمجموعه‌های لوازم جانبی (صفحه‌های /accessories/<برند>/<نوع>): هر کدام فقط نام‌های خودش را می‌گیرد.
-    "قاب و کاور": ["قاب و کاور", "قاب", "کاور", "قاب موبایل", "قاب گوشی", "case", "cases", "cover", "phone case"],
-    "گلس و محافظ صفحه": ["گلس و محافظ صفحه", "گلس", "محافظ صفحه", "محافظ صفحه نمایش", "screen protector", "glass"],
-    "کیف و جلد": ["کیف و جلد", "کیف", "جلد", "کیف موبایل", "کیف گوشی", "bag", "pouch"],
-    "کابل، شارژر و آداپتور": ["کابل، شارژر و آداپتور", "کابل شارژ و آداپتور", "کابل و شارژر", "chargers", "cables", "chargers and adapters"],
-    // محصولات کنسول در پنل‌های مختلف با نام‌های متفاوتی ثبت شده‌اند. همهٔ
-    // نام‌های رایج سونی/پلی‌استیشن باید در صفحهٔ «کنسول بازی» دیده شوند.
-    "کنسول بازی": [
-      "کنسول بازی",
-      "کنسول بازی سونی",
-      "کنسول",
-      "پلی استیشن",
-      "پلی‌استیشن",
-      "سونی پلی استیشن",
-      "sony playstation",
-      "playstation",
-      "play station",
-      "ps4",
-      "ps5",
-      "console",
-      "gaming console",
-      "xbox",
-      "microsoft xbox",
-      "ایکس باکس",
-      "ایکس‌باکس",
-      "مایکروسافت ایکس‌باکس",
-    ],
-    "هدفون و هندزفری": ["هدفون و هندزفری", "هدفون", "هندزفری", "هدفون بلوتوثی", "هندزفری بلوتوثی", "ایرپاد", "airpods", "headphones", "earphones", "earbuds"],
-    "ساعت هوشمند": ["ساعت هوشمند", "ساعت", "اپل واچ", "apple watch", "گلکسی واچ", "galaxy watch", "smartwatch", "smart watch"],
-  };
-  const values = aliases[normalized] || [normalized];
-  const escaped = values.map((value) => value.replace(/[.*+?^$()|[\]\\]/g, "\\$&"));
-  return new RegExp("^\\s*(?:" + escaped.join("|") + ")\\s*$", "i");
-}
+const { canonicalCategory, categoryPattern } = require("../config/productCategories");
 
 function normalizeImagePath(value) {
   const image = String(value || "").trim();
@@ -221,20 +160,8 @@ router.get("/", async (req, res) => {
     }
 
     if (category) {
-      const normalizedCategory = normalizeText(category);
-      if (normalizedCategory === "کنسول بازی") {
-        // برخی محصولات قدیمی با دستهٔ آزاد ثبت شده‌اند، اما نامشان به‌وضوح
-        // کنسول است. آن‌ها را نیز به صفحهٔ کنسول برگردان تا محصول پنل گم نشود.
-        const consoleProducts = {
-          $or: [
-            { category: categoryPattern(category) },
-            { name: { $regex: "کنسول|play\\s*station|پلی[‌\\s-]*استیشن|ps\\s*[45]", $options: "i" } },
-          ],
-        };
-        filter.$and = Array.isArray(filter.$and) ? [...filter.$and, consoleProducts] : [consoleProducts];
-      } else if (normalizedCategory === "موبایل") {
-        // نام دسته در محصولات قدیمی همیشه یکسان نیست. گوشی‌های واقعی را از
-        // روی عنوان مدل هم پیدا می‌کنیم، بدون اینکه لوازم جانبی وارد این لیست شوند.
+      const normalizedCategory = canonicalCategory(category);
+      if (normalizedCategory === "موبایل") {
         const mobileProducts = require("../config/mobileCatalog").mobileCatalogFilter();
         filter.$and = Array.isArray(filter.$and) ? [...filter.$and, mobileProducts] : [mobileProducts];
       } else {

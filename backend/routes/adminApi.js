@@ -3,6 +3,7 @@ const axios = require("axios");
 const router = express.Router();
 
 const Product = require("../models/Product");
+const { canonicalCategory } = require("../config/productCategories");
 const User = require("../models/User");
 const Order = require("../models/Order");
 const Wallet = require("../models/Wallet");
@@ -327,27 +328,6 @@ router.use(express.json({ limit: "1mb" }));
 router.use(express.urlencoded({ extended: true }));
 router.use(adminSession);
 router.use(requireAdmin);
-
-// محصولات قدیمیِ کابل/شارژر که پیش‌تر با دستهٔ «موبایل» ثبت شده‌اند، پیش از
-// نمایش پنل ادمین به دستهٔ درست منتقل می‌شوند تا هرگز در فهرست موبایل نباشند.
-// فقط یک‌بار در هر اجرای برنامه و فقط وقتی دیتابیس وصل است (قبلاً با هر درخواست ادمین اجرا می‌شد و هنگام قطع بودن اتصال ۱۰ ثانیه منتظر می‌ماند).
-let accessoryMigrationDone = false;
-router.use(async (req, res, next) => {
-  if (accessoryMigrationDone || mongoose.connection.readyState !== 1) return next();
-  accessoryMigrationDone = true;
-  try {
-    await Product.updateMany(
-      {
-        category: /^(?:موبایل|mobile|گوشی موبایل|گوشی|phone|لوازم جانبی موبایل|mobile accessories|accessories)$/i,
-        name: /(کابل|شارژر|آداپتور|تبدیل|charger|adapter|cable)/i,
-      },
-      { $set: { category: "کابل، شارژر و آداپتور" } },
-    );
-  } catch (error) {
-    console.error("Admin accessory category migration error:", error);
-  }
-  next();
-});
 router.use((req, res, next) => { res.set("Cache-Control", "no-store, no-cache, must-revalidate, private"); next(); });
 
 function analyticsDateKey(date) {
@@ -793,7 +773,7 @@ router.post("/products", upload.fields([{ name: "images", maxCount: 5 }, { name:
     const product = new Product(applyVariantInventory({
       name,
       brand: String(brand || "").trim() || "نامشخص",
-      category: category || "عمومی",
+      category: canonicalCategory(category) || "عمومی",
       price: Number.isFinite(normalizedPrice) && normalizedPrice >= 0 ? normalizedPrice : 0,
       discount: parseDiscount(discount),
       description,
@@ -889,7 +869,7 @@ router.put("/products/:id", upload.fields([{ name: "images", maxCount: 5 }, { na
 
     if (name) product.name = name;
     if (brand !== undefined) product.brand = String(brand).trim();
-    if (category !== undefined) product.category = String(category).trim();
+    if (category !== undefined) product.category = canonicalCategory(category);
     if (price !== undefined && price !== "") product.price = parseMoney(price) || 0;
     if (discount !== undefined) product.discount = parseDiscount(discount);
     if (description !== undefined) product.description = description;

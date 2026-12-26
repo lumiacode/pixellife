@@ -15,7 +15,7 @@ function matches(product, filter = mobileCatalogFilter()) {
 }
 
 assert.ok(matches({ name: "iPhone 15", category: "موبایل" }));
-assert.ok(matches({ name: "آیفون ۱۵", category: "عمومی" }));
+assert.ok(!matches({ name: "آیفون ۱۵", category: "عمومی" }));
 assert.ok(matches({ name: "Samsung Galaxy S24" }));
 assert.ok(!matches({ name: "قاب آیفون ۱۵", category: "قاب و کاور" }));
 assert.ok(!matches({ name: "iPhone 15 silicone cover", category: "قاب و کاور" }));

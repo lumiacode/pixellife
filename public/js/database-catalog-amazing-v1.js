@@ -552,26 +552,18 @@
   const requestedParams = new URLSearchParams(window.location.search);
   const requestedCategory = requestedParams.get("category");
   const requestedBrand = requestedParams.get("brand");
-  const isConsoleCatalog = path === "/console";
   const params = new URLSearchParams({
     // فیلتر و مرتب‌سازی در مرورگر انجام می‌شود؛ بنابراین باید کل موجودی این
     // دسته دریافت شود تا محصولات قدیمی‌تر یا تخفیف‌خورده از فهرست حذف نشوند.
     limit: "100",
   });
   const categoryForRequest = requestedCategory || config.category;
-  // در داده‌های قدیمی بعضی آیفون‌ها با دستهٔ «آیفون» یا «عمومی» ثبت شده‌اند.
-  // صفحهٔ اپل ابتدا همهٔ محصولات برند اپل را می‌گیرد و پایین‌تر فقط آیفون‌ها
-  // را نگه می‌دارد تا محصول معتبر به‌خاطر دسته‌بندی قدیمی گم نشود.
-  if (categoryForRequest && !(isConsoleCatalog && !requestedCategory)) {
+  if (categoryForRequest) {
     params.set("category", categoryForRequest);
   }
   if (requestedBrand || config.brand) {
     params.set("brand", requestedBrand || config.brand);
   }
-  if (isConsoleCatalog && !requestedCategory && !requestedBrand) {
-    params.set("search", "console");
-  }
-
   // دادهٔ قدیمیِ داخل HTML فقط نقش پشتیبان دارد. قبل از اولین رنگ‌کردن
   // صفحه پنهان می‌شود تا کاربر هرگز جابه‌جایی بین کارت‌های قدیمی و دیتابیس را نبیند.
   const fallbackHtml = grid.innerHTML;
