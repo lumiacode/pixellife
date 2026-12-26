@@ -1259,9 +1259,7 @@ router.patch("/orders/:id/tracking", async (req, res) => {
     }
     await order.save();
     res.json({ success: true, order: { ...(order.toObject ? order.toObject() : order), tracking: trackingView(order) } });
-  } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
-  }
+  } catch (error) { res.status(error.statusCode || 500).json({ success: false, message: error.message }); }
 });
 
 router.patch("/reviews/:id/status", async (req, res) => {
