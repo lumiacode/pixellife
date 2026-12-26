@@ -7074,7 +7074,7 @@
             ? product.reviewCons.filter(Boolean)
             : [];
           const reviewVerdict = String(product.reviewVerdict || "").trim();
-          const reviewVerdictScore = Number.isFinite(product.reviewVerdictScore)
+          const reviewVerdictScore = Number.isFinite(product.reviewVerdictScore) && product.reviewVerdictScore > 0
             ? product.reviewVerdictScore
             : null;
           const hasReviewContent =
@@ -7440,7 +7440,7 @@
             </div>`
                 : ""
             }
-            ${reviewCollapsible ? `<button type="button" class="review-article-toggle" id="reviewArticleToggle" data-has-additional="${reviewHasAdditionalContent}" aria-expanded="false"><i class="ti ti-chevron-down"></i> بررسی کامل محصول</button>` : ""}
+            ${reviewCollapsible ? `<button type="button" class="review-article-toggle" id="reviewArticleToggle" data-has-additional="${reviewHasAdditionalContent}" aria-expanded="false"><i class="ti ti-chevron-down"></i> نمایش بیشتر</button>` : ""}
           </div>
 
           <!-- بخش مزایای خرید حذف شد؛ این عنصر خالی فقط نقطهٔ توقف چیدمان کارت خرید دسکتاپ است (به #storeAdvantagesSection ارجاع دارد). -->
@@ -8227,8 +8227,8 @@
             document.getElementById("reviewArticleToggle"),
             productReviewSection,
             {
-              open: '<i class="ti ti-chevron-down"></i> بررسی کامل محصول',
-              close: '<i class="ti ti-chevron-up"></i> بستن بررسی کامل محصول',
+              open: '<i class="ti ti-chevron-down"></i> نمایش بیشتر',
+              close: '<i class="ti ti-chevron-up"></i> نمایش کمتر',
             },
             (expanded) =>
               productReviewSection.classList.toggle(
@@ -8236,25 +8236,6 @@
                 expanded,
               ),
           );
-
-          const reviewToggle = document.getElementById("reviewArticleToggle");
-          const reviewPreview = productReviewSection?.querySelector(".review-section-body--preview");
-          const updateReviewToggle = () => {
-            if (!reviewToggle || !productReviewSection) return;
-            if (productReviewSection.classList.contains("review-expanded")) return;
-            reviewToggle.hidden = reviewToggle.dataset.hasAdditional !== "true" &&
-              (!reviewPreview || reviewPreview.scrollHeight <= reviewPreview.clientHeight + 1);
-          };
-          if (reviewToggle && reviewPreview) {
-            requestAnimationFrame(updateReviewToggle);
-            if (typeof ResizeObserver !== "undefined") {
-              const reviewPreviewObserver = new ResizeObserver(updateReviewToggle);
-              reviewPreviewObserver.observe(reviewPreview);
-            } else {
-              window.addEventListener("resize", updateReviewToggle);
-            }
-            document.fonts?.ready.then(updateReviewToggle);
-          }
 
           const amazingTimers = Array.from(
             document.querySelectorAll(".amazing-timer"),
