@@ -22,6 +22,9 @@ const orderSchema = new mongoose.Schema(
     superseded: { type: Boolean, default: false },
     // موجودی کالاها بعد از تأیید پرداخت فقط یک بار کم می‌شود.
     stockApplied: { type: Boolean, default: false },
+    // اگر هنگام کسرِ پس از پرداخت، موجودی کافی نباشد (فروش هم‌زمان) true می‌شود تا سفارش پرداخت‌شدهٔ
+    // بدون موجودی بی‌صدا نماند؛ ادمین از یادداشت تاریخچهٔ وضعیت، بررسی دستی و بازگشت وجه را انجام می‌دهد.
+    stockShortfall: { type: Boolean, default: false },
     subtotal: { type: Number, required: true, min: 0 }, deliveryFee: { type: Number, default: 0, min: 0 },
     discount: { type: Number, default: 0, min: 0 }, total: { type: Number, required: true, min: 0 },
     paymentMethod: { type: String, enum: ["online", "bale", "wallet", "digipay"], default: "online" },
