@@ -278,10 +278,14 @@ const PORT = env.port || 3000;
 // پس از بالا آمدن سرویس، آدرس Webhook بله ثبت/به‌روزرسانی می‌شود.
 configureBaleWebhook();
 
-// هر دقیقه سفارش‌های پرداخت‌نشدهٔ سررسیدشده (۱۰ دقیقه) لغو می‌شوند.
+// هر دقیقه: لغو سفارش‌های پرداخت‌نشدهٔ سررسیدشده (۱۰ دقیقه) که رزرو موجودی‌شان را هم آزاد می‌کند،
+// سپس بازیابی/مغایرت‌گیری رزروها (کرش بین رزرو/پرداخت/تسویه/آزادسازی به حالت قفل ماندگار نمی‌رسد).
 const { expireOverdue } = require("./services/orderExpiry");
+const { reconcileReservations } = require("./services/inventory");
 setInterval(() => {
-  expireOverdue().catch((error) => console.error("expireOverdue sweep error:", error.message));
+  expireOverdue()
+    .then(() => reconcileReservations())
+    .catch((error) => console.error("order expiry/reconcile sweep error:", error.message));
 }, 60 * 1000).unref();
 
 app.listen(PORT, () => {
