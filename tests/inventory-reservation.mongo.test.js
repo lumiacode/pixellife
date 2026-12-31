@@ -493,13 +493,13 @@ async function scenarioRecovery() {
   assert.strictEqual(released.reservation.state, "released");
   assert.strictEqual(released.reservation.stockRestored, true);
   assert.strictEqual((await Product.findById(product._id).lean()).stock, 1, "موجودی بازیابی شد");
-  // ب: awaiting_payment بدون دفترچهٔ رزرو (کرش بین ساخت سفارش و ثبت دفترچه) → رزرو تنسل در شروع پرداخت
+  // ب: awaiting_payment بدون دفترچهٔ رزرو (کرش بین ساخت سفارش و ثبت دفترچه) → رزرو تنبل در شروع پرداخت
   const product2 = await createProduct({ name: "بازیابی-بدون-دفترچه", stock: 2 });
   const ghost = await reserveLessOrder(u, product2, 1);
   assert.strictEqual(ghost.reservation.state, "none");
   const reqRes = await zarinRequest(u, ghost._id);
   assert.strictEqual(reqRes.status, 200, "سفارش بدون دفترچه در شروع پرداخت، اتمیک رزرو می‌گیرد");
-  assert.strictEqual((await Order.findById(ghost._id).lean()).reservation.state, "reserved", "رزرو تنسل ثبت شد");
+  assert.strictEqual((await Order.findById(ghost._id).lean()).reservation.state, "reserved", "رزرو تنبل ثبت شد");
   // ج: سفارشِ بدون رزرو وقتی موجودی نیست، رد می‌شود (هیچ مسیر پرداختی بدون رزرو جلو نمی‌رود)
   const product3 = await createProduct({ name: "بازیابی-بدون-موجودی", stock: 1 });
   const holder = await createReservedOrder(user("u20"), product3, 1);
