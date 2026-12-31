@@ -16,14 +16,20 @@ const expireQuietly = (userId) => expireOverdue({ user: userId }).catch((error) 
 
 // هر کاربر در هر زمان فقط یک سفارش در انتظار پرداخت دارد: با ثبت سفارش جدید،
 // سفارش‌های پرداخت‌نشدهٔ قبلی لغو می‌شوند و ظرفیت کد تخفیفشان آزاد می‌شود.
+// لغو اتمیک است: دو ثبت سفارش هم‌زمانِ یک کاربر، هر سفارش قدیمی را فقط یک‌بار لغو می‌کند و
+// ظرفیت کد تخفیف آن فقط یک‌بار آزاد می‌شود (قبلاً find → save غیراتمیک بود و ظرفیت دو بار آزاد می‌شد).
 async function supersedePendingOrders(userId) {
   const pending = await Order.find({ user: userId, paymentStatus: "unpaid", status: "awaiting_payment", superseded: { $ne: true } });
   for (const old of pending) {
-    old.status = "cancelled";
-    old.superseded = true;
-    old.statusHistory.push({ status: "cancelled", note: "با ثبت سفارش جدید جایگزین شد" });
-    await old.save();
-    if (old.discountCode) await DiscountCode.updateOne({ code: old.discountCode, usedCount: { $gt: 0 } }, { $inc: { usedCount: -1 } });
+    const superseded = await Order.findOneAndUpdate(
+      { _id: old._id, status: "awaiting_payment", paymentStatus: "unpaid", superseded: { $ne: true } },
+      {
+        $set: { status: "cancelled", superseded: true },
+        $push: { statusHistory: { status: "cancelled", note: "با ثبت سفارش جدید جایگزین شد", changedAt: new Date() } },
+      },
+      { returnDocument: "after" },
+    );
+    if (superseded && old.discountCode) await DiscountCode.updateOne({ code: old.discountCode, usedCount: { $gt: 0 } }, { $inc: { usedCount: -1 } });
   }
 }
 
