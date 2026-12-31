@@ -79,6 +79,12 @@ const productSchema = new mongoose.Schema(
       type: String,
       default: "in",
     },
+    // نشانگر «ناموجودِ خودکار»: وقتی موجودی با رزرو/فروش به صفر می‌رسد true می‌شود؛ با برگشت
+    // موجودی (آزادسازی رزرو) فقط ناموجودِ خودکار دوباره «in» می‌شود، نه ناموجودِ دستیِ ادمین.
+    autoOutOfStock: {
+      type: Boolean,
+      default: false,
+    },
     images: [
       {
         type: String,
