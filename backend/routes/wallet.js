@@ -7,7 +7,7 @@ const Order = require("../models/Order");
 const WalletTransaction = require("../models/WalletTransaction");
 const WalletTopup = require("../models/WalletTopup");
 const walletService = require("../services/wallet");
-const { applyOrderStock } = require("../services/inventory");
+const { ensureReservation, settleOrderPayment } = require("../services/inventory");
 const { paymentDeadline, isPendingPayment, cancelPending } = require("../services/orderExpiry");
 
 const apiBase = env.zarinpalSandbox ? "https://sandbox.zarinpal.com/pg/v4/payment" : "https://payment.zarinpal.com/pg/v4/payment";
@@ -97,8 +97,19 @@ router.post("/pay", protect, async (req, res, next) => {
       await cancelPending(order, "مهلت ۱۰ دقیقه‌ای پرداخت تمام شد");
       return res.status(400).json({ success: false, message: "مهلت ۱۰ دقیقه‌ای پرداخت این سفارش تمام شده و لغو شد؛ سفارش را دوباره ثبت کنید" });
     }
+    // گارد رزرو: هیچ سفارشی بدون رزرو معتبر پرداخت نمی‌شود (سفارش بدون رزرو همین‌جا اتمیک رزرو می‌گیرد).
+    const reserve = await ensureReservation(order);
+    if (!reserve.ok) {
+      if (reserve.reason === "reservation_expired" || reserve.reason === "reservation_released") {
+        return res.status(409).json({ success: false, code: "RESERVATION_EXPIRED", message: "مهلت پرداخت این سفارش تمام شده است؛ لطفاً سفارش را دوباره ثبت کنید" });
+      }
+      const subject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
+      return res.status(409).json({ success: false, code: "INSUFFICIENT_STOCK", message: `محصول ${subject} موجود نیست` });
+    }
     const { order: paid, balance } = await walletService.payOrder(order);
-    await applyOrderStock(paid).catch((error) => console.error("applyOrderStock error:", error.message));
+    // تبدیل رزرو به فروش قطعی؛ بدون کسر دوباره موجودی. اگر بین این دو مرحله کرش شود،
+    // بازیابی خودکار (reconcileReservations) رزرو بازِ سفارش پرداخت‌شده را تبدیل می‌کند.
+    await settleOrderPayment(paid, { source: "wallet" }).catch((error) => console.error("settleOrderPayment error:", error.message));
     res.json({ success: true, balance, redirect: `/checkout/result?order=${encodeURIComponent(paid.orderNumber)}&status=success` });
   } catch (error) {
     if (error.statusCode) return res.status(error.statusCode).json({ success: false, message: error.message });
