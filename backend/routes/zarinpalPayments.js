@@ -5,7 +5,7 @@ const { paymentDeadline, isPendingPayment, cancelPending } = require("../service
 const { protect } = require("../middleware/authMiddleware");
 const Order = require("../models/Order");
 const env = require("../config/env");
-const { ensureReservation, settleOrderPayment, releaseOnPaymentFailure } = require("../services/inventory");
+const { ensureReservation, settleOrderPayment, releaseOnPaymentFailure, variantSelectionError } = require("../services/inventory");
 
 // پاسخ استاندارد «کمبود موجودی» برای گارد رزرو در شروع پرداخت؛ مشتری قبل از ورود به درگاه آن را می‌بیند.
 function reservationError(reserve) {
@@ -14,6 +14,12 @@ function reservationError(reserve) {
   }
   if (reserve.reason === "order_cancelled_concurrently") {
     return { status: 409, body: { success: false, code: "ORDER_SUPERSEDED", message: "سفارش قابل پرداخت نیست؛ صفحه را دوباره بارگذاری کنید" } };
+  }
+  // خطای انتخابِ Variant (ناقص/نامعتبر/مبهم) با کد و متنِ مشخص رد می‌شود تا مشتری بداند چه چیزی را باید اصلاح کند.
+  const variantError = variantSelectionError(reserve.reason);
+  if (variantError) {
+    const variantSubject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
+    return { status: 409, body: { success: false, code: variantError.code, message: `${variantSubject}: ${variantError.message}` } };
   }
   const subject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
   return { status: 409, body: { success: false, code: "INSUFFICIENT_STOCK", message: `محصول ${subject} موجود نیست` } };
