@@ -7,7 +7,7 @@ const Order = require("../models/Order");
 const WalletTransaction = require("../models/WalletTransaction");
 const WalletTopup = require("../models/WalletTopup");
 const walletService = require("../services/wallet");
-const { ensureReservation, settleOrderPayment } = require("../services/inventory");
+const { ensureReservation, settleOrderPayment, variantSelectionError } = require("../services/inventory");
 const { paymentDeadline, isPendingPayment, cancelPending } = require("../services/orderExpiry");
 
 const apiBase = env.zarinpalSandbox ? "https://sandbox.zarinpal.com/pg/v4/payment" : "https://payment.zarinpal.com/pg/v4/payment";
@@ -102,6 +102,12 @@ router.post("/pay", protect, async (req, res, next) => {
     if (!reserve.ok) {
       if (reserve.reason === "reservation_expired" || reserve.reason === "reservation_released") {
         return res.status(409).json({ success: false, code: "RESERVATION_EXPIRED", message: "مهلت پرداخت این سفارش تمام شده است؛ لطفاً سفارش را دوباره ثبت کنید" });
+      }
+      // خطای انتخابِ Variant (ناقص/نامعتبر/مبهم) با کد و متنِ مشخص رد می‌شود تا مشتری بداند چه چیزی را باید اصلاح کند.
+      const variantError = variantSelectionError(reserve.reason);
+      if (variantError) {
+        const variantSubject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
+        return res.status(409).json({ success: false, code: variantError.code, message: `${variantSubject}: ${variantError.message}` });
       }
       const subject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
       return res.status(409).json({ success: false, code: "INSUFFICIENT_STOCK", message: `محصول ${subject} موجود نیست` });
