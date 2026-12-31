@@ -111,7 +111,7 @@ stub(src("models", "Product.js"), {
     let index = -1;
     if (filter.variants && filter.variants.$elemMatch) {
       const em = filter.variants.$elemMatch;
-      index = (doc.variants || []).findIndex((v) => (v.storage || "") === em.storage && (v.color && v.color.name) === em["color.name"] && Number(v.stock) >= em.stock.$gte);
+      index = (doc.variants || []).findIndex((v) => (v.storage || "") === em.storage && (v.color && v.color.name) === em["color.name"] && (em.stock === undefined || Number(v.stock) >= em.stock.$gte));
       if (index < 0) return { modifiedCount: 0 };
     }
     for (const [key, delta] of Object.entries(update.$inc || {})) {
@@ -316,10 +316,17 @@ async function pendingOrder(productId, quantity, extras = {}) {
   assert.strictEqual(newOrders.length, 2, "هر دو ثبت هم‌زمان سفارش ساخته‌اند");
   const activeNew = newOrders.filter((o) => o.status === "awaiting_payment" && o.superseded !== true).length;
   assert.ok(activeNew >= 1, "حداقل یکی از سفارش‌های جدید فعال می‌ماند");
-  // نظم «فقط یک سفارش در انتظار پرداخت برای هر کاربر» در ثبت متوالی برقرار است؛ برای ثبت کاملاً هم‌زمان
-  // همان کاربر (که هر دو قبل از ساخت سفارش جدید، فهرست سفارش‌های قدیمی را خوانده‌اند) به بهانه‌گیری بعدی موکول می‌شود.
-  assert.strictEqual(P(4).stock, 100, "سفارش پرداخت‌نشده موجودی نمی‌کشد");
-  console.log("✓ سناریو ۵ (دو ثبت سفارش هم‌زمان): لغو قدیمی اتمیک، ظرفیت کد تخفیف فقط یک‌بار آزاد شد");
+  // با رزرو پیش از پرداخت، هر سفارشِ فعال دقیقاً یک واحد از استخر موجودی رزرو می‌کند
+  // (کسر اتمیک در لحظهٔ ثبت) و سفارش لغوشده/جایگزین‌شده واحدش را آزاد می‌کند.
+  const activeReservations = newOrders.filter((o) => o.status === "awaiting_payment" && o.superseded !== true && o.reservation.state === "reserved").length;
+  assert.strictEqual(P(4).stock, 100 - activeReservations, "هر سفارش فعال دقیقاً یک واحد رزرو کرده است");
+  // ثبت ترتیبیِ سفارش سوم: سفارش‌های فعال قبلی جایگزین و رزروشان آزاد می‌شود → فقط رزرو سفارش سوم باقی می‌ماند.
+  const [c3] = await Promise.all([call(base, "POST", "/api/orders", orderBody)]);
+  assert.strictEqual(c3.status, 201, JSON.stringify(c3.json));
+  const activeAfterThird = orders.filter((o) => o.status === "awaiting_payment" && o.superseded !== true && String(o.user) === String(USER._id) && o.items.some((i) => String(i.product) === String(P(4)._id))).length;
+  assert.strictEqual(activeAfterThird, 1, "فقط سفارش سوم فعال است");
+  assert.strictEqual(P(4).stock, 99, "رزروهای سفارش‌های جایگزین‌شده آزاد شد؛ فقط یک واحد رزرو باز مانده");
+  console.log("✓ سناریو ۵ (دو ثبت سفارش هم‌زمان): لغو قدیمی اتمیک، ظرفیت کد تخفیف فقط یک‌بار آزاد شد، رزروها با جایگزینی آزاد شدند");
 
   server.close();
   console.log("Order race condition test passed.");

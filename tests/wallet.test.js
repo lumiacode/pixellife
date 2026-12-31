@@ -14,7 +14,13 @@ const same = (a, b) => String(a) === String(b);
 
 stub(src("middleware", "authMiddleware.js"), { protect: (req, res, next) => { req.user = USER; next(); } });
 stub(src("config", "env.js"), { zarinpalMerchantId: "m", zarinpalSandbox: true, zarinpalCallbackUrl: "https://shop.test/api/payments/zarinpal/callback" });
-stub(src("services", "inventory.js"), { applyOrderStock: async (order) => { order.stockApplied = true; return true; } });
+stub(src("services", "inventory.js"), {
+  applyOrderStock: async (order) => { order.stockApplied = true; return { applied: true, shortfalls: [] }; },
+  // در تست کیف پول، رزرو با استاب «معتبر» فرض می‌شود؛ خودِ سیستم رزرو در تست اختصاصی خودش با MongoDB واقعی پوشش داده شده است.
+  ensureReservation: async () => ({ ok: true }),
+  settleOrderPayment: async (order) => { order.stockApplied = true; return { mode: "legacy_applied", applied: true, shortfalls: [] }; },
+  releaseOnPaymentFailure: async () => ({ released: false }),
+});
 stub(src("models", "Wallet.js"), {
   findOne: (q) => { const w = wallets.find((x) => same(x.user, q.user)) || null; const p = Promise.resolve(w); p.lean = async () => w; return p; },
   findOneAndUpdate: async (q, u, o = {}) => {
