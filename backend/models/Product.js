@@ -132,6 +132,26 @@ const productSchema = new mongoose.Schema(
         price: { type: Number, min: 0 },
       },
     ],
+    // موجودیِ مستقلِ «فروش بدون انتخاب تنوع»: فقط برای محصولات Variantدار که ادمین برای حالتِ
+    // بدون انتخابِ رنگ/حافظه تعریف می‌کند (مثلاً فروش عمومی همان کالا کنار تنوع‌ها). تعریف‌نشده
+    // (null) یعنی چنین حالتی مجاز نیست و رزروِ بدون انتخابِ Variant مطلقاً رد می‌شود.
+    noVariantStock: { type: Number, min: 0, default: null },
+    // دفترچهٔ نگهداشتِ اتمیک واحدها (هر رزرو در جریان یک ردیف): در همان به‌روزرسانیِ اتمیکِ کسرِ
+    // موجودی ثبت می‌شود و مبنای جبران خطا، آزادسازیِ idempotent و بازیابیِ پس از کرش است.
+    // داخلی است؛ با select:false از خروجی‌های عادی پنهان می‌ماند و در پنل ادمین نمایش داده نمی‌شود.
+    holds: {
+      type: [{
+        _id: false,
+        key: { type: String, required: true },
+        orderId: { type: mongoose.Schema.Types.ObjectId, ref: "Order" },
+        quantity: { type: Number, default: 0 },
+        target: { type: String, default: "product" },
+        storage: { type: String, default: "" },
+        color: { type: String, default: "" },
+        at: { type: Date, default: Date.now },
+      }],
+      select: false,
+    },
     storages: [{ type: String }],
     // مدل‌های سازگار (برای قاب، گلس، شارژر و کیف): مثلاً «آیفون ۱۵ پرو». در فیلتر «سازگار با» صفحهٔ دسته نمایش داده می‌شود.
     compatibleModels: [{ type: String, trim: true }],
