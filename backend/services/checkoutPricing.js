@@ -2,7 +2,7 @@ const Product = require("../models/Product");
 const DiscountCode = require("../models/DiscountCode");
 const ApiError = require("../utils/ApiError");
 const checkoutConfig = require("../config/checkout");
-const { availableStock } = require("./inventory");
+const { availableStock, variantSelectionIssue, variantSelectionError } = require("./inventory");
 const { loadShippingMethods } = require("./shippingSettings");
 
 const OBJECT_ID_RE = /^[a-f\d]{24}$/i;
@@ -59,8 +59,15 @@ async function loadLineItems(rawItems, { collectUnavailable = false } = {}) {
     const quantity = Math.min(MAX_LINE_QUANTITY, Math.max(1, Math.floor(Number(item.quantity) || 0)));
     const selection = { storage: item.storage, color: item.color };
     if (!product || availableStock(product, selection) < Math.max(quantity, requestedTotals.get(totalKey(product, item)) || 0)) {
-      if (!collectUnavailable) throw new ApiError(409, `محصول «${product?.name || "انتخاب‌شده"}» موجود نیست`);
-      unavailable.push({ productId: String(item.productId || ""), name: product?.name || "", deleted: !product });
+      if (!collectUnavailable) {
+        // خطای انتخابِ Variant (ناقص/نامعتبر/مبهم) با کد و متنِ مشخص رد می‌شود تا مشتری/API بداند چه چیزی را باید اصلاح کند.
+        const variantReason = product ? variantSelectionIssue(product, selection) : null;
+        const variantError = variantReason ? variantSelectionError(variantReason) : null;
+        if (variantError) throw new ApiError(409, `${product.name}: ${variantError.message}`, { code: variantError.code });
+        throw new ApiError(409, `محصول «${product?.name || "انتخاب‌شده"}» موجود نیست`);
+      }
+      const variantReason = product ? variantSelectionIssue(product, selection) : null;
+      unavailable.push({ productId: String(item.productId || ""), name: product?.name || "", deleted: !product, ...(variantReason ? { variantReason } : {}) });
       return;
     }
     const originalPrice = Math.round(Number(product.price));
@@ -124,6 +131,12 @@ async function findDiscountCode(rawCode) {
 async function buildQuote({ items, shippingMethodId, discountCode }) {
   const { lines, unavailable } = await loadLineItems(items, { collectUnavailable: true });
   if (unavailable.length) {
+    // اولویت با خطای انتخابِ Variant است: کد و متنِ مشخص به پاسخ می‌رسد تا مشتری بداند چه چیزی را باید اصلاح کند.
+    const variantIssue = unavailable.find((item) => item.variantReason);
+    if (variantIssue?.variantReason) {
+      const variantError = variantSelectionError(variantIssue.variantReason);
+      throw new ApiError(409, `${variantIssue.name}: ${variantError.message}`, { code: variantError.code });
+    }
     const names = unavailable.map((item) => item.name).filter(Boolean).map((name) => `«${name}»`).join("، ");
     throw new ApiError(409, names ? `کالای ${names} دیگر موجود نیست` : "برخی کالاهای سبد خرید دیگر موجود نیستند", { unavailable });
   }

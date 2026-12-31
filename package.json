@@ -18,6 +18,7 @@
     "test:order-race-condition": "node tests/order-race-condition.test.js",
     "test:order-race-condition:mongo": "node tests/order-race-condition.mongo.test.js",
     "test:inventory-reservation": "node tests/inventory-reservation.mongo.test.js",
+    "test:inventory-reservation:hardening": "node tests/inventory-reservation-hardening.mongo.test.js",
     "test:shipping-settings": "node tests/shipping-settings.test.js",
     "test:support-settings": "node tests/support-settings.test.js",
     "test:ai-settings": "node tests/ai-settings.test.js",
