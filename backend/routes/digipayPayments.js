@@ -9,7 +9,19 @@ const { paymentDeadline, isPendingPayment, cancelPending } = require("../service
 const { protect } = require("../middleware/authMiddleware");
 const Order = require("../models/Order");
 const env = require("../config/env");
-const { applyOrderStock } = require("../services/inventory");
+const { ensureReservation, settleOrderPayment, releaseOnPaymentFailure } = require("../services/inventory");
+
+// پاسخ استاندارد «کمبود موجودی» برای گارد رزرو در شروع پرداخت؛ مشتری قبل از ورود به درگاه آن را می‌بیند.
+function reservationError(reserve) {
+  if (reserve.reason === "reservation_expired" || reserve.reason === "reservation_released") {
+    return { status: 409, body: { success: false, code: "RESERVATION_EXPIRED", message: "مهلت پرداخت این سفارش تمام شده است؛ لطفاً سفارش را دوباره ثبت کنید" } };
+  }
+  if (reserve.reason === "order_cancelled_concurrently") {
+    return { status: 409, body: { success: false, code: "ORDER_SUPERSEDED", message: "سفارش قابل پرداخت نیست؛ صفحه را دوباره بارگذاری کنید" } };
+  }
+  const subject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
+  return { status: 409, body: { success: false, code: "INSUFFICIENT_STOCK", message: `محصول ${subject} موجود نیست` } };
+}
 
 const apiBase = String(env.digipayApiBase || "https://api.mydigipay.com/digipay/api").replace(/\/+$/, "");
 // هدر الزامی Digipay-Version: تاریخ پیاده‌سازی اتصال به فرمت yyyy-MM-dd (طبق مستندات دیجی‌پی).
@@ -96,6 +108,12 @@ router.post("/request", protect, async (req, res, next) => {
       await cancelPending(order, "مهلت ۱۰ دقیقه‌ای پرداخت تمام شد");
       return res.status(400).json({ success: false, message: "مهلت ۱۰ دقیقه‌ای پرداخت این سفارش تمام شده و لغو شد؛ سفارش را دوباره ثبت کنید" });
     }
+    // گارد رزرو: هیچ سفارشی بدون رزرو معتبر وارد درگاه نمی‌شود (سفارش بدون رزرو همین‌جا اتمیک رزرو می‌گیرد).
+    const reserve = await ensureReservation(order);
+    if (!reserve.ok) {
+      const error = reservationError(reserve);
+      return res.status(error.status).json(error.body);
+    }
     const amount = rialAmount(order);
     if (!Number.isFinite(amount) || amount <= 0) {
       return res.status(400).json({ success: false, message: "مبلغ سفارش معتبر نیست" });
@@ -139,6 +157,8 @@ router.post("/request", protect, async (req, res, next) => {
       order.paymentStatus = "failed";
       order.statusHistory.push({ status: order.status, note: `خطا در ایجاد پرداخت دیجی‌پی: ${reason}` });
       await order.save();
+      // شکست در ایجاد پرداخت → رزرو آزاد می‌شود؛ تلاش دوباره، رزرو تازه می‌گیرد.
+      await releaseOnPaymentFailure(order).catch((error) => console.error("releaseOnPaymentFailure error:", order.orderNumber, error.message));
       return res.status(502).json({ success: false, message: "ایجاد پرداخت در دیجی‌پی ناموفق بود" });
     }
     order.digipay.providerId = providerId;
@@ -163,6 +183,8 @@ router.get("/callback", async (req, res, next) => {
       order.paymentStatus = "failed";
       order.statusHistory.push({ status: order.status, note: "پرداخت دیجی‌پی ناموفق بود یا کاربر انصراف داد" });
       await order.save();
+      // انصراف/شکست در درگاه → رزرو آزاد می‌شود؛ سفارش تا پایان مهلت قابل پرداخت دوباره است.
+      await releaseOnPaymentFailure(order).catch((error) => console.error("releaseOnPaymentFailure error:", order.orderNumber, error.message));
       return res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=cancelled`);
     }
     // مبلغ بازگشتی فقط برای لاگ سنجیده می‌شود؛ مرجعِ نهایی پاسخ Verify خود دیجی‌پی است.
@@ -186,6 +208,7 @@ router.get("/callback", async (req, res, next) => {
         order.paymentStatus = "failed";
         order.statusHistory.push({ status: order.status, note: `تأیید پرداخت دیجی‌پی ناموفق بود: ${reason}` });
         await order.save();
+        await releaseOnPaymentFailure(order).catch((error) => console.error("releaseOnPaymentFailure error:", order.orderNumber, error.message));
         return res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=failed`);
       }
     } catch (error) {
@@ -193,6 +216,7 @@ router.get("/callback", async (req, res, next) => {
       order.paymentStatus = "failed";
       order.statusHistory.push({ status: order.status, note: "تأیید پرداخت دیجی‌پی ناموفق بود؛ در صورت کسر مبلغ، تا ۷۲ ساعت برمی‌گردد" });
       await order.save();
+      await releaseOnPaymentFailure(order).catch((e) => console.error("releaseOnPaymentFailure error:", order.orderNumber, e.message));
       return res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=failed`);
     }
     // اگر مبلغ از حساب کاربر کسر شده، حتی بعد از لغوِ مهلت هم پرداخت پذیرفته می‌شود.
@@ -212,7 +236,7 @@ router.get("/callback", async (req, res, next) => {
       await Order.updateOne({ _id: order._id }, { $push: { statusHistory: { status: "processing", note: `هشدار: پرداخت دوبارهٔ این سفارش از درگاه دیجی‌پی (کد رهگیری ${trackingCode})؛ مبلغ باید به مشتری برگردانده شود`, changedAt: now } } }).catch(() => {});
       return res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=success`);
     }
-    await applyOrderStock(paid).catch((error) => console.error("applyOrderStock error:", error.message));
+    await settleOrderPayment(paid, { source: "digipay" }).catch((error) => console.error("settleOrderPayment error:", error.message));
     res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=success`);
   } catch (error) { next(error); }
 });

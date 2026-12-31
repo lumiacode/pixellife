@@ -4,6 +4,7 @@ const { protect } = require("../middleware/authMiddleware");
 const Order = require("../models/Order");
 const DiscountCode = require("../models/DiscountCode");
 const { buildQuote, findPaymentMethod } = require("../services/checkoutPricing");
+const { reserveForNewOrder, releaseReservation } = require("../services/inventory");
 const Address = require("../models/Address");
 const { recordBehaviorEvent } = require("../services/behaviorAnalytics");
 const { trackingView } = require("../services/orderTracking");
@@ -16,14 +17,21 @@ const expireQuietly = (userId) => expireOverdue({ user: userId }).catch((error) 
 
 // هر کاربر در هر زمان فقط یک سفارش در انتظار پرداخت دارد: با ثبت سفارش جدید،
 // سفارش‌های پرداخت‌نشدهٔ قبلی لغو می‌شوند و ظرفیت کد تخفیفشان آزاد می‌شود.
+// لغو اتمیک است: دو ثبت سفارش هم‌زمانِ یک کاربر، هر سفارش قدیمی را فقط یک‌بار لغو می‌کند و
+// ظرفیت کد تخفیف آن فقط یک‌بار آزاد می‌شود (قبلاً find → save غیراتمیک بود و ظرفیت دو بار آزاد می‌شد).
 async function supersedePendingOrders(userId) {
   const pending = await Order.find({ user: userId, paymentStatus: "unpaid", status: "awaiting_payment", superseded: { $ne: true } });
   for (const old of pending) {
-    old.status = "cancelled";
-    old.superseded = true;
-    old.statusHistory.push({ status: "cancelled", note: "با ثبت سفارش جدید جایگزین شد" });
-    await old.save();
-    if (old.discountCode) await DiscountCode.updateOne({ code: old.discountCode, usedCount: { $gt: 0 } }, { $inc: { usedCount: -1 } });
+    const superseded = await Order.findOneAndUpdate(
+      { _id: old._id, status: "awaiting_payment", paymentStatus: "unpaid", superseded: { $ne: true } },
+      {
+        $set: { status: "cancelled", superseded: true },
+        $push: { statusHistory: { status: "cancelled", note: "با ثبت سفارش جدید جایگزین شد", changedAt: new Date() } },
+      },
+      { returnDocument: "after" },
+    );
+    if (superseded && old.discountCode) await DiscountCode.updateOne({ code: old.discountCode, usedCount: { $gt: 0 } }, { $inc: { usedCount: -1 } });
+    if (superseded) await releaseReservation(superseded, "superseded").catch((error) => console.error("releaseReservation error:", old.orderNumber, error.message));
   }
 }
 
@@ -64,6 +72,19 @@ router.post("/", protect, async (req, res, next) => {
       discount: pricing.codeDiscount,
       total: pricing.total,
     });
+    // رزرو اتمیک موجودی قبل از امکان پرداخت: شرط کفایت داخل همان عملیات اتمیک اعمال می‌شود و
+    // دفترچهٔ رزرو روی سفارش ثبت می‌گردد. اگر رزرو موفق نشود سفارش اصلاً ساخته نمی‌ماند و
+    // مشتری قبل از ورود به درگاه با پیام کمبود موجودی مواجه می‌شود.
+    const reserve = await reserveForNewOrder(order);
+    if (!reserve.ok) {
+      await Order.deleteOne({ _id: order._id, "reservation.state": "none", paymentStatus: "unpaid" }).catch(() => {});
+      if (reservedDiscount) await DiscountCode.updateOne({ _id: reservedDiscount._id, usedCount: { $gt: 0 } }, { $inc: { usedCount: -1 } }).catch(() => {});
+      if (reserve.reason === "order_cancelled_concurrently") {
+        return res.status(409).json({ success: false, code: "ORDER_SUPERSEDED", message: "سفارش قبلی شما هم‌زمان پردازش شد؛ صفحه را دوباره بارگذاری کنید" });
+      }
+      const subject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
+      return res.status(409).json({ success: false, code: "INSUFFICIENT_STOCK", message: `محصول ${subject} موجود نیست` });
+    }
     await Promise.all(quote.lines.map((line) => recordBehaviorEvent(req, res, { type: "order_created", page: "/checkout", productId: String(line.product), brand: line.brand || "", category: line.category }, "server")));
     res.status(201).json({ success: true, message: "سفارش ثبت شد", order: { id: order._id, orderNumber: order.orderNumber, total: order.total, status: order.status } });
   } catch (error) {

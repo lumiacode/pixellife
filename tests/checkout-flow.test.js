@@ -47,6 +47,14 @@ stub(src("models", "Product.js"), {
   updateOne: async (filter, update, options = {}) => {
     const doc = products.find((p) => String(p._id) === String(filter._id));
     if (!doc) return { modifiedCount: 0 };
+    // به‌روزرسانی Pipeline اتمیک (هم‌رسانی موجودی کل از تنوع‌ها + وضعیت ناموجود) مثل سرور در یک گام اتمیک شبیه‌سازی می‌شود.
+    if (Array.isArray(update)) {
+      doc.stock = Array.isArray(doc.variants) && doc.variants.length
+        ? doc.variants.reduce((sum, v) => sum + Math.max(0, Number(v.stock) || 0), 0)
+        : Math.max(0, Number(doc.stock) || 0);
+      if (doc.stock <= 0) doc.availability = "out";
+      return { modifiedCount: 1 };
+    }
     if (filter.stock && filter.stock.$gte !== undefined && !(doc.stock >= filter.stock.$gte)) return { modifiedCount: 0 };
     let index = -1;
     if (filter.variants && filter.variants.$elemMatch) {
@@ -275,7 +283,7 @@ async function call(base, method, url, body) {
   /* ۱۰) بازگشت از درگاه: تأیید با همان مبلغ و تغییر وضعیت سفارش */
   const callback = await call(base, "GET", "/api/payments/zarinpal/callback?Authority=A00000000000000000000000000000001&Status=OK");
   assert.strictEqual(callback.status, 302);
-  assert.ok(callback.location.includes("&status=success") && callback.location.startsWith("/checkout/result?order="));
+  assert.ok(callback.location.includes("&status=success") && callback.location.startsWith("/checkout/result?order="), callback.location);
   const verifyCall = zarinpalCalls.find((c) => c.url.endsWith("/verify.json"));
   assert.strictEqual(verifyCall.body.amount, order.total * 10);
   assert.strictEqual(order.paymentStatus, "paid");
@@ -289,7 +297,9 @@ async function call(base, method, url, body) {
   assert.strictEqual(products[0].stock, 3, "۵ - ۲ سفارش پرداخت‌شده");
   assert.strictEqual(products[0].availability, "in");
   const { applyOrderStock } = require(src("services", "inventory.js"));
-  assert.strictEqual(await applyOrderStock(order), false, "کسر دوباره موجودی نباید اتفاق بیفتد");
+  const reapplied = await applyOrderStock(order);
+  assert.strictEqual(reapplied.applied, false, "کسر دوباره موجودی نباید اتفاق بیفتد");
+  assert.deepStrictEqual(reapplied.shortfalls, []);
   assert.strictEqual(products[0].stock, 3);
 
   /* ۱۳) آخرین موجودی توسط یک کاربر خریداری شد: کالا ناموجود می‌شود و quote برای بقیه ۴۰۹ با فهرست حذف می‌دهد */

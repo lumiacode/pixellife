@@ -22,6 +22,27 @@ const orderSchema = new mongoose.Schema(
     superseded: { type: Boolean, default: false },
     // موجودی کالاها بعد از تأیید پرداخت فقط یک بار کم می‌شود.
     stockApplied: { type: Boolean, default: false },
+    // اگر هنگام کسرِ پس از پرداخت، موجودی کافی نباشد (فروش هم‌زمان) true می‌شود تا سفارش پرداخت‌شدهٔ
+    // بدون موجودی بی‌صدا نماند؛ ادمین از یادداشت تاریخچهٔ وضعیت، بررسی دستی و بازگشت وجه را انجام می‌دهد.
+    stockShortfall: { type: Boolean, default: false },
+    // ── رزرو پیش از پرداخت ──
+    // هر واحد موجودی در لحظهٔ ثبت سفارش به‌صورت اتمیک از استخر قابل فروش خارج می‌شود و سرنوشت آن
+    // با این دفترچه قابل ردیابی و بازیابی است: none (بدون رزرو/سفارش قدیمی) → reserved (رزرو شده)
+    // → committed (پرداخت موفق و تبدیل به فروش قطعی) یا released (لغو/انقضا و آزادسازی).
+    reservation: {
+      state: { type: String, enum: ["none", "reserved", "committed", "released"], default: "none", index: true },
+      items: [{ _id: false, product: { type: mongoose.Schema.Types.ObjectId, ref: "Product" }, name: { type: String, default: "" }, quantity: { type: Number, default: 0 }, color: { type: String, default: "" }, storage: { type: String, default: "" } }],
+      reservedAt: { type: Date, default: null },
+      committedAt: { type: Date, default: null },
+      releasedAt: { type: Date, default: null },
+      // همان مهلت ۱۰ دقیقه‌ای پرداخت؛ پس از آن جاروی دوره‌ای رزرو را آزاد می‌کند.
+      expiresAt: { type: Date, default: null },
+      releaseReason: { type: String, default: "" },
+      // آیا واحدهای رزروشده پس از آزادسازی به استخر موجودی برگشته‌اند؟ (برای بازیابی پس از کرش)
+      stockRestored: { type: Boolean, default: false },
+      // اگر بازیابی خودکار نتوانست وضعیت را قطعی کند، یک‌بار برای بررسی دستی ادمین پرچم می‌خورد.
+      reconcileFlagged: { type: Boolean, default: false },
+    },
     subtotal: { type: Number, required: true, min: 0 }, deliveryFee: { type: Number, default: 0, min: 0 },
     discount: { type: Number, default: 0, min: 0 }, total: { type: Number, required: true, min: 0 },
     paymentMethod: { type: String, enum: ["online", "bale", "wallet", "digipay"], default: "online" },
@@ -69,6 +90,8 @@ const orderSchema = new mongoose.Schema(
 );
 orderSchema.index({ user: 1, createdAt: -1 });
 orderSchema.index({ status: 1, createdAt: -1 });
+// جاروی رزروهای گیرکرده/منقضی‌شده (بازیابی پس از کرش) روی این ایندکس سریع است.
+orderSchema.index({ "reservation.state": 1, "reservation.expiresAt": 1 });
 
 orderSchema.pre("validate", function () {
   if (!this.orderNumber) this.orderNumber = `PL-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;

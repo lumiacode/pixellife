@@ -5,7 +5,19 @@ const { paymentDeadline, isPendingPayment, cancelPending } = require("../service
 const { protect } = require("../middleware/authMiddleware");
 const Order = require("../models/Order");
 const env = require("../config/env");
-const { applyOrderStock } = require("../services/inventory");
+const { ensureReservation, settleOrderPayment, releaseOnPaymentFailure } = require("../services/inventory");
+
+// پاسخ استاندارد «کمبود موجودی» برای گارد رزرو در شروع پرداخت؛ مشتری قبل از ورود به درگاه آن را می‌بیند.
+function reservationError(reserve) {
+  if (reserve.reason === "reservation_expired" || reserve.reason === "reservation_released") {
+    return { status: 409, body: { success: false, code: "RESERVATION_EXPIRED", message: "مهلت پرداخت این سفارش تمام شده است؛ لطفاً سفارش را دوباره ثبت کنید" } };
+  }
+  if (reserve.reason === "order_cancelled_concurrently") {
+    return { status: 409, body: { success: false, code: "ORDER_SUPERSEDED", message: "سفارش قابل پرداخت نیست؛ صفحه را دوباره بارگذاری کنید" } };
+  }
+  const subject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
+  return { status: 409, body: { success: false, code: "INSUFFICIENT_STOCK", message: `محصول ${subject} موجود نیست` } };
+}
 
 const apiBase = env.zarinpalSandbox
   ? "https://sandbox.zarinpal.com/pg/v4/payment"
@@ -32,6 +44,12 @@ router.post("/request", protect, async (req, res, next) => {
       await cancelPending(order, "مهلت ۱۰ دقیقه‌ای پرداخت تمام شد");
       return res.status(400).json({ success: false, message: "مهلت ۱۰ دقیقه‌ای پرداخت این سفارش تمام شده و لغو شد؛ سفارش را دوباره ثبت کنید" });
     }
+    // گارد رزرو: هیچ سفارشی بدون رزرو معتبر وارد درگاه نمی‌شود (سفارش بدون رزرو همین‌جا اتمیک رزرو می‌گیرد).
+    const reserve = await ensureReservation(order);
+    if (!reserve.ok) {
+      const error = reservationError(reserve);
+      return res.status(error.status).json(error.body);
+    }
     const amount = rialAmount(order);
     if (!Number.isFinite(amount) || amount < ZARINPAL_MIN_RIAL) {
       return res.status(400).json({ success: false, message: "مبلغ این سفارش کمتر از حداقل مجاز درگاه (۱۵۰۰ تومان) است" });
@@ -52,6 +70,8 @@ router.post("/request", protect, async (req, res, next) => {
       order.paymentStatus = "failed";
       order.statusHistory.push({ status: order.status, note: `خطا در ایجاد پرداخت زرین‌پال: ${reason}` });
       await order.save();
+      // شکست در ایجاد پرداخت → رزرو آزاد می‌شود تا واحد برای مشتری‌های دیگر قابل فروش بماند؛ تلاش دوباره، رزرو تازه می‌گیرد.
+      await releaseOnPaymentFailure(order).catch((error) => console.error("releaseOnPaymentFailure error:", order.orderNumber, error.message));
       return res.status(502).json({ success: false, message: "ایجاد پرداخت در زرین‌پال ناموفق بود" });
     }
     order.zarinpal.authority = data.authority;
@@ -71,6 +91,8 @@ router.get("/callback", async (req, res, next) => {
     if (status !== "OK") {
       order.paymentStatus = "failed";
       await order.save();
+      // انصراف کاربر در درگاه → رزرو آزاد می‌شود؛ سفارش تا پایان مهلت قابل پرداخت دوباره است.
+      await releaseOnPaymentFailure(order).catch((error) => console.error("releaseOnPaymentFailure error:", order.orderNumber, error.message));
       return res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=cancelled`);
     }
     const result = await axios.post(`${apiBase}/verify.json`, {
@@ -86,6 +108,7 @@ router.get("/callback", async (req, res, next) => {
       order.paymentStatus = "failed";
       order.statusHistory.push({ status: order.status, note: `تأیید پرداخت زرین‌پال ناموفق بود: ${reason}` });
       await order.save();
+      await releaseOnPaymentFailure(order).catch((error) => console.error("releaseOnPaymentFailure error:", order.orderNumber, error.message));
       return res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=failed`);
     }
     // اگر مبلغ از حساب کسر شده، حتی بعد از لغوِ مهلت هم پرداخت پذیرفته می‌شود.
@@ -105,7 +128,7 @@ router.get("/callback", async (req, res, next) => {
       await Order.updateOne({ _id: order._id }, { $push: { statusHistory: { status: "processing", note: `هشدار: پرداخت دوبارهٔ این سفارش از درگاه زرین‌پال (کد رهگیری ${data.ref_id || ""})؛ مبلغ درگاه باید به مشتری برگردانده شود`, changedAt: now } } }).catch(() => {});
       return res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=success`);
     }
-    await applyOrderStock(paid).catch((error) => console.error("applyOrderStock error:", error.message));
+    await settleOrderPayment(paid, { source: "zarinpal" }).catch((error) => console.error("settleOrderPayment error:", error.message));
     res.redirect(`/checkout/result?order=${encodeURIComponent(order.orderNumber)}&status=success`);
   } catch (error) { next(error); }
 });

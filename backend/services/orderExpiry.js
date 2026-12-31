@@ -2,6 +2,7 @@
 // لغو دستی توسط کاربر هم همین‌جا انجام می‌شود تا ظرفیت کد تخفیف دقیقاً یک‌بار آزاد شود.
 const Order = require("../models/Order");
 const DiscountCode = require("../models/DiscountCode");
+const { releaseReservation } = require("./inventory");
 
 const PAYMENT_WINDOW_MS = 10 * 60 * 1000;
 
@@ -11,6 +12,12 @@ function paymentDeadline(order) {
 
 function isPendingPayment(order) {
   return Boolean(order) && order.status === "awaiting_payment" && order.paymentStatus !== "paid" && order.superseded !== true;
+}
+
+// هر لغوی که از این‌جا عبور می‌کند (کاربر، جاروی انقضا، گارد مهلت در مسیرهای پرداخت)
+// رزرو موجودی سفارش را هم آزاد می‌کند؛ آزادسازی اتمیک و idempotent است.
+function releaseReasonFromNote(note) {
+  return /مهلت/.test(String(note || "")) ? "expired" : "user_cancel";
 }
 
 // فقط اگر سفارش هنوز در انتظار پرداخت باشد لغو می‌شود (اتمیک؛ دو درخواست هم‌زمان یک‌بار آزادسازی می‌کنند).
@@ -24,6 +31,8 @@ async function cancelPending(order, note) {
   if (cancelled.discountCode) {
     await DiscountCode.updateOne({ code: cancelled.discountCode, usedCount: { $gt: 0 } }, { $inc: { usedCount: -1 } });
   }
+  await releaseReservation(cancelled, releaseReasonFromNote(note)).catch((error) =>
+    console.error("releaseReservation error:", cancelled.orderNumber || cancelled._id, error.message));
   return cancelled;
 }
 
