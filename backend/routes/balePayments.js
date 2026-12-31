@@ -7,7 +7,7 @@ const Order = require("../models/Order");
 const Product = require("../models/Product");
 const Address = require("../models/Address");
 const { loadShippingMethod, shippingFee } = require("../services/checkoutPricing");
-const { applyOrderStock } = require("../services/inventory");
+const { availableStock, reserveForNewOrder, settleOrderPayment, releaseOnPaymentFailure } = require("../services/inventory");
 
 const BOT_USERNAME = (process.env.BALE_BOT_USERNAME || "pixellifepaybot").replace(/^@/, "");
 const BALE_API_BASE = "https://tapi.bale.ai/bot";
@@ -59,7 +59,8 @@ async function buildOrder(user, body) {
   const items = requestedItems.map((item, index) => {
     const product = products[index];
     const quantity = Math.max(1, Math.floor(Number(item.quantity) || 0));
-    if (!product || product.availability === "out" || Number(product.stock) < quantity) {
+    // بررسی موجودیِ همان انتخاب (تنوع رنگ/حافظه)؛ مثل مسیر ثبت سفارش سایت، نه صرفاً موجودی کل محصول.
+    if (!product || availableStock(product, { storage: item.storage, color: item.color }) < quantity) {
       throw new Error(`محصول «${product?.name || "انتخاب‌شده"}» موجود نیست`);
     }
     const price = Math.round(Number(product.price) * (1 - Math.min(100, Math.max(0, Number(product.discount) || 0)) / 100));
@@ -82,6 +83,13 @@ async function buildOrder(user, body) {
     },
     subtotal, deliveryFee, total, paymentMethod: "bale",
   });
+  // رزرو اتمیک موجودی قبل از ارسال فاکتور بله؛ در نبود موجودی، سفارش پاک‌سازی می‌شود و فاکتوری صادر نمی‌شود.
+  const reserve = await reserveForNewOrder(order);
+  if (!reserve.ok) {
+    await Order.deleteOne({ _id: order._id, "reservation.state": "none", paymentStatus: "unpaid" }).catch(() => {});
+    const subject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
+    throw new Error(`محصول ${subject} موجود نیست`);
+  }
   return order;
 }
 
@@ -142,6 +150,8 @@ router.post("/bale/checkout", protect, async (req, res, next) => {
       order.paymentStatus = "failed";
       order.statusHistory.push({ status: "awaiting_payment", note: `ارسال فاکتور بله ناموفق بود: ${error.message}` });
       await order.save();
+      // شکست در صدور فاکتور → رزرو آزاد می‌شود تا واحد برای دیگران قابل فروش بماند.
+      await releaseOnPaymentFailure(order).catch((releaseError) => console.error("releaseOnPaymentFailure error:", order.orderNumber, releaseError.message));
       throw error;
     }
 
@@ -192,7 +202,9 @@ router.post("/bale/webhook/:secret", async (req, res) => {
     } else if (update.pre_checkout_query) {
       const query = update.pre_checkout_query;
       const order = await Order.findOne({ "balePayment.payload": String(query.invoice_payload || "") });
+      // پیش‌شرط پرداخت: سفارش باید رزرو معتبر داشته باشد؛ رزرو منقضی/آزادشده فاکتور را رد می‌کند.
       const valid = Boolean(order && order.paymentStatus === "unpaid" && order.balePayment?.status === "sent" &&
+        (order.reservation?.state || "none") === "reserved" &&
         String(order.balePayment.chatId) === String(query.from?.id || "") &&
         String(query.currency || "").toUpperCase() === "IRR" &&
         Number(query.total_amount) === Number(order.balePayment.amountRial) &&
@@ -216,7 +228,7 @@ router.post("/bale/webhook/:secret", async (req, res) => {
           { $set: { paymentStatus: "paid", status: "processing", "balePayment.status": "paid", "balePayment.chargeId": chargeId, "balePayment.paidAt": new Date() }, $push: { statusHistory: { status: "processing", note: `پرداخت بله تأیید شد. شناسه تراکنش: ${chargeId}`, changedAt: new Date() } } },
           { returnDocument: "after" },
         );
-        if (paid) await applyOrderStock(paid).catch((error) => console.error("applyOrderStock error:", error.message));
+        if (paid) await settleOrderPayment(paid, { source: "bale" }).catch((error) => console.error("settleOrderPayment error:", error.message));
         else console.error(`[double-payment] order=${order.orderNumber} baleCharge=${chargeId}`);
       }
     }
