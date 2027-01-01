@@ -31,7 +31,7 @@ const orderSchema = new mongoose.Schema(
     // → committed (پرداخت موفق و تبدیل به فروش قطعی) یا released (لغو/انقضا و آزادسازی).
     reservation: {
       state: { type: String, enum: ["none", "reserved", "committed", "released"], default: "none", index: true },
-      items: [{ _id: false, product: { type: mongoose.Schema.Types.ObjectId, ref: "Product" }, name: { type: String, default: "" }, quantity: { type: Number, default: 0 }, color: { type: String, default: "" }, storage: { type: String, default: "" } }],
+      items: [{ _id: false, product: { type: mongoose.Schema.Types.ObjectId, ref: "Product" }, name: { type: String, default: "" }, quantity: { type: Number, default: 0 }, color: { type: String, default: "" }, storage: { type: String, default: "" }, holdKey: { type: String, default: "" } }],
       reservedAt: { type: Date, default: null },
       committedAt: { type: Date, default: null },
       releasedAt: { type: Date, default: null },

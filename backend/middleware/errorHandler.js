@@ -51,9 +51,13 @@ const errorHandler = (err, req, res, next) => {
   const status = error.statusCode || 500;
   // خطای پیش‌بینی‌نشده: متن واقعی فقط در لاگ سرور؛ کاربر پیام کلی می‌بیند (بدون stack، مسیر فایل یا پیام دیتابیس).
   if (status >= 500) console.error(`[error] ${req.method} ${req.originalUrl}:`, err && err.stack ? err.stack : err);
+  // خطای پیش‌بینی‌شدهٔ عملیاتی با کدِ ماشین‌خوان (مثل کدهای VARIANT_*) همان کد را به پاسخ می‌رساند؛
+  // خطاهای ۵۰۰ هیچ جزئیاتی بیرون نمی‌دهند.
+  const machineCode = status < 500 && error.details && error.details.code ? error.details.code : null;
   res.status(status).json({
     success: false,
     message: status >= 500 ? "خطای سرور؛ لطفاً دوباره تلاش کنید" : error.message || "درخواست نامعتبر است",
+    ...(machineCode ? { code: machineCode } : {}),
     // stack فقط وقتی NODE_ENV صریحاً development باشد (نه وقتی تنظیم نشده)
     ...(process.env.NODE_ENV === "development" && { stack: err.stack }),
   });

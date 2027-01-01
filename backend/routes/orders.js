@@ -4,7 +4,7 @@ const { protect } = require("../middleware/authMiddleware");
 const Order = require("../models/Order");
 const DiscountCode = require("../models/DiscountCode");
 const { buildQuote, findPaymentMethod } = require("../services/checkoutPricing");
-const { reserveForNewOrder, releaseReservation } = require("../services/inventory");
+const { reserveForNewOrder, releaseReservation, variantSelectionError } = require("../services/inventory");
 const Address = require("../models/Address");
 const { recordBehaviorEvent } = require("../services/behaviorAnalytics");
 const { trackingView } = require("../services/orderTracking");
@@ -83,6 +83,11 @@ router.post("/", protect, async (req, res, next) => {
         return res.status(409).json({ success: false, code: "ORDER_SUPERSEDED", message: "سفارش قبلی شما هم‌زمان پردازش شد؛ صفحه را دوباره بارگذاری کنید" });
       }
       const subject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
+      // خطای انتخابِ Variant (ناقص/نامعتبر/مبهم) با کد و متنِ مشخص رد می‌شود تا مشتری بداند چه چیزی را باید اصلاح کند.
+      const variantError = variantSelectionError(reserve.reason);
+      if (variantError) {
+        return res.status(409).json({ success: false, code: variantError.code, message: `${subject}: ${variantError.message}` });
+      }
       return res.status(409).json({ success: false, code: "INSUFFICIENT_STOCK", message: `محصول ${subject} موجود نیست` });
     }
     await Promise.all(quote.lines.map((line) => recordBehaviorEvent(req, res, { type: "order_created", page: "/checkout", productId: String(line.product), brand: line.brand || "", category: line.category }, "server")));

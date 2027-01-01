@@ -7,7 +7,7 @@ const Order = require("../models/Order");
 const Product = require("../models/Product");
 const Address = require("../models/Address");
 const { loadShippingMethod, shippingFee } = require("../services/checkoutPricing");
-const { availableStock, reserveForNewOrder, settleOrderPayment, releaseOnPaymentFailure } = require("../services/inventory");
+const { availableStock, reserveForNewOrder, settleOrderPayment, releaseOnPaymentFailure, variantSelectionIssue, variantSelectionError } = require("../services/inventory");
 
 const BOT_USERNAME = (process.env.BALE_BOT_USERNAME || "pixellifepaybot").replace(/^@/, "");
 const BALE_API_BASE = "https://tapi.bale.ai/bot";
@@ -61,6 +61,10 @@ async function buildOrder(user, body) {
     const quantity = Math.max(1, Math.floor(Number(item.quantity) || 0));
     // بررسی موجودیِ همان انتخاب (تنوع رنگ/حافظه)؛ مثل مسیر ثبت سفارش سایت، نه صرفاً موجودی کل محصول.
     if (!product || availableStock(product, { storage: item.storage, color: item.color }) < quantity) {
+      // خطای انتخابِ Variant (ناقص/نامعتبر/مبهم) با متنِ مشخص رد می‌شود تا مشتری بداند چه چیزی را باید اصلاح کند.
+      const variantReason = product ? variantSelectionIssue(product, { storage: item.storage, color: item.color }) : null;
+      const variantError = variantReason ? variantSelectionError(variantReason) : null;
+      if (variantError) throw new Error(`${product.name}: ${variantError.message}`);
       throw new Error(`محصول «${product?.name || "انتخاب‌شده"}» موجود نیست`);
     }
     const price = Math.round(Number(product.price) * (1 - Math.min(100, Math.max(0, Number(product.discount) || 0)) / 100));
@@ -87,6 +91,11 @@ async function buildOrder(user, body) {
   const reserve = await reserveForNewOrder(order);
   if (!reserve.ok) {
     await Order.deleteOne({ _id: order._id, "reservation.state": "none", paymentStatus: "unpaid" }).catch(() => {});
+    const variantError = variantSelectionError(reserve.reason);
+    if (variantError) {
+      const variantSubject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
+      throw new Error(`${variantSubject}: ${variantError.message}`);
+    }
     const subject = reserve.item?.name ? `«${reserve.item.name}»` : "انتخاب‌شده";
     throw new Error(`محصول ${subject} موجود نیست`);
   }

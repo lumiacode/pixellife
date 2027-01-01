@@ -18,6 +18,7 @@
     "test:order-race-condition": "node tests/order-race-condition.test.js",
     "test:order-race-condition:mongo": "node tests/order-race-condition.mongo.test.js",
     "test:inventory-reservation": "node tests/inventory-reservation.mongo.test.js",
+    "test:inventory-reservation:hardening": "node tests/inventory-reservation-hardening.mongo.test.js",
     "test:shipping-settings": "node tests/shipping-settings.test.js",
     "test:support-settings": "node tests/support-settings.test.js",
     "test:ai-settings": "node tests/ai-settings.test.js",
@@ -51,7 +52,8 @@
     "test:security-hardening": "node tests/security-hardening.test.js",
     "test:purge-unverified-contacts": "node tests/purge-unverified-contacts.test.js",
     "test:performance": "node tests/performance.test.js",
-    "test:wallet-audit": "node tests/wallet-audit.test.js"
+    "test:wallet-audit": "node tests/wallet-audit.test.js",
+    "test:apply-script": "node tests/apply-script.test.js"
   },
   "dependencies": {
     "@adminjs/express": "^6.1.1",
@@ -86,7 +88,8 @@
     "@types/node": "^22.15.29",
     "@types/react": "^19.1.6",
     "nodemon": "^3.0.1",
-    "typescript": "^5.8.3"
+    "typescript": "^5.8.3",
+    "mongodb-memory-server": "^12.1.0"
   },
   "main": "backend/app.js",
   "directories": {
