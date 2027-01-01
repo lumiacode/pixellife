@@ -28,8 +28,10 @@ try {
   MongoMemoryServer = mms.MongoMemoryServer;
   MongoMemoryReplSet = mms.MongoMemoryReplSet;
 } catch (_) {
-  console.log("SKIPPED: tests/inventory-reservation.mongo.test.js — برای اجرا: npm i -D mongodb-memory-server");
-  process.exit(0);
+  // تستِ حیاتیِ رزرو هرگز به‌صورت «SKIP موفق» از استقرار عبور نمی‌کند:
+  // نبودِ وابستگیِ تست یعنی شکستِ صریح (خروجی غیرصفر)، نه skip بی‌صدا.
+  console.error("FAILED: tests/inventory-reservation.mongo.test.js — وابستگیِ تست mongodb-memory-server نصب نیست؛ نصب: npm i -D mongodb-memory-server");
+  process.exit(1);
 }
 
 const src = (...p) => path.join(__dirname, "..", "backend", ...p);
@@ -512,19 +514,43 @@ async function scenarioRecovery() {
 }
 
 async function scenarioFlaggedManualReview() {
-  console.log("  — سناریو ۹-د: رزرو آزادشدهٔ بدون بازگشت موجودی → پرچم بررسی دستی");
-  const product = await createProduct({ name: "پرچم-دستی", stock: 1 });
+  console.log("  — سناریو ۹-د: کرش در میانهٔ آزادسازی — با دفترچهٔ نگهداشت بازیابی خودکار اتمیک؛ بدون دفترچه پرچم بررسی دستی");
+  // الف: با دفترچهٔ نگهداشت (رزروهای عادیِ پس از استقرار) → بازیاب خودکار با گاردِ اتمیک همان واحدها را برمی‌گرداند.
+  const product = await createProduct({ name: "پرچم-دستی-الف", stock: 1 });
   const order = await createReservedOrder(user("u21"), product, 1);
-  // شبیه‌سازی کرش در میانهٔ آزادسازی روی استقرار بدون تراکنش: وضعیت آزاد شده ولی موجودی برنگشته
+  // شبیه‌سازی کرش در میانهٔ آزادسازی: وضعیت آزاد شده ولی موجودی برنگشته (ردیف‌های hold روی محصول مانده‌اند)
   await Order.updateOne({ _id: order._id }, {
     $set: { status: "cancelled", "reservation.state": "released", "reservation.releasedAt": new Date(Date.now() - 3 * 60 * 1000), "reservation.releaseReason": "expired", "reservation.stockRestored": false },
   });
+  assert.strictEqual((await Product.findById(product._id).lean()).stock, 0, "موجودی هنوز برنگشته (وضعیت کرش)");
+  const summary = await inventory.reconcileReservations();
+  assert.ok(summary.holdsAutoRestored >= 1, `بازیابی خودکار با دفترچهٔ نگهداشت: ${JSON.stringify(summary)}`);
+  const recovered = await Order.findById(order._id).lean();
+  assert.strictEqual(recovered.reservation.stockRestored, true, "بازیابی خودکار پرچم stockRestored را کامل می‌کند");
+  assert.strictEqual((await Product.findById(product._id).lean()).stock, 1, "واحد رزروشده با گاردِ اتمیک برگشته است");
+  const beforeDouble = (await Product.findById(product._id).lean()).stock;
   await inventory.reconcileReservations();
-  const flagged = await Order.findById(order._id).lean();
+  assert.strictEqual((await Product.findById(product._id).lean()).stock, beforeDouble, "اجرای دوبارهٔ بازیابی موجودی را دوبرابر نمی‌کند (idempotent)");
+  // ب: رزرو قدیمیِ فاقد دفترچهٔ نگهداشت (شبیه سفارش‌های لحظهٔ استقرار) → بازیاب حدس نمی‌زند؛ پرچم بررسی دستی.
+  const product2 = await createProduct({ name: "پرچم-دستی-ب", stock: 1 });
+  const order2 = await createReservedOrder(user("u21"), product2, 1);
+  const snapshotBeforeStrip = (await Order.findById(order2._id).lean()).reservation.items.map((item) => ({ ...item, holdKey: "" }));
+  await Order.updateOne({ _id: order2._id }, {
+    $set: {
+      status: "cancelled",
+      "reservation.state": "released",
+      "reservation.releasedAt": new Date(Date.now() - 3 * 60 * 1000),
+      "reservation.releaseReason": "expired",
+      "reservation.stockRestored": false,
+      "reservation.items": snapshotBeforeStrip,
+    },
+  });
+  await inventory.reconcileReservations();
+  const flagged = await Order.findById(order2._id).lean();
   assert.strictEqual(flagged.reservation.reconcileFlagged, true, "برای بررسی دستی ادمین پرچم خورد");
   assert.ok(flagged.statusHistory.some((h) => (h.note || "").includes("بررسی خودکار")), "یادداشت بررسی دستی در تاریخچه");
-  assert.strictEqual((await Product.findById(product._id).lean()).stock, 0, "بازیاب خودکار حدس نمی‌زند؛ موجودی دست‌نخورده برای بررسی دستی");
-  ok("کرشِ میانهٔ آزادسازی (بدون تراکنش): پرچم بررسی دستی، بدون حدس زدن و بدون دوباره‌سازی");
+  assert.strictEqual((await Product.findById(product2._id).lean()).stock, 0, "بازیاب خودکار حدس نمی‌زند؛ موجودی دست‌نخورده برای بررسی دستی");
+  ok("کرشِ میانهٔ آزادسازی: با دفترچهٔ نگهداشت بازیابی اتمیکِ خودکار؛ بدون دفترچه پرچم بررسی دستی");
 }
 
 async function scenarioSameUserDoubleClick() {
@@ -573,6 +599,7 @@ async function runSuite(label, { replSet }) {
   expressApp.use("/api/payments/digipay", require(src("routes", "digipayPayments.js")));
   expressApp.use("/api/payments", require(src("routes", "balePayments.js")).router); // مثل app.js
   expressApp.use("/api/wallet", require(src("routes", "wallet.js")));
+  expressApp.use(require(src("middleware", "errorHandler"))); // مثل app.js: خطاهای ApiError با همان شکلِ JSON پاسخ می‌شوند
   const server = require("http").createServer(expressApp);
   await new Promise((resolve) => server.listen(0, resolve));
   base = "http://127.0.0.1:" + server.address().port;
