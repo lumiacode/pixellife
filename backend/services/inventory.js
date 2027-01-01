@@ -505,6 +505,13 @@ async function stampReservation(order, session = null, holdKeys = null) {
 //   • استندالون: جبرانِ اقلامِ کسرشده با دفترچهٔ نگهداشت انجام می‌شود؛ شکستِ جبران بی‌صدا نیست و
 //     ردیف‌های باقی‌مانده برای بازیابیِ دوره‌ای روی محصولات ثبت می‌مانند.
 async function reserveForNewOrder(order) {
+  // کرشِ میانهٔ رزرو (کسر + ردیفِ نگهداشت، بدون دفترچه) را پیش از هر کسرِ دوباره جبران می‌کند؛
+  // شکستش بی‌صدا نیست (لاگ می‌شود) و جلوی رزرو را هم نمی‌بندد — شبکهٔ امنِ بازیابیِ دوره‌ای پابرجاست.
+  try {
+    await restoreOrphanOwnHolds(order);
+  } catch (error) {
+    console.error("[reserve-own-holds] بازیابی ردیف‌های متروکِ همین سفارش ناموفق بود:", order?.orderNumber || order?._id, error.message);
+  }
   try {
     return await runInTransaction(async (session) => {
       const reserve = await reserveOrderStock(order, session);
@@ -764,6 +771,28 @@ async function restoreHoldUnits(product, hold) {
   }
   await syncProductAvailability(product._id, null);
   return true;
+}
+
+// پس از کرش در میانهٔ رزرو (کسرِ موجودی + ثبتِ ردیفِ نگهداشت، پیش از ثبتِ دفترچهٔ رزرو روی سفارش)،
+// ردیف‌های نگهداشتِ بی‌دفترچهٔ «همین سفارش» باید پیش از هر رزروِ دوباره اتمیک برگردانند تا همان
+// واحد دوباره کسر نشود (هیچ موجودی دوبار کم نشود). گاردِ سنِ ردیف تضمین می‌کند ردیفِ تلاشِ
+// در جریان (چند میلی‌ثانیه تا ثبتِ دفترچه) هرگز دست نخورد؛ فقط ردیف‌های متروکِ قدیمی‌تر از
+// HOLD_ORPHAN_MIN_AGE_MS برمی‌گردند. رزروهای سفارش‌های دیگر هرگز از این مسیر دست نمی‌خورند.
+const HOLD_ORPHAN_MIN_AGE_MS = 60 * 1000;
+async function restoreOrphanOwnHolds(order, session = null) {
+  if ((order?.reservation?.state || "none") !== "none") return { restored: 0 };
+  const cutoff = new Date(Date.now() - HOLD_ORPHAN_MIN_AGE_MS);
+  const query = Product.find({ holds: { $elemMatch: { orderId: order._id, at: { $lte: cutoff } } } }).select("+holds");
+  const products = await (session ? query.session(session).lean() : query.lean());
+  let restored = 0;
+  for (const product of products) {
+    for (const hold of product.holds || []) {
+      if (String(hold.orderId || "") !== String(order._id)) continue;
+      if (!hold.at || new Date(hold.at) > cutoff) continue;
+      if (await restoreHoldUnits(product, hold)) restored += 1;
+    }
+  }
+  return { restored };
 }
 
 // بازیابی دفترچهٔ نگهداشتِ بی‌صاحب — «ثبتِ پایدار» برای استقرار بدون تراکنش:
